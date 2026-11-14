@@ -182,15 +182,21 @@ test('GRP-6 AAN-28: Groep opzetten toont de opzetlink in een dialoog en bewaart 
   assert.equal(eigenschappen.has('setupcode'), false);
 });
 
-test('AAN-79 §7.18.2: het webapp-ID komt uit getUrl(), dan uit de eigenschap webappId, dan uit één vraag', async () => {
+test('AAN-79 §7.18.2: het webapp-ID komt uit de eigenschap webappId, dan uit getUrl(), dan uit één vraag', async () => {
   const anderId = 'AKfycbxANDER-0987654321_zyxwv';
   const ander = `https://script.google.com/macros/s/${anderId}/exec`;
   const dev = `https://script.google.com/macros/s/${WEBAPP_ID}/dev`;
   const idUit = (d) => (/[?&]b=([A-Za-z0-9_-]+)/.exec(d.html.split('&amp;').join('&')) || /macros\/s\/([A-Za-z0-9_-]+)\/exec/.exec(d.html))?.[1];
 
-  // 1. getUrl() op /exec wint van de eigenschap.
+  // 1. De eigenschap wint van getUrl() op /exec.
   let omg = await laad();
   omg.eigenschappen.set('webappId', anderId);
+  vm.runInContext('menuSetupcode()', omg.ctx);
+  assert.equal(idUit(omg.dialogen[0]), anderId);
+  assert.equal(omg.vragen.length, 0);
+
+  // 1b. Zonder eigenschap: getUrl() op /exec, zonder vraag.
+  omg = await laad();
   vm.runInContext('menuSetupcode()', omg.ctx);
   assert.equal(idUit(omg.dialogen[0]), WEBAPP_ID);
   assert.equal(omg.vragen.length, 0);

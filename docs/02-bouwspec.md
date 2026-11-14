@@ -664,8 +664,8 @@ elkaar live.
    heeft geen knop "Kopie maken"). Een ingevulde waarde met een andere vorm laat
    `npm run check` falen (AAN-77).
 2. **Webapp-ID.** Het menu "Groep opzetten" bepaalt het deployment-ID in deze volgorde:
-   `ScriptApp.getService().getUrl()` als die eindigt op `/exec`; anders de script-eigenschap
-   `webappId`; anders vraagt het menu één keer de webapp-URL, met dezelfde regels als GRP-2
+   de script-eigenschap `webappId`; anders `ScriptApp.getService().getUrl()` als die eindigt
+   op `/exec`; anders vraagt het menu één keer de webapp-URL, met dezelfde regels als GRP-2
    (een `/dev`-URL wordt geweigerd met uitleg), en bewaart het ID als `webappId`. "Beheerlink
    maken" gebruikt dezelfde volgorde zonder te vragen (AAN-79).
 3. **Opzetlink.** `<APP_ADRES>#/opzetten?b=<webappId>&code=<setupcode>`. Alles staat na het

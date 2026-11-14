@@ -49,17 +49,18 @@ function kies(ui, titel, regels) {
 
 const WEBAPP_ID = 'webappId';
 
-// AAN-79: het webapp-ID komt eerst uit getUrl() als die op /exec eindigt, dan uit de eigenschap webappId,
-// en anders vraagt het menu één keer de webapp-URL (§7.18.2). Het is niet zeker wat getUrl() in de nieuwe
-// Apps Script-editor teruggeeft. Zonder `vragen` (Beheerlink maken) stopt het na de eigenschap. Geeft het ID of null.
+// AAN-79: het webapp-ID komt eerst uit de eigenschap webappId, dan uit getUrl() als die op /exec eindigt,
+// en anders vraagt het menu één keer de webapp-URL (§7.18.2). getUrl() gaf in de praktijk een /exec-URL van een
+// implementatie die niet bestaat; een bewaard ID wint daarom. Zonder `vragen` (Beheerlink maken) stopt het na
+// getUrl(). Geeft het ID of null.
 function webappId(ui, vragen) {
+  const eigenschappen = PropertiesService.getScriptProperties();
+  const bewaard = eigenschappen.getProperty(WEBAPP_ID);
+  if (scriptIdGeldig(bewaard)) return bewaard;
   let url = '';
   try { url = ScriptApp.getService().getUrl() || ''; } catch { url = ''; }
   const uitDienst = leesScriptUrl(url);
   if (uitDienst.scriptId) return uitDienst.scriptId;
-  const eigenschappen = PropertiesService.getScriptProperties();
-  const bewaard = eigenschappen.getProperty(WEBAPP_ID);
-  if (scriptIdGeldig(bewaard)) return bewaard;
   if (!vragen) return null;
   const uitleg = 'Plak de webapp-URL van dit script. Je vindt hem in Apps Script bij Implementeren, Implementaties beheren. Hij eindigt op /exec. Nog geen implementatie? Kies daar eerst Implementeren en Nieuwe implementatie.';
   let fout = '';
