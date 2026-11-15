@@ -1,6 +1,6 @@
 # Bouwspecificatie Weekendje weg
 
-Versie 0.14, 15 november 2026: beheerlinks intrekken na de beveiligingscheck, eigen pincode kiezen met voornaam en een testmodus zonder Sheet, op verzoek van David (§7.1.3, §7.1.5, §7.1.7, §7.1.10, TOE-1, TOE-4, TOE-8, TOE-14 t/m TOE-20, GRP-1, GRP-5, GRP-9, EDI-4, EDI-5, DEV-1 t/m DEV-5, AAN-36 vervallen, AAN-94 t/m AAN-99).
+Versie 0.14, 15 november 2026 (aangevuld na fase 38: §7.12.2 en §7.12.3 zonder pincodetekst): beheerlinks intrekken na de beveiligingscheck, eigen pincode kiezen met voornaam en een testmodus zonder Sheet, op verzoek van David (§7.1.3, §7.1.5, §7.1.7, §7.1.10, TOE-1, TOE-4, TOE-8, TOE-14 t/m TOE-20, GRP-1, GRP-5, GRP-9, EDI-4, EDI-5, DEV-1 t/m DEV-5, AAN-36 vervallen, AAN-94 t/m AAN-99).
 Versie 0.13, 13 november 2026: Boodschappen weer aan als wensenlijst onder Meenemen, open vanaf een vastgelegd weekend tot definitief, op verzoek van David (§7.8.9 t/m §7.8.11, OND-1, MEE-11 t/m MEE-13, AAN-80, AAN-93).
 Versie 0.12, 13 november 2026: op mobiel swipe je door de maanden van de kalender, na het bijgewerkte ontwerp van 13 november (§7.3.1, §7.3.7, §9, KAL-8 t/m KAL-12, AAN-91, AAN-92).
 Versie 0.11, 11 november 2026: feedbackronde 2 na de test van 11 november, BV-01 t/m BV-36 (§6, §7.2.2, §7.2.7, §7.6.6, §7.6.8, §7.7.4, §7.12, §7.14, §7.17, TOE-13, GRP-5, EDI-7, EDI-11, STA-4, STA-9, ACC-7, ACC-9, ACC-10, MEE-10, GELD-9, GELD-12, SYNC-5, SYNC-8, NAV-2, NAV-10, NAV-12 t/m NAV-15, NFR-21, NFR-22).
@@ -557,12 +557,13 @@ Verblijf, Eten en drinken, Boodschappen, Activiteit, Vervoer, Overig (AAN-16).
 ### 7.12 WhatsApp-teksten
 1. De app maakt teksten en deelt ze via `navigator.share` waar beschikbaar, anders via
    `https://wa.me/?text=<tekst>`, en altijd met een kopieerknop.
-2. Teksten: uitnodiging per persoon (naam en link, zonder pincode), pincode per persoon
-   (alleen de pincode met de naam van de editie), herinnering (wie nog niet heeft ingevuld en
+2. Teksten: uitnodiging per persoon (naam en link, met de regel dat je zelf een pincode kiest
+   als je de link opent, TOE-17), herinnering (wie nog niet heeft ingevuld en
    de deadline), één per stap (wat er nu van iedereen wordt verwacht en welke stap daarna
    volgt, zonder datums), betaalverzoek per betaling ("Wil je €12,40 overmaken voor
    Weekendje weg 2027?").
-3. Teksten bevatten nooit een pincode samen met een link en nooit een rekeningnummer (AAN-22).
+3. Teksten bevatten nooit een pincode, want alleen de deelnemer kent hem, en nooit een
+   rekeningnummer (AAN-22).
 4. Teksten en bevestigingen noemen alleen onderdelen die aan staan (`ONDERDELEN`, OND-2). Het bericht
    bij Accommodatie vraagt pas om een top 3 als er opties zijn; zonder opties zegt het dat de
    organisator binnenkort opties neerzet, en Stappen waarschuwt de organisator bij nul opties. Het
