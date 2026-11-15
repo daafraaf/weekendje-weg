@@ -64,6 +64,9 @@ David samen met Claude Code.
 | 33 | Teksten, onderdelen en details | EDI-10, EDI-11, GRP-5, ACC-10, MEE-10, GELD-12 | AAN-89, AAN-90 | Sonnet |
 | 34 | Swipen door de maanden | KAL-8 t/m KAL-12 | AAN-91, AAN-92 | Sonnet |
 | 35 | Boodschappen als wensenlijst | OND-1, MEE-11, MEE-12, MEE-13 | AAN-80, AAN-93 | Sonnet |
+| 36 | Testmodus | DEV-1 t/m DEV-5 | AAN-99 | Sonnet |
+| 37 | Beheerlinks intrekken | TOE-14, TOE-15, TOE-16, GRP-9 | AAN-94, AAN-95 | Sonnet |
+| 38 | Eigen pincode kiezen | TOE-17 t/m TOE-20, EDI-4, EDI-5 | AAN-96, AAN-97, AAN-98 | Opus |
 
 ## Fase 0: Opzet
 
@@ -294,6 +297,39 @@ Toegevoegd op 13 november 2026 op verzoek van David (spec 0.13, aannames 0.30). 
 - **Klaar als:** `npm run check` groen. Meenemen heeft de tabs Wie neemt wat mee en Boodschappen. Zonder vastgelegd weekend staat er "Komt zodra het weekend vastligt", met een weekend zet een deelnemer een boodschap met zijn naam op de lijst, en na definitief kan niemand meer toevoegen.
 - **Leest:** spec §7.6.8, §7.7, §7.8, §7.14, §8 OND, MEE, NAV-10, NAV-11; artboards Boodschappen, BoodschappenDicht, D-Boodschappen, T-BoodschappenWacht, Meenemen
 - **Hangt af van:** fase 33 gecommit
+
+## Fase 36: Testmodus
+
+Toegevoegd op 15 november 2026 op verzoek van David (spec 0.14, aannames 0.31). Eerst, zodat fase 37 en 38 er al mee getest worden.
+
+- **Eisen:** DEV-1, DEV-2, DEV-3, DEV-4, DEV-5
+- **Aannames:** AAN-99
+- **Raakt:** zie `fasen/fase-36.md`
+- **Klaar als:** `npm run check` groen. `npm run demo` opent de demokiezer, één klik zet je als elke persoon in elke stap, `--lan` werkt op de telefoon, `npm run schermen` maakt de foto's, en `dist/web` bevat geen democode.
+- **Leest:** spec §3, §8 DEV, §10 NFR-3 t/m NFR-5, §11
+- **Hangt af van:** fase 35 gecommit
+
+## Fase 37: Beheerlinks intrekken
+
+Toegevoegd op 15 november 2026 na de beveiligingscheck van 14 november (spec 0.14, aannames 0.31).
+
+- **Eisen:** TOE-14, TOE-15, TOE-16, GRP-9; GRP-1 en GRP-5 aangepast
+- **Aannames:** AAN-94, AAN-95
+- **Raakt:** zie `fasen/fase-37.md`
+- **Klaar als:** `npm run check` groen. Een ingetrokken beheerlink en een beheerlink van een inactief lid werken niet meer, en na een wachtwoordreset werkt alleen het nieuwe token.
+- **Leest:** spec §5, §6, §7.1.10, §8 TOE, GRP
+- **Hangt af van:** fase 36 gecommit
+
+## Fase 38: Eigen pincode kiezen
+
+Toegevoegd op 15 november 2026 op verzoek van David (spec 0.14, aannames 0.31).
+
+- **Eisen:** TOE-17, TOE-18, TOE-19, TOE-20; TOE-1, TOE-4, TOE-8, EDI-4, EDI-5 aangepast
+- **Aannames:** AAN-96, AAN-97, AAN-98; AAN-36 vervalt
+- **Raakt:** zie `fasen/fase-38.md`
+- **Klaar als:** `npm run check` groen. De organisator stuurt alleen een link; de deelnemer typt zijn voornaam en kiest een pincode, zwakke pincodes worden geweigerd en oude pincodes blijven werken.
+- **Leest:** spec §7.1, §7.12.3, §8 TOE, EDI-4, EDI-5
+- **Hangt af van:** fase 37 gecommit
 
 ## Opdracht voor de hele run
 

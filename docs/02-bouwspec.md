@@ -1,5 +1,6 @@
 # Bouwspecificatie Weekendje weg
 
+Versie 0.14, 15 november 2026: beheerlinks intrekken na de beveiligingscheck, eigen pincode kiezen met voornaam en een testmodus zonder Sheet, op verzoek van David (§7.1.3, §7.1.5, §7.1.7, §7.1.10, TOE-1, TOE-4, TOE-8, TOE-14 t/m TOE-20, GRP-1, GRP-5, GRP-9, EDI-4, EDI-5, DEV-1 t/m DEV-5, AAN-36 vervallen, AAN-94 t/m AAN-99).
 Versie 0.13, 13 november 2026: Boodschappen weer aan als wensenlijst onder Meenemen, open vanaf een vastgelegd weekend tot definitief, op verzoek van David (§7.8.9 t/m §7.8.11, OND-1, MEE-11 t/m MEE-13, AAN-80, AAN-93).
 Versie 0.12, 13 november 2026: op mobiel swipe je door de maanden van de kalender, na het bijgewerkte ontwerp van 13 november (§7.3.1, §7.3.7, §9, KAL-8 t/m KAL-12, AAN-91, AAN-92).
 Versie 0.11, 11 november 2026: feedbackronde 2 na de test van 11 november, BV-01 t/m BV-36 (§6, §7.2.2, §7.2.7, §7.6.6, §7.6.8, §7.7.4, §7.12, §7.14, §7.17, TOE-13, GRP-5, EDI-7, EDI-11, STA-4, STA-9, ACC-7, ACC-9, ACC-10, MEE-10, GELD-9, GELD-12, SYNC-5, SYNC-8, NAV-2, NAV-10, NAV-12 t/m NAV-15, NFR-21, NFR-22).
@@ -282,8 +283,8 @@ markeren of terugdraaien (AAN-29), zodat open betalingen na Afgerond nog af te v
    onmogelijk.
 3. Willekeur: Apps Script heeft geen `crypto.getRandomValues`. `src/server/gas/random.js`
    maakt bytes als SHA-256 over meerdere `Utilities.getUuid()`-waarden plus een teller;
-   tokens zijn de eerste 16 bytes. Pincode: zes cijfers uit die bytes met rejection sampling
-   (geen modulo-bias), gekozen door het script, nooit door de organisator getypt (AAN-36).
+   tokens zijn de eerste 16 bytes. De deelnemer kiest zijn pincode zelf bij de eerste login, met zijn voornaam als
+   controle (TOE-17, AAN-96); zwakke pincodes weigert het script (AAN-97). AAN-36 is vervallen.
    De nepbackend gebruikt `crypto.getRandomValues` achter dezelfde interface.
 4. Hashen: tokens (128 bits) staan als SHA-256 zonder salt, zodat ze op te zoeken zijn.
    Pincodes en wachtwoorden staan als iteratieve SHA-256 met een salt per rij; het aantal
@@ -291,16 +292,16 @@ markeren of terugdraaien (AAN-29), zodat open betalingen na Afgerond nog af te v
    (AAN-32). Een vaste testvector geeft in Node en Apps Script dezelfde hash; let op dat
    `Utilities.computeDigest` signed bytes teruggeeft.
 5. Blokkering: na 5 foute pogingen voor een token 15 minuten geblokkeerd. Na 3 blokkades is
-   de pincode ongeldig tot de organisator een nieuwe maakt (AAN-01). `pincodeVernieuwen` en
+   de pincode ongeldig tot de organisator hem reset (AAN-01); een foute voornaam bij het kiezen telt mee. `pincodeResetten` en
    `linkVernieuwen` zetten de pogingen en blokkades van die deelnemer op nul.
 6. Na een geslaagde login krijgt het apparaat een sessietoken (128 bits). `scriptId` en
    sessie staan samen in `localStorage`. Geldig 60 dagen voor deelnemers, 12 uur voor beheer
    (AAN-02), tenzij de browser de opslag eerder wist. Het script slaat alleen de hash op en
    ruimt bij elke login verlopen sessies op.
-7. Link en pincode worden alleen bij `linksMaken`, `linkVernieuwen` en `pincodeVernieuwen`
-   één keer in klare tekst teruggegeven. Daarna kan niemand ze opvragen, ook de organisator
-   niet. Pincode kwijt: `pincodeVernieuwen`, de link blijft gelijk. Link kwijt:
-   `linkVernieuwen` maakt een nieuw token en een nieuwe pincode en trekt de sessies van die
+7. De link wordt alleen bij `linksMaken` en `linkVernieuwen` één keer in klare tekst teruggegeven; een pincode
+   geeft het script nooit terug, want alleen de deelnemer kent hem. Pincode kwijt: `pincodeResetten` maakt hem
+   leeg, de link blijft gelijk en de deelnemer kiest opnieuw (AAN-98). Link kwijt of door een ander geclaimd:
+   `linkVernieuwen` maakt een nieuw token, maakt de pincode leeg en trekt de sessies van die
    deelnemer in.
 8. **Link plakken.** Een geïnstalleerde webapp op iOS deelt zijn opslag niet met Safari en
    het manifest kan geen fragment meedragen. Daarom heeft het startscherm zonder sessie een
@@ -318,6 +319,9 @@ markeren of terugdraaien (AAN-29), zodat open betalingen na Afgerond nog af te v
     en "Wachtwoord resetten" (beheerlink kiezen; het wachtwoordveld wordt leeg). Is
     `APP_ADRES` ingevuld (§7.18.1), dan toont "Beheerlink maken" de volledige link
     `<APP_ADRES>#b=<scriptId>&beheer=<token>` (GRP-8, AAN-45).
+    Een beheerlink intrekken is definitief: de sessies vervallen en het token werkt nooit meer (TOE-14, AAN-94).
+    Een lid inactief maken trekt zijn beheerlinks in (TOE-15). Wachtwoord resetten geeft een nieuw token, zodat
+    de oude houder er niet meer in kan (TOE-16, AAN-95).
 11. Persoonlijke links horen bij één editie. Na de stap Afgerond blijven ze werken,
     alleen-lezen (AAN-31).
 
@@ -688,19 +692,26 @@ elkaar live.
 - **TOE-1** Een persoonlijke link zonder geldige pincode toont alleen het pinscherm; geen naam, editie of voortgang.
 - **TOE-2** Met juiste link en pincode komt de deelnemer in zijn editie en blijft hij 60 dagen ingelogd op dat apparaat, behalve als de browser de opslag eerder wist.
 - **TOE-3** Vijf foute pincodes blokkeren het token 15 minuten; het pinscherm toont tot wanneer.
-- **TOE-4** Na drie blokkades werkt de pincode niet meer en meldt de app dat de organisator een nieuwe moet maken; een nieuwe pincode of link zet de teller op nul.
+- **TOE-4** Na drie blokkades werkt de pincode niet meer en meldt de app dat de organisator hem moet resetten; een reset of nieuwe link zet de teller op nul.
 - **TOE-5** Een beheerlink vraagt bij eerste gebruik een wachtwoord van minimaal 10 tekens en daarna bij elke login; een beheersessie verloopt na 12 uur.
 - **TOE-6** Elke API-actie met gegevens zonder geldige sessie geeft `geen_toegang`, ook bij rechtstreeks aanroepen van het script.
 - **TOE-7** Een deelnemerssessie kan geen beheeractie uitvoeren; elke rij in de rechtentabel §6 heeft een test.
-- **TOE-8** Link en pincode zijn alleen direct na maken of vernieuwen in klare tekst zichtbaar.
+- **TOE-8** Een link is alleen direct na maken of vernieuwen in klare tekst zichtbaar; een pincode geeft het script nooit terug.
 - **TOE-9** "Uitloggen" verwijdert de sessie op het apparaat en in de Sheet.
 - **TOE-10** De voorkant weigert een `scriptId` dat niet aan het patroon in §7.1.2 voldoet.
 - **TOE-11** Zonder sessie toont de app een veld "Plak je persoonlijke link"; een geplakte link of beheerlink leidt naar het pin- of wachtwoordscherm (e2e-test met een geïnstalleerde context zonder fragment).
 - **TOE-12** De organisator vernieuwt de link van een deelnemer; de oude link en de bestaande sessies van die deelnemer werken direct niet meer.
 - **TOE-13** Een wachtwoordmanager breekt inloggen niet: staat er al een link in het fragment, dan toont het pinscherm alleen "Link herkend" zonder plakveld; de pinvakjes zijn `type="text"` met `inputmode="numeric"` en `autocomplete="one-time-code"`, en plakveld en pinvakjes hebben `data-1p-ignore`, `data-lpignore="true"` en `data-bwignore` (BV-06).
+- **TOE-14** Een ingetrokken beheerlink werkt direct niet meer: bestaande sessies, `inloggenBeheer` en `wachtwoordInstellen` geven `geen_toegang`. Een organisator trekt de beheerlink van een ander lid in op Leden, de eigen niet; de eigenaar via het Sheet-menu (AAN-94).
+- **TOE-15** Een lid inactief maken trekt al zijn beheerlinks in; een beheersessie van een inactief lid werkt niet.
+- **TOE-16** "Beheerwachtwoord resetten" geeft de beheerlink een nieuw token en toont de nieuwe link eenmalig; het oude token werkt niet meer (AAN-95).
+- **TOE-17** Een link zonder pincode toont "Kies je pincode": voornaam, zes cijfers en herhaling. Met de juiste voornaam en een sterke pincode volgt meteen een sessie; een foute voornaam telt als foute poging (AAN-01, AAN-96).
+- **TOE-18** Het script weigert zwakke pincodes met een leesbare melding (AAN-97).
+- **TOE-19** Een gekozen pincode kan alleen via `pincodeResetten` of `linkVernieuwen` opnieuw gekozen worden; pincodes van vóór versie 0.14 blijven werken (AAN-98).
+- **TOE-20** Uitnodigen en Voortgang tonen per deelnemer of hij al een pincode heeft gekozen.
 
 ### Groep opzetten (GRP)
-- **GRP-1** Het Sheet-menu "Weekendje weg" heeft: Groep opzetten, Beheerlink maken, Beheerwachtwoord resetten, Uitleg.
+- **GRP-1** Het Sheet-menu "Weekendje weg" heeft: Groep opzetten, Beheerlink maken, Beheerlink intrekken, Beheerwachtwoord resetten, Uitleg.
 - **GRP-2** De opzetwizard in de app vraagt de script-URL (alleen `/macros/s/<id>/exec`, een `/dev`-URL wordt geweigerd met uitleg), de setupcode, de groepsnaam, de leden (voornaam, woonplaats), welk lid de eigenaar is en een beheerwachtwoord, en zet de groep op.
 - **GRP-3** Een tweede `groepOpzetten` op een opgezette groep wordt geweigerd.
 - **GRP-4** Na opzetten toont de wizard de beheerlink met een kopieerknop en de uitleg om hem te bewaren.
@@ -708,13 +719,14 @@ elkaar live.
 - **GRP-6** "Groep opzetten" in het Sheet-menu bepaalt het webapp-ID (§7.18.2), maakt een setupcode en toont de opzetlink in de dialoog uit §7.18.4. Is de groep al opgezet, dan zegt het menu dat en maakt het geen code. Is `APP_ADRES` leeg, dan toont de dialoog de setupcode en de webapp-URL om in de wizard te plakken.
 - **GRP-7** Een opzetlink opent de wizard bij stap 1 met script-URL en setupcode ingevuld, een korte regel dat de Sheet gekoppeld is, en de focus op de groepsnaam. In de adresbalk en de geschiedenis staat daarna alleen `#/opzetten`. Een opzetlink met een ongeldige `b` of `code` opent stap 0 met de melding "Deze opzetlink klopt niet. Kies in de Sheet opnieuw Weekendje weg en Groep opzetten."
 - **GRP-8** Met `APP_ADRES` ingevuld toont "Beheerlink maken" de volledige beheerlink in dezelfde dialoog als GRP-6, met kopieerveld.
+- **GRP-9** "Beheerlink intrekken" in het Sheet-menu toont de actieve beheerlinks per lid en trekt de gekozen link in (TOE-14).
 
 ### Editie (EDI)
 - **EDI-1** Een organisator maakt een editie met titel, jaar, periode, voorkeursmaanden (standaard 4, 5, 9, 10), deadline, deelnemers, organisator(en) en aan/uit per optioneel blok.
 - **EDI-2** De organisator past de lijsten van activiteiten, programma en sfeer, eten en drinken en de startlijsten van wie neemt wat mee aan.
 - **EDI-3** De organisator voegt eigen vragen toe, wijzigt en verwijdert ze, van de types ja/nee, keuze, meerkeuze, schaal 1-5 en tekst, tot de stap Overzicht; zodra een vraag een antwoord heeft, zijn alleen de tekst en het verwijderen nog mogelijk, en antwoorden op verwijderde vragen tellen niet mee.
-- **EDI-4** "Links maken" toont per deelnemer zijn link en pincode met de twee WhatsApp-teksten en kopieerknoppen.
-- **EDI-5** De organisator vernieuwt de pincode van één deelnemer; de oude werkt direct niet meer.
+- **EDI-4** "Links maken" toont per deelnemer zijn link met de WhatsApp-uitnodiging en een kopieerknop; de deelnemer kiest zelf zijn pincode (TOE-17).
+- **EDI-5** De organisator reset de pincode van één deelnemer; de oude werkt direct niet meer en de deelnemer kiest bij de volgende login een nieuwe.
 - **EDI-6** De organisator maakt een beheerlink voor een lid, zoals een tweede organisator of de organisator van een nieuwe editie; dat lid kiest bij eerste gebruik zijn eigen wachtwoord.
 - **EDI-7** De organisator zet de stap volgens §7.2, met de bevestigingen van §7.2.7; elke wijziging toont daarna de WhatsApp-tekst van de nieuwe stap volgens §7.12.4, zonder datums van latere stappen. Van Afgerond kan hij terug naar Afrekening.
 - **EDI-8** Vervallen (fase 24): de stappen hebben geen verwachte datums meer, zie §7.2.4.
@@ -890,6 +902,14 @@ elkaar live.
 - **NAV-13** Een onbekende route stuurt door naar `#/start` met `history.replaceState`, zodat het foute adres niet in de adresbalk blijft (BV-14).
 - **NAV-14** Op desktop (vanaf 1024 pixels) is de inhoud tot ongeveer 900 pixels breed, staat het menu uitgelijnd met de stappenbalk en kort de stappenbalk geen stapnamen af zolang er ruimte is; de kopregel toont de editienaam naast de profielknop (BV-19).
 - **NAV-15** De editietitel staat één keer bovenaan: de uitgeklapte stappenbalk herhaalt hem niet als het scherm hem al als kop of bovenschrift toont. Het bovenschrift boven een titel is de schermnaam (BV-18, BV-20).
+
+### Testmodus (DEV)
+Gereedschap voor de bouwer; het komt nooit in `dist/web` of op GitHub Pages.
+- **DEV-1** `npm run demo` bouwt `dist/demo` en start één server met de app en de nepbackend op dezelfde origin, gevuld met de demo uit §11; geen Sheet, link of pincode nodig.
+- **DEV-2** `#/demo` in de demobouw: één klik inloggen als elke demodeelnemer of als organisator (via de gewone inlogacties), de editie in elke stap zetten, de demo terugzetten en de opzetwizard vanaf een lege groep doorlopen. Elk scherm toont een balk "Testmodus".
+- **DEV-3** `npm run demo -- --lan` maakt de demo bereikbaar op het wifi-netwerk en toont het adres voor een telefoon (AAN-99); standaard alleen `127.0.0.1`.
+- **DEV-4** `dist/web` bevat geen democode en houdt de CSP van NFR-4; de bronregels controleren dat.
+- **DEV-5** `npm run schermen` maakt van elk scherm een foto op 390 en 1280 pixels, licht en donker, met een overzichtspagina in `schermen/`.
 
 ## 9. Design
 
