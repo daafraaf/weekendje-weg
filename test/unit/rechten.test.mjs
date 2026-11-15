@@ -88,6 +88,15 @@ test('TOE-7 §6 wachtwoord van een beheerlink resetten: alleen eigenaar', () => 
   assert.ok(!mag('deelnemer', 'wachtwoordResetten', DN));
 });
 
+test('TOE-7 §6 beheerlink intrekken: organisator niet de eigen, eigenaar elke, deelnemer en gast niets (TOE-14, AAN-94)', () => {
+  assert.equal(R('organisator', 'beheerlinkIntrekken', { eigenBeheerlink: false }), null);
+  assert.equal(R('organisator', 'beheerlinkIntrekken', { eigenBeheerlink: true }), 'geen_toegang');
+  assert.equal(R('organisator', 'beheerlinkIntrekken', { editieId: 'e2', organisatorVanEditie: false, eigenBeheerlink: false }), null);
+  assert.ok(mag('eigenaar', 'beheerlinkIntrekken'));
+  assert.ok(!mag('deelnemer', 'beheerlinkIntrekken', DN));
+  assert.ok(!mag('gast', 'beheerlinkIntrekken', {}));
+});
+
 test('TOE-7 §6 accommodaties beheren, datum vastleggen: alleen organisator', () => {
   alleenOrganisator(['weekendVastleggen', 'accommodatieOpslaan', 'accommodatieVerwijderen', 'deelvormZetten', 'accommodatieBoeken', 'verrassingOnthullen'], { stap: 'accommodatie' });
 });

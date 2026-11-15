@@ -10,12 +10,12 @@ import { maakNepApi } from '../mock-backend/server.mjs';
 
 // NFR-22: de actielijst zoals ze hoort bij API_VERSIE. Wijzig je ACTIES, verhoog dan API_VERSIE aan beide
 // kanten en werk deze snapshot bij. Uitzondering: fase 33 voegde claimToewijzen toe binnen versie 2, omdat versie 2
-// nog niet was uitgerold en de fasen van feedbackronde 2 samen live gaan. Fase 35 verhoogde naar 3 voor boodschapToevoegen.
+// nog niet was uitgerold en de fasen van feedbackronde 2 samen live gaan. Fase 35 verhoogde naar 3 voor boodschapToevoegen, fase 37 naar 4 voor beheerlinkIntrekken.
 const SNAPSHOT = {
-  versie: 3,
+  versie: 4,
   acties: [
     'accommodatieBoeken', 'accommodatieOpslaan', 'accommodatieVerwijderen', 'afhakenMarkeren', 'afvinken',
-    'antwoordZetten', 'antwoordenOpslaan', 'beheerlinkMaken', 'betalingMarkeren', 'betalingTerugdraaien',
+    'antwoordZetten', 'antwoordenOpslaan', 'beheerlinkIntrekken', 'beheerlinkMaken', 'betalingMarkeren', 'betalingTerugdraaien',
     'boodschapToevoegen', 'boodschappenDefinitief', 'bundel', 'claimIntrekken', 'claimToewijzen', 'claimen', 'deelnemersBeheren', 'deelvormZetten',
     'editieAanmaken', 'editieBijwerken', 'groepOpzetten', 'inloggenBeheer', 'inloggenDeelnemer', 'itemOpslaan',
     'itemVerwijderen', 'kamerIndelen', 'kamersOpslaan', 'kokStoppen', 'kokWorden', 'ledenBeheren', 'linkVernieuwen',
@@ -34,8 +34,8 @@ function vergelijk(acties, versie, snapshot) {
   return `API_VERSIE is ${versie}: werk de snapshot in deze test bij.`;
 }
 
-test('NFR-22 §7.17: API_VERSIE is 3 aan beide kanten en de actielijst past bij de snapshot', () => {
-  assert.equal(API_VERSIE, 3);
+test('NFR-22 §7.17: API_VERSIE is 4 aan beide kanten en de actielijst past bij de snapshot', () => {
+  assert.equal(API_VERSIE, 4);
   assert.equal(WEB_VERSIE, API_VERSIE);
   assert.equal(vergelijk(Object.keys(ACTIES), API_VERSIE, SNAPSHOT), '');
 });

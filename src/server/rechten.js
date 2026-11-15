@@ -23,7 +23,7 @@ const als = (voorwaarde, anders = DICHT) => (voorwaarde ? JA : anders);
 const TOEGANG = new Set(['inloggenDeelnemer', 'inloggenBeheer', 'wachtwoordInstellen', 'uitloggen']);
 
 // Acties zonder editie; ook een beheersessie die (nog) geen organisator is, mag ze doen.
-const GROEPSBREED = new Set(['status', 'editieAanmaken', 'ledenBeheren', 'beheerlinkMaken', 'uitloggen']);
+const GROEPSBREED = new Set(['status', 'editieAanmaken', 'ledenBeheren', 'beheerlinkMaken', 'beheerlinkIntrekken', 'uitloggen']);
 
 const alleenOrganisator = { organisator: () => JA };
 const iedereen = { deelnemer: () => JA, organisator: () => JA };
@@ -77,6 +77,8 @@ export const REGELS = {
   editieAanmaken: alleenOrganisator,
   beheerlinkMaken: { organisator: () => JA, eigenaar: () => JA },
   wachtwoordResetten: { eigenaar: () => JA },
+  // TOE-14, AAN-94: een organisator trekt de beheerlink van een ander lid in, de eigen niet; de eigenaar elke.
+  beheerlinkIntrekken: { organisator: (c) => als(!c.eigenBeheerlink, NEE), eigenaar: () => JA },
   logLegen: { eigenaar: () => JA },
   editieBijwerken: alleenOrganisator,
   deelnemersBeheren: alleenOrganisator,

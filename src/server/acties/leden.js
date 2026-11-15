@@ -1,7 +1,7 @@
 // Leden beheren en het beheerscherm lezen (spec §5.3, GRP-5). Leden worden nooit verwijderd.
 import { ApiFout } from '../fouten.js';
 import { v } from '../validatie.js';
-import { MIN_LEDEN, MAX_LEDEN } from './opzet.js';
+import { MIN_LEDEN, MAX_LEDEN, beheerlinksVanLidIntrekken } from './opzet.js';
 import { vragenVan, heeftAntwoord } from './vragen.js';
 import { lijstenVan, blokkenVan } from '../../shared/lijsten.js';
 
@@ -14,7 +14,8 @@ export const ledenBeheren = {
     voornaam: v.optioneel(v.tekst({ min: 1, max: 40 })),
     woonplaats: v.optioneel(v.tekst({ min: 0, max: 60 })),
   }),
-  uitvoeren({ store, sessie, data }) {
+  uitvoeren(h) {
+    const { store, sessie, data } = h;
     const bestaand = () => {
       const lid = data.id && store.vind('Leden', data.id);
       if (!lid) throw new ApiFout('ongeldig', 'Dit lid bestaat niet.');
@@ -35,7 +36,9 @@ export const ledenBeheren = {
     // AAN-90 (BV-15): de organisator maakt zijn eigen lid niet inactief; de voorkant toont daar geen knop.
     if (sessie && lid.id === sessie.lidId) throw new ApiFout('ongeldig', 'Je kunt jezelf niet inactief maken.');
     if (lid.actief && actieven(store).length <= MIN_LEDEN) throw new ApiFout('gesloten', `Er blijven minstens ${MIN_LEDEN} actieve leden.`);
-    return { lid: store.werkBij('Leden', lid.id, { actief: false }) };
+    const uit = { lid: store.werkBij('Leden', lid.id, { actief: false }) };
+    beheerlinksVanLidIntrekken(h, lid.id); // TOE-15
+    return uit;
   },
 };
 

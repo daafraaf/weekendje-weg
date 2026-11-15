@@ -1,8 +1,9 @@
-// Beheerscherm: leden toevoegen, woonplaats wijzigen en inactief maken (GRP-5). Leden worden nooit verwijderd.
+// Beheerscherm: leden toevoegen, woonplaats wijzigen, inactief maken (GRP-5) en beheerlinks van anderen intrekken (TOE-14). Leden worden nooit verwijderd.
 // Alle tekst gaat via textContent (NFR-5).
 import { h, icoon } from '../dom.js';
 import { maakApi } from '../api.js';
 import { scriptUrl } from '../sessie.js';
+import { leesbareMelding } from '../foutteksten.js';
 import { zelfdeNaam } from '../../shared/leden.js';
 
 const PLUS = 'M12 5v14M5 12h14';
@@ -14,6 +15,7 @@ export function maakLeden({ sessie, uitloggen, bijVerlopen, fetchFn }) {
   const api = maakApi({ basisUrl: scriptUrl(sessie.scriptId), sessie: () => sessie.sessie, editieId: () => sessie.editieId, ...(fetchFn ? { fetchFn } : {}) });
   let gegevens = null;
   let wijzigId = null;
+  let intrekId = null; // beheerlink waarvoor de bevestiging openstaat
 
   const wortel = h('section', { class: 'beheer' });
   const meldingTekst = h('p', { class: 't-small' });
@@ -25,7 +27,7 @@ export function maakLeden({ sessie, uitloggen, bijVerlopen, fetchFn }) {
       return await api.anroep(actie, data, { schrijft });
     } catch (f) {
       if (f.code === 'verlopen' || f.code === 'geen_toegang') { bijVerlopen(); return null; }
-      toonMelding(f.message || 'Er ging iets mis. Probeer het later opnieuw.');
+      toonMelding(leesbareMelding(f.code, f.message, actie) || 'Er ging iets mis. Probeer het later opnieuw.');
       return null;
     }
   }
@@ -39,6 +41,14 @@ export function maakLeden({ sessie, uitloggen, bijVerlopen, fetchFn }) {
     toonMelding('');
     const r = await anroep('ledenBeheren', data, true);
     if (r) { wijzigId = null; await laad(); }
+  }
+
+  // TOE-14, AAN-94: een beheerlink van een ander lid intrekken, na bevestiging.
+  async function trekIn(beheerlinkId) {
+    toonMelding('');
+    const r = await anroep('beheerlinkIntrekken', { beheerlinkId }, true);
+    intrekId = null;
+    if (r) await laad(); else teken();
   }
 
   const naam = h('input', { id: 'lid-naam', class: 'field', type: 'text', maxlength: '40', autocomplete: 'off' });
@@ -70,20 +80,27 @@ export function maakLeden({ sessie, uitloggen, bijVerlopen, fetchFn }) {
     const eigen = l.id === gegevens.eigenLidId;
     if (wijzigId === l.id) {
       const veld = h('input', { class: 'field', type: 'text', maxlength: '60', value: l.woonplaats, 'aria-label': `Woonplaats van ${l.voornaam}` });
-      return h('div', { class: 'row' },
+      return [h('div', { class: 'row' },
         h('span', { class: 'av', 'aria-hidden': 'true' }, l.voornaam.slice(0, 1).toUpperCase()),
         h('span', { class: 'rij-tekst' }, h('span', { class: 'rij-naam' }, l.voornaam), veld),
         h('button', { class: 'btn-plain', type: 'button', 'data-schrijft': true, onclick: () => wijzig({ soort: 'woonplaats', id: l.id, woonplaats: veld.value.trim() }) }, 'Opslaan'),
-        h('button', { class: 'btn-plain', type: 'button', onclick: () => { wijzigId = null; teken(); } }, 'Annuleer'));
+        h('button', { class: 'btn-plain', type: 'button', onclick: () => { wijzigId = null; teken(); } }, 'Annuleer'))];
     }
-    return h('div', { class: l.actief ? 'row' : 'row inactief' },
+    const link = gegevens.beheerlinks.find((b) => b.lidId === l.id && b.actief);
+    const hoofd = h('div', { class: l.actief ? 'row' : 'row inactief' },
       h('span', { class: 'av', 'aria-hidden': 'true' }, l.voornaam.slice(0, 1).toUpperCase()),
       h('span', { class: 'rij-tekst' },
         h('span', { class: 'rij-naam' }, l.voornaam, eigen ? h('span', { class: 'chip' }, 'jij') : null, l.actief ? null : h('span', { class: 'chip chip-n' }, 'inactief')),
         h('span', { class: 't-small t-sec' }, l.woonplaats || 'Woonplaats onbekend')),
       l.actief ? h('button', { class: 'icon-btn', type: 'button', 'aria-label': `Woonplaats van ${l.voornaam} wijzigen`, onclick: () => { wijzigId = l.id; teken(); } }, icoon(POTLOOD, 18)) : null,
       // GRP-5, AAN-90: geen knop om jezelf inactief te maken.
-      l.actief && !eigen ? h('button', { class: 'btn-plain', type: 'button', 'data-schrijft': true, 'aria-label': `${l.voornaam} inactief maken`, onclick: () => wijzig({ soort: 'inactief', id: l.id }) }, 'Inactief') : null);
+      l.actief && !eigen ? h('button', { class: 'btn-plain', type: 'button', 'data-schrijft': true, 'aria-label': `${l.voornaam} inactief maken`, onclick: () => wijzig({ soort: 'inactief', id: l.id }) }, 'Inactief') : null,
+      link && !eigen ? h('button', { class: 'btn-plain', type: 'button', 'aria-label': `Beheerlink van ${l.voornaam} intrekken`, onclick: () => { intrekId = link.id; teken(); } }, 'Beheerlink intrekken') : null);
+    if (!link || intrekId !== link.id) return [hoofd];
+    return [hoofd, h('div', { class: 'melding-fout', role: 'alert' },
+      h('p', { class: 't-small' }, `Beheerlink van ${l.voornaam} intrekken? Dit kan niet ongedaan worden. Maak een nieuwe beheerlink als ${l.voornaam} weer organisator wordt.`),
+      h('button', { class: 'btn-plain', type: 'button', 'data-schrijft': true, 'aria-label': `Beheerlink van ${l.voornaam} definitief intrekken`, onclick: () => trekIn(link.id) }, 'Intrekken'),
+      h('button', { class: 'btn-plain', type: 'button', onclick: () => { intrekId = null; teken(); } }, 'Annuleer'))];
   }
 
   function teken() {
@@ -93,7 +110,7 @@ export function maakLeden({ sessie, uitloggen, bijVerlopen, fetchFn }) {
         h('h1', { class: 't-title' }, 'Leden'),
         h('p', { class: 't-body t-sec' }, `Groep ${gegevens.groep.naam}. Leden worden nooit verwijderd, alleen inactief gemaakt.`)),
       melding,
-      h('div', { class: 'solid list' }, gegevens.leden.map(rij)),
+      h('div', { class: 'solid list' }, gegevens.leden.flatMap(rij)),
       nieuw,
       h('div', { class: 'start-acties' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: uitloggen }, 'Uitloggen')));
   }

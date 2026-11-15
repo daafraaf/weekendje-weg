@@ -208,18 +208,19 @@ test('TOE-5: een onbekende of ingetrokken beheerlink geeft geen toegang en geen 
   assert.equal(vraag({ actie: 'wachtwoordInstellen', data: { token, nieuw: WACHTWOORD } }).fout, 'geen_toegang');
 });
 
-test('GRP-1: het wachtwoord resetten maakt het veld leeg, beëindigt sessies en zet de teller op nul', () => {
+test('GRP-1 TOE-16: het wachtwoord resetten maakt het veld leeg, beëindigt sessies en zet de teller op nul', () => {
   const { vraag, nep, token } = metBeheerlink();
   const sessie = vraag({ actie: 'wachtwoordInstellen', data: { token, nieuw: WACHTWOORD } }).data.sessie;
   vraag({ actie: 'inloggenBeheer', data: { token, wachtwoord: 'verkeerd-wachtwoord' } });
   nep.store.nieuwVerzoek();
   const bl = nep.store.lees('Beheerlinks').find((b) => b.tokenHash === hashToken(nodeSha256, token));
-  wachtwoordResetten({ store: nep.store }, bl.id);
+  const nieuw = wachtwoordResetten({ store: nep.store, deps: { sha256: nodeSha256, random: { bytes: (n) => Array.from({ length: n }, (_, i) => (i * 11 + 1) & 255) } } }, bl.id);
   nep.store.flush();
   assert.equal(nep.store.vind('Beheerlinks', bl.id).wachtwoordHash, '');
   assert.equal(nep.store.vind('Pogingen', bl.tokenHash).fout, 0);
   assert.equal(vraag({ actie: 'scherm', sessie, data: { naam: 'beheer' } }).fout, 'geen_toegang');
-  assert.deepEqual(vraag({ actie: 'inloggenBeheer', data: { token, wachtwoord: '' } }).data, { wachtwoordInstellen: true });
+  assert.equal(vraag({ actie: 'inloggenBeheer', data: { token, wachtwoord: '' } }).fout, 'geen_toegang'); // het oude token is weg (TOE-16)
+  assert.deepEqual(vraag({ actie: 'inloggenBeheer', data: { token: nieuw, wachtwoord: '' } }).data, { wachtwoordInstellen: true });
 });
 
 test('GRP-1: de beheerlink van het Sheet-menu is alleen te maken voor een actief lid', () => {

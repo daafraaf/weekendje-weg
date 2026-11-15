@@ -1,6 +1,6 @@
 # MEMORY.md — Weekendje weg
 
-Laatst bijgewerkt: 2026-11-15 (fase 36 testmodus)
+Laatst bijgewerkt: 2026-11-15 (fase 37 beheerlinks intrekken)
 
 ## Status
 
@@ -24,6 +24,7 @@ zodra fase 0 `package.json` heeft neergezet.
 Nieuwste bovenaan. Houd hier de laatste drie fasen; oudere regels naar
 `docs/sessielog-archief.md`.
 
+- 2026-11-15 fase 37: beheerlinks intrekken (`beheerlinkIntrekken`, API_VERSIE 4), inactief maken trekt links in, reset geeft een nieuw token, Sheet-menu "Beheerlink intrekken", knop op Leden (TOE-14, TOE-15, TOE-16, GRP-9, AAN-94, AAN-95); check groen; niet gepusht, uitrol vraagt voorkant en scripts samen; zie `docs/overdracht/fase-37.md`.
 - 2026-11-14 Leid0n-Sheet leeggehaald voor een nieuwe start; de opzetlink uit het menu had een webapp-ID dat 404 gaf (getUrl()). Fix 75260af: eigenschap `webappId` gaat voor `getUrl()` (AAN-79). Nog door David: clasp push en deploy op de bestaande implementaties, en in Leid0n de scripteigenschap `webappId` zetten op het …MMEbIJ-ID.
 - 2026-11-14 uitrol fase 35 (API_VERSIE 3): voorkant gepusht naar Pages; deploy op de bestaande implementatie in Leid0n Test (…MMEbIJ @5, de link van de live groep), "Weekendje weg test" (…ZCTg) en de sjabloon (…Sohjd @5); alle drie bevraagd met versie 3; door David uitgevoerd. Let op: MMEbIJ hoort bij Leid0n Test, niet bij "test"; controleer na een deploy met een POST met `apiVersie`.
 - 2026-11-14 fase 35: boodschappen als wensenlijst: Boodschappen aan als tab onder Meenemen, "Zet iets op de lijst" via de wachtrij (`boodschapToevoegen`, API_VERSIE 3), wie het toevoegde bij elk item, eigen item weghalen, wachttoestand zonder vastgelegd weekend, script weigert toevoegen met gesloten zonder weekend of na definitief (OND-1, MEE-11, MEE-12, MEE-13, AAN-80, AAN-93); check groen; niet gepusht, uitrol vraagt voorkant en drie scripts samen; zie `docs/overdracht/fase-35.md`.

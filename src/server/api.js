@@ -9,7 +9,7 @@ import { deelvormVan } from '../shared/accommodatie.js';
 
 // NFR-22, §7.17: elke wijziging van ACTIES verhoogt de versie hier en in src/web/api.js; de snapshot in
 // test/unit/foutafhandeling.test.mjs faalt anders.
-export const API_VERSIE = 3;
+export const API_VERSIE = 4;
 export const SLOT_WACHTTIJD_MS = 10000;
 const MAX_VERZOEK = 200000;
 
@@ -23,7 +23,7 @@ export const ACTIES = {
   scherm: { schrijft: false, sessie: true, editie: false },
   inloggenDeelnemer: OPEN, inloggenBeheer: OPEN, wachtwoordInstellen: OPEN, uitloggen: SG,
   groepOpzetten: OPEN,
-  ledenBeheren: SG,
+  ledenBeheren: SG, beheerlinkIntrekken: SG,
   editieAanmaken: SG, editieBijwerken: S, deelnemersBeheren: S, linksMaken: S, linkVernieuwen: S,
   pincodeVernieuwen: S, beheerlinkMaken: SG, stapZetten: S, afhakenMarkeren: S, vragenBeheren: S,
   antwoordenOpslaan: S, antwoordZetten: S,
@@ -92,6 +92,8 @@ export function maakApi(deps) {
     if (rij.soort === 'beheer') {
       const bl = store.vind('Beheerlinks', rij.subjectId);
       if (!bl || !bl.actief) return gast;
+      const lid = store.vind('Leden', bl.lidId);
+      if (!lid || !lid.actief) return gast; // TOE-15: vangnet naast het intrekken bij inactief maken
       return { rol: 'organisator', sessieId: rij.id, subjectId: rij.subjectId, lidId: bl.lidId };
     }
     return gast;

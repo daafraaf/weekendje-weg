@@ -81,7 +81,7 @@ function gasOmgeving({ kapot = false, antwoord = '1', url = EXEC, prompts = [] }
 
 // De setupcode uit de dialoog van Groep opzetten: in de opzetlink, of zonder APP_ADRES in het veld Setupcode.
 const codeUit = (dialoog) => (/code=([A-Z2-9]{8})/.exec(dialoog.html) || /id="code"[^>]*value="([A-Z2-9]{8})"/.exec(dialoog.html))?.[1];
-const opzetVerzoek = (code, eigenaar = 0) => JSON.stringify({ actie: 'groepOpzetten', apiVersie: 3, data: { setupcode: code, groepsnaam: 'Test', leden: [{ voornaam: 'A', woonplaats: '' }, { voornaam: 'B', woonplaats: '' }], eigenaar, wachtwoord: 'lang-genoeg-wachtwoord' } });
+const opzetVerzoek = (code, eigenaar = 0) => JSON.stringify({ actie: 'groepOpzetten', apiVersie: 4, data: { setupcode: code, groepsnaam: 'Test', leden: [{ voornaam: 'A', woonplaats: '' }, { voornaam: 'B', woonplaats: '' }], eigenaar, wachtwoord: 'lang-genoeg-wachtwoord' } });
 
 async function laad(opties) {
   const omg = gasOmgeving(opties);
@@ -120,7 +120,7 @@ test('NFR-20: doPost en doGet in de bundel geven JSON via ContentService', async
   const { ctx } = await laad();
   const post = vm.runInContext('doPost({ postData: { contents: \'{"actie":"status"}\' } })', ctx);
   assert.equal(post.mime, 'application/json');
-  assert.deepEqual(JSON.parse(post.tekst), { ok: true, data: { apiVersie: 3, opgezet: false } });
+  assert.deepEqual(JSON.parse(post.tekst), { ok: true, data: { apiVersie: 4, opgezet: false } });
   const get = vm.runInContext('doGet({})', ctx);
   assert.equal(JSON.parse(get.tekst).ok, true);
   assert.equal(JSON.parse(vm.runInContext('doPost(undefined)', ctx).tekst).fout, 'ongeldig');
@@ -144,7 +144,7 @@ test('GRP-1: het menu heeft Groep opzetten, Beheerlink maken, Beheerwachtwoord r
   const { ctx, menu } = await laad();
   vm.runInContext('onOpen()', ctx);
   assert.equal(menu[0], 'Weekendje weg');
-  assert.deepEqual(menu.slice(1), ['menuSetupcode', 'menuBeheerlink', 'menuWachtwoordResetten', 'menuUitleg', 'menuLogLegen']);
+  assert.deepEqual(menu.slice(1), ['menuSetupcode', 'menuBeheerlink', 'menuWachtwoordResetten', 'menuBeheerlinkIntrekken', 'menuUitleg', 'menuLogLegen']);
 });
 
 test('GRP-1: de menu-items heten Groep opzetten, Beheerlink maken, Beheerwachtwoord resetten en Uitleg', async () => {
@@ -153,7 +153,7 @@ test('GRP-1: de menu-items heten Groep opzetten, Beheerlink maken, Beheerwachtwo
   const ui = ctx.SpreadsheetApp.getUi();
   ctx.SpreadsheetApp.getUi = () => ({ ...ui, createMenu() { return this; }, addItem(label) { labels.push(label); return this; }, addSeparator() { return this; } });
   vm.runInContext('onOpen()', ctx);
-  assert.deepEqual(labels, ['Groep opzetten', 'Beheerlink maken', 'Beheerwachtwoord resetten', 'Uitleg', 'Log legen']);
+  assert.deepEqual(labels, ['Groep opzetten', 'Beheerlink maken', 'Beheerwachtwoord resetten', 'Beheerlink intrekken', 'Uitleg', 'Log legen']);
   assert.ok(!(await bundel()).includes('Setupcode tonen'));
 });
 
@@ -256,10 +256,40 @@ test('GRP-8 AAN-45: Beheerlink maken toont de volledige link (zonder APP_ADRES h
     assert.match(meldingen.at(-1), fragment);
   }
   vm.runInContext('menuWachtwoordResetten()', ctx);
-  assert.match(meldingen.at(-1), /wachtwoord is leeg/);
+  assert.ok(meldingen.some((m) => /wachtwoord is leeg/.test(m)));
   vm.runInContext('menuUitleg()', ctx);
   assert.match(meldingen.at(-1), /kies hier Groep opzetten en klik op de link/);
   assert.match(meldingen.at(-1), /nieuwe versie op de bestaande implementatie/);
+});
+
+test('GRP-9 TOE-14 TOE-16 AAN-95: het Sheet-menu geeft na een reset een nieuwe link en trekt een beheerlink in', async () => {
+  const { ctx, meldingen, dialogen } = await laad();
+  vm.runInContext('menuSetupcode()', ctx);
+  ctx.verzoek = opzetVerzoek(codeUit(dialogen[0]));
+  const opgezet = JSON.parse(vm.runInContext('doPost({ postData: { contents: verzoek } })', ctx).tekst).data;
+  const post = (verzoek) => JSON.parse(vm.runInContext(`doPost({ postData: { contents: ${JSON.stringify(JSON.stringify(verzoek))} } })`, ctx).tekst);
+  const tokenUit = () => {
+    const tekst = (dialogen.at(-1)?.html || '').split('&amp;').join('&');
+    const uitDialoog = /beheer=([A-Za-z0-9_-]{22})/.exec(APP_ADRES ? tekst : meldingen.at(-1));
+    return uitDialoog[1];
+  };
+  // Elke prompt antwoordt '1': Beheerlink maken voor lid A, daarna resetten van de eerste actieve link (de eigenaarlink).
+  vm.runInContext('menuBeheerlink()', ctx);
+  const oud = tokenUit();
+  const n = dialogen.length;
+  const vooraf = meldingen.length;
+  vm.runInContext('menuWachtwoordResetten()', ctx);
+  assert.match(meldingen[vooraf], /oude link werkt niet meer/);
+  const nieuw = tokenUit();
+  assert.ok(APP_ADRES ? dialogen.length === n + 1 : meldingen.length > vooraf + 1);
+  assert.notEqual(nieuw, oud);
+  assert.equal(post({ actie: 'inloggenBeheer', apiVersie: 4, data: { token: opgezet.beheertoken, wachtwoord: 'lang-genoeg-wachtwoord' } }).fout, 'geen_toegang');
+  assert.deepEqual(post({ actie: 'inloggenBeheer', apiVersie: 4, data: { token: nieuw, wachtwoord: '' } }).data, { wachtwoordInstellen: true });
+  // Intrekken van de eerste actieve link (nu de nieuwe eigenaarlink): daarna werkt ook het nieuwe token niet meer.
+  vm.runInContext('menuBeheerlinkIntrekken()', ctx);
+  assert.match(meldingen.at(-1), /is ingetrokken. Dit kan niet ongedaan worden/);
+  assert.equal(post({ actie: 'inloggenBeheer', apiVersie: 4, data: { token: nieuw, wachtwoord: '' } }).data, undefined);
+  assert.equal(post({ actie: 'wachtwoordInstellen', apiVersie: 4, data: { token: nieuw, nieuw: 'lang-genoeg-wachtwoord' } }).fout, 'geen_toegang');
 });
 
 test('NFR-16: het Sheet-menu leegt het log', async () => {

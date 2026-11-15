@@ -6,7 +6,7 @@ import { hashGeheim } from '../crypto.js';
 import { maakDeps } from './deps.js';
 import { maakGasSha256 } from './random.js';
 
-export { onOpen, menuSetupcode, menuBeheerlink, menuWachtwoordResetten, menuUitleg, menuLogLegen } from './menu.js';
+export { onOpen, menuSetupcode, menuBeheerlink, menuWachtwoordResetten, menuBeheerlinkIntrekken, menuUitleg, menuLogLegen } from './menu.js';
 
 function json(antwoord) {
   return ContentService.createTextOutput(JSON.stringify(antwoord)).setMimeType(ContentService.MimeType.JSON);

@@ -60,14 +60,50 @@ export function beheerlinkVoorLid(h, lidId) {
   return beheerlinkAanmaken(h, lidId).token;
 }
 
-// Sheet-menu "Beheerwachtwoord resetten": het wachtwoord wordt leeg, het lid kiest bij eerste gebruik een nieuw wachtwoord.
-export function wachtwoordResetten({ store }, beheerlinkId) {
+const beheersessiesWeg = (store, beheerlinkId) => {
+  for (const s of store.lees('Sessies')) if (s.soort === 'beheer' && s.subjectId === beheerlinkId) store.verwijder('Sessies', s.id);
+};
+
+// Sheet-menu "Beheerwachtwoord resetten": het wachtwoord wordt leeg en de rij krijgt een nieuw token, zodat het
+// oude token vervalt (TOE-16). AAN-95: de rij blijft dezelfde; het nieuwe token wordt teruggegeven en eenmalig getoond.
+export function wachtwoordResetten({ store, deps }, beheerlinkId) {
   const bl = store.vind('Beheerlinks', beheerlinkId);
   if (!bl) throw new ApiFout('ongeldig', 'Deze beheerlink bestaat niet.');
-  store.werkBij('Beheerlinks', beheerlinkId, { wachtwoordHash: '', wachtwoordSalt: '' });
-  for (const s of store.lees('Sessies')) if (s.soort === 'beheer' && s.subjectId === beheerlinkId) store.verwijder('Sessies', s.id);
+  if (!bl.actief) throw new ApiFout('ongeldig', 'Deze beheerlink is ingetrokken.');
+  const token = maakToken(deps.random);
+  store.werkBij('Beheerlinks', beheerlinkId, { tokenHash: hashToken(deps.sha256, token), wachtwoordHash: '', wachtwoordSalt: '' });
+  beheersessiesWeg(store, beheerlinkId);
+  resetPogingen(store, bl.tokenHash);
+  return token;
+}
+
+// TOE-14, AAN-94: intrekken is definitief; de sessies van de link zijn weg en het token werkt nooit meer.
+export function beheerlinkIntrekken({ store }, beheerlinkId) {
+  const bl = store.vind('Beheerlinks', beheerlinkId);
+  if (!bl) throw new ApiFout('ongeldig', 'Deze beheerlink bestaat niet.');
+  if (bl.actief) store.werkBij('Beheerlinks', beheerlinkId, { actief: false });
+  beheersessiesWeg(store, beheerlinkId);
   resetPogingen(store, bl.tokenHash);
 }
+
+// TOE-15: alle actieve beheerlinks van een lid.
+export function beheerlinksVanLidIntrekken(h, lidId) {
+  for (const b of h.store.lees('Beheerlinks')) if (b.lidId === lidId && b.actief) beheerlinkIntrekken(h, b.id);
+}
+
+export const beheerlinkIntrekkenActie = {
+  schema: v.object({ beheerlinkId: v.id() }),
+  // AAN-94: een organisator trekt de beheerlink van een ander lid in, de eigen niet (ook niet een tweede van het eigen lid).
+  context({ store, data, sessie }) {
+    const bl = store.vind('Beheerlinks', data.beheerlinkId);
+    if (!bl) throw new ApiFout('ongeldig', 'Deze beheerlink bestaat niet.');
+    return { eigenBeheerlink: bl.lidId === sessie.lidId };
+  },
+  uitvoeren(h) {
+    beheerlinkIntrekken(h, h.data.beheerlinkId);
+    return { beheerlinkId: h.data.beheerlinkId };
+  },
+};
 
 const LID = v.object({ voornaam: v.tekst({ min: 1, max: 40 }), woonplaats: v.tekst({ min: 0, max: 60 }) });
 
@@ -103,4 +139,4 @@ export const groepOpzetten = {
   },
 };
 
-export const opzetHandlers = { groepOpzetten };
+export const opzetHandlers = { groepOpzetten, beheerlinkIntrekken: beheerlinkIntrekkenActie };
