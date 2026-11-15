@@ -144,7 +144,7 @@ die test aan en werk je hier de status bij.
 | AAN-96 | Voornaam bij pincode kiezen | Regel | | de voornaam van het lid, vergeleken zonder spaties (ook binnen de naam: `Jan Willem` = `janwillem`), zonder verschil tussen hoofdletters en kleine letters (`ANNE`, `anne` en `Anne` zijn goed) en zonder accenten; een foute voornaam telt als foute poging (AAN-01) | laag | gepland fase 38 |
 | AAN-97 | Zwakke pincodes | Regel | | geweigerd: zes gelijke cijfers, een oplopende of aflopende reeks (123456, 654321) en een herhaald paar of trio (121212, 123123) | laag | gepland fase 38 |
 | AAN-98 | Bestaande pincodes en reset | Regel | | pincodes van vóór spec 0.14 blijven werken; `pincodeResetten` maakt de pincode leeg en laat link en sessies staan | laag | gepland fase 38 |
-| AAN-99 | Testmodus op de telefoon | Flow | | `--lan` toont alleen het netwerkadres in de console en op `#/demo`, geen QR-code (vraagt een extra pakket); zonder `--lan` luistert de demo alleen op `127.0.0.1` | laag | gepland fase 36 |
+| AAN-99 | Testmodus op de telefoon | Flow | `scripts/demo.mjs` (`netwerkAdressen`) | `--lan` toont alleen het netwerkadres in de console en op `#/demo`, geen QR-code (vraagt een extra pakket); zonder `--lan` luistert de demo alleen op `127.0.0.1` | laag | open |
 
 ## Volgorde voor het gesprek
 

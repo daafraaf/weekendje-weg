@@ -12,6 +12,7 @@ const stappen = [
   ['aannames', [node, 'scripts/check-aannames.mjs']],
   ['unittests', [node, '--test', 'test/unit/*.test.mjs']],
   ['build', [node, 'scripts/build.mjs']],
+  ['bronregels-dist', [node, 'scripts/check-bronregels.mjs', '--dist']],
   ['playwright', [node, pw, 'test']],
 ];
 

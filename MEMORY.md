@@ -1,6 +1,6 @@
 # MEMORY.md — Weekendje weg
 
-Laatst bijgewerkt: 2026-11-14 (fase 35 boodschappen als wensenlijst)
+Laatst bijgewerkt: 2026-11-15 (fase 36 testmodus)
 
 ## Status
 

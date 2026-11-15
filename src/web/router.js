@@ -25,6 +25,7 @@ let soortVan = () => undefined;
 // Tekent het huidige scherm opnieuw, bijvoorbeeld na een nieuwe login.
 export function ververs() {
   if (!doel) return;
+  if (typeof DEMO !== 'undefined' && DEMO && location.hash.startsWith('#/demo')) return; // DEV-2: de kiezer staat buiten de router
   const { naam, params } = lees(location.hash, soortVan());
   // NAV-13: een onbekende route (of een scherm van de andere rol) gaat naar #/start zonder het foute adres te bewaren.
   const pad = location.hash.replace(/^#\/?/, '').split('?')[0];

@@ -3,6 +3,7 @@
 import { h, icoon } from '../dom.js';
 import { maakApi, API_VERSIE, VEROUDERD_TEKST } from '../api.js';
 import { leesScriptUrl, scriptUrl, beheerlinkVan } from '../sessie.js';
+import { scriptUrl as googleUrl } from '../../shared/links.js';
 import { SJABLOON_KOPIE } from '../../shared/uitrol.js';
 
 // AAN-20: 2 tot en met 20 leden. TOE-5: een wachtwoord van minimaal 10 tekens.
@@ -28,7 +29,7 @@ const RONDLEIDING = [
 // vooraf komt uit een opzetlink (GRP-7): { scriptId, code } of { fout }.
 export function maakOpzetten({ bijIngelogd, appAdres = () => `${location.origin}${location.pathname}`, fetchFn, vooraf = null, sjabloonKopie = SJABLOON_KOPIE }) {
   const s = { stap: 0, url: '', code: '', naam: '', leden: [], eigenaar: -1, pw1: '', pw2: '', scriptId: '', resultaat: null, bezig: false, gekoppeld: false, focusNaam: false, linkFout: '' };
-  if (vooraf && vooraf.scriptId) Object.assign(s, { stap: 1, url: scriptUrl(vooraf.scriptId), code: vooraf.code, gekoppeld: true, focusNaam: true });
+  if (vooraf && vooraf.scriptId) Object.assign(s, { stap: 1, url: googleUrl(vooraf.scriptId) /* de veldwaarde blijft de Google-vorm, ook in de demobouw (DEV-2) */, code: vooraf.code, gekoppeld: true, focusNaam: true });
   else if (vooraf && vooraf.fout) s.linkFout = vooraf.fout;
   const wortel = h('main', { class: 'binnen wz' });
 

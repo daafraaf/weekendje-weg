@@ -1,0 +1,6 @@
+/* Alleen in dist/demo (DEV-1): de balk Testmodus en de kiezer. Gebruikt de tokens van de app. */
+.testbalk { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; padding: 4px 14px; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 650; }
+.testbalk a { color: inherit; text-decoration: underline; }
+.demo-kiezer { display: flex; flex-direction: column; gap: 12px; max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+.demo-knoppen { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.demo-knoppen .btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }

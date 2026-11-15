@@ -1,11 +1,20 @@
 // Link en sessie op dit apparaat (spec §7.1.1, §7.1.2, §7.1.6, §7.1.8).
 // Pure functies: de opslag wordt meegegeven, zodat Node ze kan testen.
-import { scriptIdGeldig } from '../shared/links.js';
+import { scriptIdGeldig, scriptUrl as scriptUrlGoogle } from '../shared/links.js';
 
 export const OPSLAG_SLEUTEL = 'ww-sessie';
 
 // De pure linkfuncties staan in src/shared/links.js, zodat het Sheet-menu dezelfde regels gebruikt.
-export { scriptIdGeldig, scriptUrl, leesScriptUrl, beheerlinkVan } from '../shared/links.js';
+export { scriptIdGeldig, leesScriptUrl, beheerlinkVan } from '../shared/links.js';
+
+// DEV-1: alleen in de demobouw (DEMO) staat de nepbackend op dezelfde origin; in dist/web verdwijnt deze tak.
+export function scriptUrl(scriptId) {
+  if (typeof DEMO !== 'undefined' && DEMO) {
+    if (!scriptIdGeldig(scriptId)) throw new Error('ongeldig scriptId');
+    return `${location.origin}/macros/s/${scriptId}/exec`;
+  }
+  return scriptUrlGoogle(scriptId);
+}
 
 const TOKEN = /^[A-Za-z0-9_-]{22}$/;
 const OPZET_PAD = '#/opzetten';

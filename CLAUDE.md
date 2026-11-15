@@ -32,6 +32,8 @@ Fase 0 legt de scripts vast in `package.json`; vul deze lijst aan als er een bij
   toont de demolinks van 2027 en 2026 in de console, pincode `123456`; `-- --stap=overzicht` zet
   editie 2027 in een andere stap
 - `npm run mock -- --leeg`: nepbackend met lege Sheet, een setupcode en een opzetlink in de console, voor de opzetwizard
+- `npm run demo`: bouwt `dist/demo` en start de app met de nepbackend op `http://127.0.0.1:4180/#/demo` (DEV-1, DEV-2); `-- --lan` toont het netwerkadres voor een telefoon (AAN-99)
+- `npm run schermen`: schermfoto's in `schermen/` met `index.html` (DEV-5); gericht met `-- --stap=afrekenen --scherm=afrekening`, `--geen-bouw` slaat de bouw over; niet in `check`
 - `npm run vakanties`: haalt de schoolvakanties op en schrijft `data/vakanties.json` (AAN-13)
 - `clasp deploy -i <id>`: alleen in fase 20, samen met David. Altijd een nieuwe versie op de
   bestaande implementatie, nooit een nieuwe implementatie (spec §3)
@@ -122,6 +124,8 @@ Houd dit bestand onder de 200 regels; werkwijzen die zelden nodig zijn gaan naar
 - Menu en layout (NAV-12, NAV-14): menu-links hebben `aria-label` met de volle naam; op mobiel is alleen het label van het actieve item zichtbaar. Desktop: kopregel over beide kolommen met `.kop-titel`; een scherm met de editietitel als kop hoort in `TITEL_OP_SCHERM` (`app.js`). e2e-maten: `test/e2e/navigatie-layout.spec.mjs`.
 
 - Boodschappen (fase 35): aan; toevoegen alleen met vastgelegd weekend en niet na definitief (`boodschapDicht`, AAN-93). Tests die een boodschap toevoegen geven `weekend: '2027-05-21'` aan `maakDemo`/`startNep`. Een kleine handeling die een rij maakt zet een voorlopig item (`NIEUW_ITEM`) en laadt het scherm na `bevestigd` opnieuw.
+
+- Testmodus (fase 36): handmatig testen met `npm run demo`, schermfoto's met `npm run schermen`. `DEMO` is een esbuild-define (true alleen in `dist/demo`); gebruik altijd `typeof DEMO !== 'undefined' && DEMO` in `src/web`, zodat Node-tests en `dist/web` de tak niet kennen. De kiezer staat in `screens/demo.js` (enige uitzondering op de fetch-regel, `DEMOBESTAND`), de stijl in `src/demo/demo.css`. `/demo/personen` en `/demo/zet` bestaan alleen in `scripts/demo.mjs`. `check-bronregels.mjs --dist` bewaakt `dist/web`.
 
 ## Valkuilen
 

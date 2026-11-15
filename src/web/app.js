@@ -37,6 +37,7 @@ import { registreer, routelijst, start, ververs } from './router.js';
 import { onderdeelAan } from '../shared/onderdelen.js';
 import { maakWachtrij } from './wachtrij.js';
 import { maakSyncIndicator } from './components/sync.js';
+import { maakDemoScherm, maakTestbalk } from './screens/demo.js';
 
 // SYNC-1 t/m SYNC-7: één wachtrij voor alle kleine handelingen, per sessie-eigenaar bewaard (zonder geheimen).
 const wachtrij = maakWachtrij({
@@ -448,6 +449,8 @@ zetVerbinding();
 
 // TOE-1, TOE-2, TOE-11: zonder sessie (of met een link in het fragment) staat er alleen het pinscherm.
 function kies() {
+  // DEV-2: in de demobouw staat de kiezer op #/demo, ook met een sessie.
+  if (typeof DEMO !== 'undefined' && DEMO && location.hash.startsWith('#/demo')) { toonDemo(); return; }
   const link = leesLink(location.hash);
   const sessie = link ? null : leesSessie(localStorage);
   binnen?.remove();
@@ -475,6 +478,15 @@ function kies() {
   } else {
     binnen = maakBinnenkomen({ link, startTekst: link ? location.href : '', bijIngelogd, bijBeheerlink: (l) => { geplakteBeheerlink = l; kies(); } });
   }
+  root.prepend(binnen);
+}
+
+// DEV-2: de kiezer wist de sessie van een eerdere keuze zelf (wis) voordat hij een nieuwe persoon inlogt.
+function toonDemo() {
+  binnen?.remove();
+  schil.hidden = true;
+  laatsteSessie = '';
+  binnen = maakDemoScherm({ bijIngelogd, wis: () => { wisSessie(localStorage); wisStand(); onthoudenLink = null; } });
   root.prepend(binnen);
 }
 
@@ -512,4 +524,5 @@ async function uitloggen() {
 addEventListener('hashchange', kies);
 kies();
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (typeof DEMO !== 'undefined' && DEMO) document.body.prepend(maakTestbalk()); // DEV-2: geen service worker in de demo
+else if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

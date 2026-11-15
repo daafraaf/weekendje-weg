@@ -22,7 +22,7 @@ test('AAN-77: de ingevulde uitrolinstellingen hebben de juiste vorm; leeg is gel
 
 test('§7.18: sessie.js exporteert de linkfuncties uit shared opnieuw', () => {
   assert.equal(sessie.leesScriptUrl, leesScriptUrl);
-  assert.equal(sessie.scriptUrl, scriptUrl);
+  assert.equal(sessie.scriptUrl(ID), scriptUrl(ID)); // DEV-1: in de gewone bouw geeft de voorkant dezelfde Google-URL
   assert.equal(sessie.beheerlinkVan, beheerlinkVan);
 });
 

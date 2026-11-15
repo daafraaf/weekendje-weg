@@ -12,7 +12,9 @@
     "test": "node --test \"test/unit/*.test.mjs\"",
     "e2e": "playwright test",
     "mock": "node test/mock-backend/server.mjs",
-    "vakanties": "node scripts/vakanties.mjs"
+    "vakanties": "node scripts/vakanties.mjs",
+    "demo": "node scripts/demo.mjs",
+    "schermen": "node scripts/schermen.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0",

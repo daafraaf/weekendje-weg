@@ -2,9 +2,13 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { CSP_WEB } from './build.mjs';
 
 // AAN-37: de navigatielijst met vaste externe links is dit ene bestand in src/web.
 export const NAVIGATIELIJST = 'src/web/navigatie.js';
+
+// DEV-2: de kiezer van de testmodus haalt /demo/personen op bij de eigen origin; dit bestand zit nooit in dist/web (DEV-4).
+export const DEMOBESTAND = 'src/web/screens/demo.js';
 
 const CODE_EXT = new Set(['.js', '.mjs', '.html', '.css']);
 const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', 'test-results', 'playwright-report']);
@@ -49,7 +53,7 @@ function controleerCode(rel, regels, out) {
     if (/<script\b[^>]*\bsrc\s*=\s*["']?\s*(https?:)?\/\//i.test(tekst)) meld('externe script-src');
 
     for (const m of tekst.matchAll(/\bfetch\s*\(\s*(['"`])([^'"`]*)\1/g)) {
-      if (!m[2].startsWith('https://script.google.com/')) meld('fetch buiten script.google.com');
+      if (rel !== DEMOBESTAND && !m[2].startsWith('https://script.google.com/')) meld('fetch buiten script.google.com');
     }
     if (web && /\b(XMLHttpRequest|sendBeacon|WebSocket|EventSource)\b/.test(tekst)) meld('netwerk buiten fetch');
     if (web && rel !== NAVIGATIELIJST && /\b(wa\.me|maps\.google\.com)\b/.test(tekst)) meld('vaste link buiten de navigatielijst');
@@ -71,10 +75,27 @@ export async function checkBronregels(root) {
   return out;
 }
 
+// DEV-4: de gebouwde dist/web bevat geen democode en houdt de CSP van NFR-4; Pages uploadt alleen dist/web.
+export async function checkDist(root) {
+  const out = [];
+  const meld = (file, regel) => out.push({ file, line: 0, regel, tekst: '' });
+  const app = await readFile(path.join(root, 'dist/web/app.js'), 'utf8');
+  if (/Testmodus|\/demo\b|\bDEMO\b/.test(app)) meld('dist/web/app.js', 'democode in dist/web');
+  const html = await readFile(path.join(root, 'dist/web/index.html'), 'utf8');
+  if (!html.includes(`content="${CSP_WEB}"`)) meld('dist/web/index.html', 'CSP wijkt af van NFR-4');
+  for (const f of ['css/demo.css', 'sw.js']) {
+    const tekst = await readFile(path.join(root, 'dist/web', f), 'utf8').catch(() => '');
+    if (/Testmodus|testbalk/.test(tekst)) meld(`dist/web/${f}`, 'democode in dist/web');
+  }
+  const pages = await readFile(path.join(root, '.github/workflows/pages.yml'), 'utf8');
+  if (/dist\/demo/.test(pages) || !/path:\s*dist\/web\s*$/m.test(pages)) meld('.github/workflows/pages.yml', 'Pages uploadt iets anders dan dist/web');
+  return out;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const root = path.resolve(process.argv[2] || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
-  const fouten = await checkBronregels(root);
+  const root = path.resolve(process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
+  const fouten = process.argv.includes('--dist') ? await checkDist(root) : await checkBronregels(root);
   for (const f of fouten) console.error(`${f.file}:${f.line}  ${f.regel}  ${f.tekst}`);
   if (fouten.length) { console.error(`bronregels: ${fouten.length} overtreding(en)`); process.exit(1); }
-  console.log('bronregels: groen');
+  console.log(process.argv.includes('--dist') ? 'bronregels (dist): groen' : 'bronregels: groen');
 }
