@@ -7,6 +7,9 @@ import { VEROUDERD_TEKST, leesbareMelding } from './foutteksten.js';
 export const API_VERSIE = 5;
 export { VEROUDERD_TEKST };
 export const OFFLINE_TEKST = 'Geen verbinding, je gegevens zijn veilig opgeslagen in de Sheet';
+// AAN-100: een script dat niet bestaat (404) geeft geen CORS-kop, dus de browser ziet hetzelfde als zonder netwerk.
+// Is het toestel online, dan ligt het waarschijnlijk aan de link of het script en niet aan de verbinding.
+export const ONBEREIKBAAR_TEKST = 'Geen antwoord van het script van deze groep. Klopt de link? Probeer het later opnieuw of vraag je organisator om een nieuwe link.';
 
 export class ApiFoutKlient extends Error {
   constructor(code, melding, data) { super(melding); this.code = code; this.data = data; }
@@ -40,7 +43,7 @@ export function maakApi({ basisUrl, sessie = () => '', editieId = () => '', fetc
         });
         antwoord = await r.json();
       } catch {
-        throw new ApiFoutKlient('offline', OFFLINE_TEKST);
+        throw new ApiFoutKlient('offline', online() ? ONBEREIKBAAR_TEKST : OFFLINE_TEKST);
       } finally {
         if (!stil) tel(-1, schrijft);
       }

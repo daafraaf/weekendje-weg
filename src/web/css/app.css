@@ -340,7 +340,9 @@ a:hover { text-decoration: underline; }
 .mrows { display: flex; flex-direction: column; gap: 3px; }
 
 /* Swipen door de maanden onder 768 pixels (KAL-8 t/m KAL-11): scroll-snap, geen transform op de strook */
-@keyframes ww-nudge { 0% { transform: translateX(0); } 45% { transform: translateX(-48px); } 100% { transform: translateX(0); } }
+@keyframes ww-duw { 0% { transform: translateX(0); } 30% { transform: translateX(-48px); } 60% { transform: translateX(16px); } 100% { transform: translateX(0); } }
+/* KAL-8: op mobiel staat de maand bovenaan (DOM-volgorde); vanaf 768 pixels eerst het jaaroverzicht en de legenda */
+@media (min-width: 768px) { .kal > .kal-samen { order: -2; } .kal > .legenda { order: -1; } }
 @media (max-width: 767px) {
   .jaar-m { display: flex; flex-direction: row; gap: 0; min-width: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .jaar-m::-webkit-scrollbar { display: none; }
@@ -354,7 +356,7 @@ a:hover { text-decoration: underline; }
   .strip button.col { min-height: 44px; padding: 4px 2px 2px; cursor: pointer; }
   .strip .col.cur { box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-soft); }
   .strip .col.cur .ml { color: var(--accent); }
-  .swipe-nieuw .blad .mcal { animation: ww-nudge .8s cubic-bezier(.3, .7, .4, 1) .5s 1; }
+  .swipe-duw .blad .mcal { animation: ww-duw 1.1s cubic-bezier(.3, .7, .4, 1) 1; }
 }
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
   .swipe-nieuw .swipe-tekst { display: block; margin: 0 4px 4px; font-size: 13px; color: var(--text-secondary); }

@@ -219,15 +219,45 @@ test('KAL-11 AAN-92: met minder beweging staat de tekst er en beweegt er niets, 
   expect(await page.evaluate(() => localStorage.getItem('ww-swipe-gezien'))).toBe('1');
 });
 
-test('KAL-11 AAN-92: de hint beweegt één keer; na een herlaad komt hij niet terug', async ({ page }) => {
+test('KAL-11 AAN-92: de kalender beweegt bij openen en na 5 seconden stilte opnieuw, tot de eerste wissel', async ({ page }) => {
+  await page.clock.install();
   await smal(page);
-  await expect(page.locator('.kal')).toHaveClass(/swipe-nieuw/);
-  expect(await page.locator('.blad .mcal').first().evaluate((e) => getComputedStyle(e).animationName)).toBe('ww-nudge');
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('ww-swipe-gezien')), { timeout: 5000 }).toBe('1');
+  const kal = page.locator('.kal');
+  await expect(kal).toHaveClass(/swipe-nieuw/);
+  await page.clock.runFor(600);
+  await expect(kal).toHaveClass(/swipe-duw/);
+  expect(await page.locator('.blad .mcal').first().evaluate((e) => getComputedStyle(e).animationName)).toBe('ww-duw');
+  await expect(kal).not.toHaveClass(/swipe-duw/, { timeout: 3000 }); // animationend
+  expect(await page.evaluate(() => localStorage.getItem('ww-swipe-gezien'))).toBeNull();
+  await page.clock.runFor(5000);
+  await expect(kal).toHaveClass(/swipe-duw/);
+  await page.getByRole('region', { name: 'Januari 2027' }).getByRole('button', { name: 'Volgende maand: februari' }).click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ww-swipe-gezien'))).toBe('1');
+  await expect(kal).not.toHaveClass(/swipe-duw|swipe-nieuw/);
+  await page.clock.runFor(6000);
+  await expect(kal).not.toHaveClass(/swipe-duw/);
+});
+
+test('KAL-11 AAN-92: na een wissel komt de beweging niet terug, ook niet na een herlaad', async ({ page }) => {
+  await page.clock.install();
+  await smal(page);
+  await page.getByRole('region', { name: 'Januari 2027' }).getByRole('button', { name: 'Volgende maand: februari' }).click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ww-swipe-gezien'))).toBe('1');
   await page.reload();
   await expect(page.locator('.jaar-m .blad').first()).toBeAttached();
-  await expect(page.locator('.kal')).not.toHaveClass(/swipe-nieuw/);
+  await page.clock.runFor(6000);
+  await expect(page.locator('.kal')).not.toHaveClass(/swipe-nieuw|swipe-duw/);
   expect(await page.locator('.blad .mcal').first().evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
+});
+
+test('KAL-8: op mobiel staat de maand boven jaaroverzicht en legenda, op desktop eronder', async ({ page }) => {
+  const boven = (sel) => page.locator(sel).first().evaluate((e) => e.getBoundingClientRect().top);
+  await smal(page);
+  expect(await boven('.jaar-m')).toBeLessThan(await boven('.kal-samen'));
+  expect(await boven('.kal-samen')).toBeLessThan(await boven('.kal > .legenda'));
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect.poll(async () => (await boven('.kal-samen')) < (await boven('.jaar-m'))).toBe(true);
+  expect(await boven('.kal > .legenda')).toBeLessThan(await boven('.jaar-m'));
 });
 
 test('NFR-9 KAL-8: op 360 pixels geen horizontale scroll van de pagina, de strook scrollt wel', async ({ page }) => {

@@ -6,7 +6,7 @@ import { MAANDNAMEN, WEEKDAGEN, datumKort, datumPlus, dagVan, jaarVan, maandVan,
 import { feestdagTabel } from '../../shared/feestdagen.js';
 import { dagHeeftVakantie, maandNotities, weekendKenmerken } from '../../shared/vakanties.js';
 import { WAARDEN, maandVullen, tel, volgendeWaarde, zetWaarde } from '../../shared/beschikbaarheid.js';
-import { startMaandIndex, swipeGezien, zetSwipeGezien } from '../swipe.js';
+import { STIL_MS, startMaandIndex, swipeGezien, zetSwipeGezien } from '../swipe.js';
 
 const SYMBOOL = { ja: '✓', misschien: '~', nee: '✕', leeg: '' };
 const LABEL = { ja: 'ja', misschien: 'misschien', nee: 'nee', leeg: 'niet ingevuld' };
@@ -161,12 +161,13 @@ export function maakKalender({ periodeVan, periodeTot, voorkeursmaanden = [], wa
       if (aan && i === cur) k.setAttribute('aria-current', 'true'); else k.removeAttribute('aria-current');
     });
   }
-  // AAN-92: de hint verdwijnt en de vlag gaat aan bij de eerste wissel, of na de beweging.
+  // De hint verdwijnt en de vlag gaat aan bij de eerste wissel van maand.
   function hintGezien() {
     if (gezien) return;
     gezien = true;
     zetSwipeGezien(opslag());
-    el.classList.remove('swipe-nieuw');
+    stopStil();
+    el.classList.remove('swipe-nieuw', 'swipe-duw');
   }
   function zetCur(i) {
     if (i === cur) return;
@@ -206,17 +207,49 @@ export function maakKalender({ periodeVan, periodeTot, voorkeursmaanden = [], wa
     h('span', { class: 't-small' }, h('span', { class: 'leg-feest' }), 'feestdag of lang weekend'),
     h('span', { class: 't-small' }, icoon(STER, 16), 'voorkeursmaand'));
 
+  // KAL-8: op mobiel eerst de maand om door te swipen, daarna het jaaroverzicht en de legenda; vanaf 768 pixels zet de CSS het overzicht weer bovenaan.
   const el = h('div', { class: `kal${gezien ? '' : ' swipe-nieuw'}` },
-    h('div', { class: 'solid panel kal-samen' }, kop, teller, strip, melding),
-    legenda,
     strook,
-    alleenLezen ? null : h('p', { class: 'hint' }, 'Tik op een weekend om te wisselen: leeg, ja, misschien, nee. Met het toetsenbord werkt spatie of enter.'));
+    alleenLezen ? null : h('p', { class: 'hint' }, 'Tik op een weekend om te wisselen: leeg, ja, misschien, nee. Met het toetsenbord werkt spatie of enter.'),
+    h('div', { class: 'solid panel kal-samen' }, kop, teller, strip, melding),
+    legenda);
   ververs();
   strip.setAttribute('aria-label', 'Jaaroverzicht van je weekenden');
   markeer();
   meld();
-  // AAN-92: na ongeveer 0,5 s schuift het blad 48 px en veert terug (CSS, samen 0,8 s); met minder beweging staat er een tekst tot de eerste wissel.
-  if (!gezien && mobiel() && !rustig()) setTimeout(hintGezien, 1400);
+
+  // AAN-92: bij het openen schuift het blad 48 px en veert terug (CSS); daarna opnieuw na elke 5 seconden zonder aanraking,
+  // toets of scroll, zolang de maand in beeld is. Het stopt bij de eerste wissel van maand; die zet de vlag.
+  // Met minder beweging beweegt er niets en staat er een tekst tot de eerste wissel.
+  let stilTimer = 0;
+  const ACTIVITEIT = ['pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel'];
+  function stopStil() {
+    clearTimeout(stilTimer);
+    ACTIVITEIT.forEach((t) => removeEventListener(t, wachtStil, true));
+  }
+  function wachtStil() {
+    clearTimeout(stilTimer);
+    if (!gezien) stilTimer = setTimeout(duw, STIL_MS);
+  }
+  function beweeg() {
+    if (gezien || !mobiel() || rustig()) return;
+    const r = strook.getBoundingClientRect();
+    if (r.bottom <= 0 || r.top >= innerHeight) return;
+    el.classList.remove('swipe-duw');
+    void el.offsetWidth; // de animatie opnieuw starten
+    el.classList.add('swipe-duw');
+  }
+  function duw() {
+    if (!el.isConnected || gezien) { stopStil(); return; }
+    beweeg();
+    wachtStil();
+  }
+  el.addEventListener('animationend', () => el.classList.remove('swipe-duw'));
+  if (!gezien && typeof addEventListener === 'function') {
+    ACTIVITEIT.forEach((t) => addEventListener(t, wachtStil, { capture: true, passive: true }));
+    wachtStil();
+    setTimeout(beweeg, 500);
+  }
   klaar = true;
   return el;
 }

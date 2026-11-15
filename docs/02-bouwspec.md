@@ -1,6 +1,6 @@
 # Bouwspecificatie Weekendje weg
 
-Versie 0.14, 15 november 2026 (aangevuld na fase 38: §7.12.2 en §7.12.3 zonder pincodetekst): beheerlinks intrekken na de beveiligingscheck, eigen pincode kiezen met voornaam en een testmodus zonder Sheet, op verzoek van David (§7.1.3, §7.1.5, §7.1.7, §7.1.10, TOE-1, TOE-4, TOE-8, TOE-14 t/m TOE-20, GRP-1, GRP-5, GRP-9, EDI-4, EDI-5, DEV-1 t/m DEV-5, AAN-36 vervallen, AAN-94 t/m AAN-99).
+Versie 0.14, 15 november 2026 (aangevuld na fase 38: §7.12.2 en §7.12.3 zonder pincodetekst; na fase 34: op mobiel de maand boven jaarstrook en legenda, schuifhint na 5 seconden stilte (§7.3.1, §7.3.7, KAL-11, AAN-92), en een eigen melding als het script niet antwoordt (NFR-12, AAN-100)): beheerlinks intrekken na de beveiligingscheck, eigen pincode kiezen met voornaam en een testmodus zonder Sheet, op verzoek van David (§7.1.3, §7.1.5, §7.1.7, §7.1.10, TOE-1, TOE-4, TOE-8, TOE-14 t/m TOE-20, GRP-1, GRP-5, GRP-9, EDI-4, EDI-5, DEV-1 t/m DEV-5, AAN-36 vervallen, AAN-94 t/m AAN-99).
 Versie 0.13, 13 november 2026: Boodschappen weer aan als wensenlijst onder Meenemen, open vanaf een vastgelegd weekend tot definitief, op verzoek van David (§7.8.9 t/m §7.8.11, OND-1, MEE-11 t/m MEE-13, AAN-80, AAN-93).
 Versie 0.12, 13 november 2026: op mobiel swipe je door de maanden van de kalender, na het bijgewerkte ontwerp van 13 november (§7.3.1, §7.3.7, §9, KAL-8 t/m KAL-12, AAN-91, AAN-92).
 Versie 0.11, 11 november 2026: feedbackronde 2 na de test van 11 november, BV-01 t/m BV-36 (§6, §7.2.2, §7.2.7, §7.6.6, §7.6.8, §7.7.4, §7.12, §7.14, §7.17, TOE-13, GRP-5, EDI-7, EDI-11, STA-4, STA-9, ACC-7, ACC-9, ACC-10, MEE-10, GELD-9, GELD-12, SYNC-5, SYNC-8, NAV-2, NAV-10, NAV-12 t/m NAV-15, NFR-21, NFR-22).
@@ -361,8 +361,9 @@ markeren of terugdraaien (AAN-29), zodat open betalingen na Afgerond nog af te v
    Weergave: per maand een maandblad (ma tot en met zo) met elk weekend als één tikbare balk
    over vrijdag, zaterdag en zondag. Een weekend hoort bij de maand van de vrijdag. Desktop
    toont de maanden in een raster. Mobiel (onder 768 pixels) toont één maand tegelijk in een
-   strook waar je doorheen swipet (§7.3.7). Daarboven staat een jaarstrook die per maand de status
-   van elk weekend laat zien. Bovenaan staat hoeveel weekenden zijn ingevuld.
+   strook waar je doorheen swipet (§7.3.7). Een jaarstrook laat per maand de status van elk
+   weekend zien, met erbij hoeveel weekenden zijn ingevuld, en een legenda. Op desktop staan
+   jaarstrook en legenda boven de maanden, op mobiel onder de maand, zodat je eerst de maand ziet.
 2. Tikken op een weekend wisselt: leeg → ja → misschien → nee → leeg (AAN-17). Ook met het
    toetsenbord (spatie of enter).
 3. Een weekend in een voorkeursmaand (maand van de vrijdag) krijgt een eigen markering.
@@ -391,8 +392,9 @@ markeren of terugdraaien (AAN-29), zodat open betalingen na Afgerond nog af te v
      beeld heeft in de strook een rand in accentblauw.
    - De kalender opent op de eerste maand met een leeg weekend. Is alles ingevuld of is de
      kalender alleen-lezen, dan op de eerste maand van de periode (AAN-91).
-   - De eerste keer op een apparaat schuift het blad na ongeveer 0,5 seconde 48 pixels naar links
-     en veert dan terug, samen ongeveer 0,8 seconde (AAN-92). Er staat geen vast randje van de
+   - Zolang iemand op dit apparaat nog nooit van maand wisselde, schuift het blad na ongeveer 0,5
+     seconde 48 pixels naar links en dan heen en weer terug, en opnieuw na elke 5 seconden zonder
+     aanraking, toets of scroll terwijl de maand in beeld is (AAN-92). De eerste wissel stopt dat. Er staat geen vast randje van de
      volgende maand. Met `prefers-reduced-motion` beweegt er niets en staat onder de maandkop
      "Veeg naar links voor de volgende maand", tot de eerste wissel.
    - Elk blad reserveert zes weekrijen, zodat de rest van het formulier niet verspringt.
@@ -763,7 +765,7 @@ elkaar live.
 - **KAL-8** Onder 768 pixels toont de kalender één maand per keer in een strook met scroll-snap. Swipen wisselt van maand, verticaal scrollen van de pagina blijft werken en een veeg wisselt geen weekend (§7.3.7). Vanaf 768 pixels is de kalender ongewijzigd.
 - **KAL-9** De maandkop heeft pijlen naar de vorige en de volgende maand, behalve op de eerste en de laatste maand. Een tik in de jaarstrook springt naar die maand en de maand in beeld is in de strook gemarkeerd.
 - **KAL-10** De kalender opent op de eerste maand met een leeg weekend, anders op de eerste maand van de periode (AAN-91).
-- **KAL-11** De eerste keer op een apparaat laat een korte schuifbeweging zien dat swipen kan, daarna niet meer. Met `prefers-reduced-motion` staat er een tekst in plaats van de beweging (AAN-92).
+- **KAL-11** Tot de eerste wissel van maand op een apparaat laat een korte schuifbeweging zien dat swipen kan: bij het openen en na elke 5 seconden stilte. Daarna niet meer. Met `prefers-reduced-motion` staat er een tekst in plaats van de beweging (AAN-92).
 - **KAL-12** Met Tab door de weekenden schuift de maand mee in beeld. Een `aria-live`-regel meldt bij elke wissel de maand, het aantal weekenden en het aantal lege weekenden.
 
 ### Formulier (FRM)
@@ -936,7 +938,7 @@ glaspaneel, stappenbalk, kaart, knop, invoerveld, schuif, vinkje, drieknop
 - **NFR-9 Mobiel en desktop.** Bruikbaar van 360 tot 1440 pixels breed; tikdoelen minimaal 44 × 44 pixels.
 - **NFR-10 Thema.** Licht en donker volgen `prefers-color-scheme` en wisselen live mee.
 - **NFR-11 Toegankelijkheid.** WCAG 2.1 AA: contrast, focusstijl, toetsenbord voor alle bediening, labels, kleur nooit als enige drager.
-- **NFR-12 Offline.** Zonder verbinding toont de app de schil met "Geen verbinding, je gegevens zijn veilig opgeslagen in de Sheet" en blokkeert grote acties; kleine handelingen gaan de wachtrij in en worden verstuurd zodra de verbinding terug is (SYNC-3).
+- **NFR-12 Offline.** Zonder verbinding toont de app de schil met "Geen verbinding, je gegevens zijn veilig opgeslagen in de Sheet" en blokkeert grote acties. Is het toestel online maar antwoordt het script niet (bijvoorbeeld een link met een implementatie die niet bestaat), dan zegt de melding dat en vraagt hij of de link klopt (AAN-100); kleine handelingen gaan de wachtrij in en worden verstuurd zodra de verbinding terug is (SYNC-3).
 - **NFR-13 Tests.** `npm run check` draait bronregels, unittests, build en Playwright tegen de nepbackend en eindigt met één groene of rode regel.
 - **NFR-14 Gelijktijdigheid.** §7.16, getest met parallelle verzoeken op de nepbackend met hetzelfde slotgedrag.
 - **NFR-15 Quotas.** Een verzoek leest alleen de tabs die de actie nodig heeft, elk hooguit één keer, met `getDataRange().getValues()`, en cachet ze in het geheugen voor de rest van het verzoek.

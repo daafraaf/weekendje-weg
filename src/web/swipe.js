@@ -1,6 +1,8 @@
 // Swipen door de maanden (KAL-8 t/m KAL-11): vlag en startmaand, zonder DOM zodat de unittests ze kunnen draaien.
 
 export const SWIPE_SLEUTEL = 'ww-swipe-gezien';
+// Na zoveel milliseconden zonder aanraking, toets of scroll beweegt de kalender opnieuw (zie kalender.js).
+export const STIL_MS = 5000;
 
 // AAN-92: lezen en schrijven in try/catch, zoals routeGezien in uitleg.js. Zonder opslag komt de hint bij elk bezoek.
 export function swipeGezien(opslag) {
