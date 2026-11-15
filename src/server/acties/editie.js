@@ -1,8 +1,8 @@
-// Editie aanmaken, links en pincodes maken en vernieuwen, beheerlink voor een lid
-// (spec §5.3, §7.1.5, §7.1.7, §7.2.4, EDI-1, EDI-4, EDI-5, EDI-6, TOE-8, TOE-12).
+// Editie aanmaken, links maken en vernieuwen, pincode resetten, beheerlink voor een lid
+// (spec §5.3, §7.1.5, §7.1.7, §7.2.4, EDI-1, EDI-4, EDI-5, EDI-6, TOE-8, TOE-12, TOE-19).
 import { ApiFout } from '../fouten.js';
 import { v } from '../validatie.js';
-import { hashToken, hashGeheim, maakToken, maakSalt, maakPincode } from '../crypto.js';
+import { hashToken, maakToken } from '../crypto.js';
 import { resetPogingen } from './toegang.js';
 import { beheerlinkVoorLid } from './opzet.js';
 import { startlijsten, lijstenVan, blokkenVan } from '../../shared/lijsten.js';
@@ -79,16 +79,11 @@ export const editieAanmaken = {
   },
 };
 
-// Nieuwe geheimen voor een deelnemer: het script kiest token en pincode (AAN-36).
-function nieuwePincode({ sha256, random }) {
-  const pin = maakPincode(random);
-  const pinSalt = maakSalt(random);
-  return { pin, rij: { pinSalt, pinHash: hashGeheim(sha256, pin, pinSalt) } };
-}
-
+// Een nieuwe link voor een deelnemer: het script kiest het token, de deelnemer later zelf de pincode (TOE-17).
+const GEEN_PINCODE = { pinSalt: '', pinHash: '' };
 function nieuweLink(deps) {
   const token = maakToken(deps.random);
-  return { token, rij: { tokenHash: hashToken(deps.sha256, token) } };
+  return { token, rij: { tokenHash: hashToken(deps.sha256, token), ...GEEN_PINCODE } };
 }
 
 function deelnemerVan(store, editieId, id) {
@@ -99,7 +94,8 @@ function deelnemerVan(store, editieId, id) {
 
 const voornaamVan = (store, lidId) => { const l = store.vind('Leden', lidId); return l ? l.voornaam : ''; };
 
-// TOE-8: link en pincode komen alleen in dit antwoord, in klare tekst; in de Sheet staan hashes.
+// TOE-8: de link komt alleen in dit antwoord, in klare tekst; in de Sheet staat de hash. Een pincode geeft het
+// script nooit terug: die kiest de deelnemer zelf.
 // AAN-47: alleen deelnemers zonder link krijgen er een; wie er al een heeft, houdt die (vernieuwen is een eigen actie).
 // AAN-31: een link en pincode horen bij de deelnemersrij van één editie; een nieuwe editie krijgt nieuwe rijen
 // en dus nieuwe links. De oude link blijft werken en is na Afgerond alleen-lezen (rechten.js, AAN-29).
@@ -110,38 +106,36 @@ export const linksMaken = {
     for (const d of store.lees('Deelnemers')) {
       if (d.editieId !== editieId || d.tokenHash) continue;
       const l = nieuweLink(deps);
-      const p = nieuwePincode(deps);
-      store.werkBij('Deelnemers', d.id, { ...l.rij, ...p.rij });
-      links.push({ deelnemerId: d.id, lidId: d.lidId, voornaam: voornaamVan(store, d.lidId), token: l.token, pin: p.pin });
+      store.werkBij('Deelnemers', d.id, l.rij);
+      links.push({ deelnemerId: d.id, lidId: d.lidId, voornaam: voornaamVan(store, d.lidId), token: l.token });
     }
     return { links };
   },
 };
 
-// EDI-5: de oude pincode werkt direct niet meer; de link blijft gelijk. TOE-4: de teller gaat op nul.
-export const pincodeVernieuwen = {
+// EDI-5, AAN-98: de pincode wordt leeg en werkt direct niet meer; link en sessies blijven en de deelnemer kiest bij
+// de volgende login opnieuw. TOE-4: de teller gaat op nul.
+export const pincodeResetten = {
   schema: v.object({ deelnemerId: v.id() }),
   uitvoeren({ store, editieId, data, deps }) {
     const d = deelnemerVan(store, editieId, data.deelnemerId);
     if (!d.tokenHash) throw new ApiFout('ongeldig', 'Maak eerst links voor deze editie.');
-    const p = nieuwePincode(deps);
-    store.werkBij('Deelnemers', d.id, p.rij);
+    store.werkBij('Deelnemers', d.id, GEEN_PINCODE);
     resetPogingen(store, d.tokenHash);
-    return { deelnemerId: d.id, pin: p.pin };
+    return { deelnemerId: d.id };
   },
 };
 
-// TOE-12: nieuw token en nieuwe pincode; de oude link en de sessies van die deelnemer vervallen.
+// TOE-12: nieuw token zonder pincode; de oude link en de sessies van die deelnemer vervallen.
 export const linkVernieuwen = {
   schema: v.object({ deelnemerId: v.id() }),
   uitvoeren({ store, editieId, data, deps }) {
     const d = deelnemerVan(store, editieId, data.deelnemerId);
     const l = nieuweLink(deps);
-    const p = nieuwePincode(deps);
-    store.werkBij('Deelnemers', d.id, { ...l.rij, ...p.rij });
+    store.werkBij('Deelnemers', d.id, l.rij);
     if (d.tokenHash) resetPogingen(store, d.tokenHash);
     for (const s of store.lees('Sessies')) if (s.soort === 'deelnemer' && s.subjectId === d.id) store.verwijder('Sessies', s.id);
-    return { deelnemerId: d.id, token: l.token, pin: p.pin };
+    return { deelnemerId: d.id, token: l.token };
   },
 };
 
@@ -153,4 +147,4 @@ export const beheerlinkMaken = {
   },
 };
 
-export const editieHandlers = { editieAanmaken, linksMaken, pincodeVernieuwen, linkVernieuwen, beheerlinkMaken };
+export const editieHandlers = { editieAanmaken, linksMaken, pincodeResetten, linkVernieuwen, beheerlinkMaken };

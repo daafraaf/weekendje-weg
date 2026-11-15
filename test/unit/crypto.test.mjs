@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { hashGeheim, hashToken, maakToken, maakPincode, maakId, base64url, utf8, gelijk, ITERATIES } from '../../src/server/crypto.js';
+import { hashGeheim, hashToken, maakToken, maakId, base64url, utf8, gelijk, ITERATIES } from '../../src/server/crypto.js';
 import { maakGasSha256, maakGasRandom } from '../../src/server/gas/random.js';
 import { nodeSha256, nodeRandom } from '../mock-backend/memorystore.mjs';
 import { nepUtilities } from './nep-gas.mjs';
@@ -63,9 +63,3 @@ test('§7.1.3: tokens zijn 22 tekens base64url, ids 16 tekens, ook met de GAS-wi
   assert.equal(maakGasRandom(nepUtilities()).bytes(40).length, 40);
 });
 
-test('AAN-36: het script kiest een pincode van zes cijfers met rejection sampling', () => {
-  for (let i = 0; i < 200; i++) assert.match(maakPincode(nodeRandom), /^\d{6}$/);
-  // 0xFFFFFFFF ligt boven de grens en wordt weggegooid; daarna 0x00000007 geeft 000007.
-  const reeks = [[255, 255, 255, 255], [0, 0, 0, 7]];
-  assert.equal(maakPincode({ bytes: () => reeks.shift() }), '000007');
-});

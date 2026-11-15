@@ -1,5 +1,6 @@
 # Aannameregister Weekendje weg
 
+Versie 0.32, 15 november 2026: fase 38: AAN-96, AAN-97 en AAN-98 gebouwd (status open).
 Versie 0.31, 15 november 2026: AAN-36 vervallen; AAN-94 t/m AAN-99 toegevoegd, gepland voor fase 36 t/m 38 (testmodus, beheerlinks intrekken, eigen pincode).
 Versie 0.30, 13 november 2026: AAN-80 aangepast (boodschappen aan); AAN-93 toegevoegd, gebouwd in fase 35 (status open).
 Versie 0.29, 13 november 2026: AAN-91 en AAN-92 toegevoegd, gepland voor fase 34 (swipen door de maanden).
@@ -80,7 +81,7 @@ die test aan en werk je hier de status bij.
 | AAN-33 | Ingevuld-status | Regel | `src/shared/antwoorden.js` (`ontbreekt`) | minstens één weekend met een waarde; budgetten en reistijd zijn optioneel (FRM-11) | laag | open |
 | AAN-34 | Wat koks zien | Flow | `src/server/acties/maaltijden.js` (`eetwensen`) | aantallen per eetwens en vrije tekst zonder namen; allergieën met namen alleen voor de organisator (volgt B-28; zonder deze regel kan ieder lid zich kok maken en alle allergieën met namen zien) | midden | open |
 | AAN-35 | Afrekening goed genoeg in plaats van minimaal | Regel | `src/shared/afrekening.js` (`afrekening`) | eerst gelijke bedragen koppelen, daarna grootste schuldenaar naar grootste schuldeiser | laag | open |
-| AAN-36 | Wie de pincode kiest | Regel | `src/server/crypto.js` (`maakPincode`) | het script kiest willekeurig zes cijfers; de organisator verstuurt hem alleen (F-38 zei "de organisator voegt een wachtwoordje toe") | laag | vervallen (spec 0.14: de deelnemer kiest zelf, AAN-96) |
+| AAN-36 | Wie de pincode kiest | Regel | `src/server/crypto.js` (`maakPincode`) | het script kiest willekeurig zes cijfers; de organisator verstuurt hem alleen (F-38 zei "de organisator voegt een wachtwoordje toe"); vervallen met spec 0.14: de deelnemer kiest zelf (AAN-96) | laag | vervallen |
 | AAN-37 | Navigatielijst voor vaste externe links | Regel | `scripts/check-bronregels.mjs` (`NAVIGATIELIJST`) | de enige plek in `src/web` waar `wa.me` en `maps.google.com` mogen staan is `src/web/navigatie.js` (spec noemt de lijst, niet de bestandsnaam) | laag | open |
 | AAN-38 | Rechten voor acties die §6 niet letterlijk noemt | Regel | `src/server/rechten.js` (`SCHERMEN`) | eigen antwoorden en de andere schermen lezen mag elk lid van de editie, ook na de deadline; een bestaand item of een bestaande post wijzigen volgt de regel voor verwijderen; `deelnemersBeheren` en `vragenBeheren` vallen onder de rij Editie; `betalingTerugdraaien` volgt "Betaling markeren" | laag | open |
 | AAN-39 | Eigen antwoorden en stem van de organisator | Regel | `src/server/rechten.js` (`eigenAntwoorden`) | de beheersessie werkt voor de deelnemersrij van het eigen lid in die editie; de stap Invullen geldt ook voor de organisator; de deadline blokkeert niemand (DDL-1) | laag | open |
@@ -141,9 +142,9 @@ die test aan en werk je hier de status bij.
 | AAN-93 | Boodschappen en het vastgelegde weekend | Regel | `src/server/acties/items.js` (`boodschapDicht`) | een `boodschap` toevoegen kan alleen met een vastgelegd weekend en zolang de lijst niet definitief is, anders `gesloten`; losmaken van het weekend laat de items staan en zet toevoegen stil tot er een nieuw weekend vastligt; spullen en keukenitems blijven altijd open; claimen en afvinken volgen §7.8.5 | laag | open |
 | AAN-94 | Wie beheerlinks intrekt | Regel | `src/server/rechten.js` (`beheerlinkIntrekken`) | elke beheersessie trekt de beheerlink van een ander lid in, de eigen niet; de eigenaar trekt elke link in via het Sheet-menu; intrekken is definitief | midden | open |
 | AAN-95 | Wachtwoordreset en het token | Regel | `src/server/acties/opzet.js` (`wachtwoordResetten`) | resetten geeft dezelfde beheerlinkrij een nieuw token en toont de nieuwe link eenmalig in het Sheet-menu; het oude token vervalt | laag | open |
-| AAN-96 | Voornaam bij pincode kiezen | Regel | | de voornaam van het lid, vergeleken zonder spaties (ook binnen de naam: `Jan Willem` = `janwillem`), zonder verschil tussen hoofdletters en kleine letters (`ANNE`, `anne` en `Anne` zijn goed) en zonder accenten; een foute voornaam telt als foute poging (AAN-01) | laag | gepland fase 38 |
-| AAN-97 | Zwakke pincodes | Regel | | geweigerd: zes gelijke cijfers, een oplopende of aflopende reeks (123456, 654321) en een herhaald paar of trio (121212, 123123) | laag | gepland fase 38 |
-| AAN-98 | Bestaande pincodes en reset | Regel | | pincodes van vóór spec 0.14 blijven werken; `pincodeResetten` maakt de pincode leeg en laat link en sessies staan | laag | gepland fase 38 |
+| AAN-96 | Voornaam bij pincode kiezen | Regel | `src/server/acties/toegang.js` (`voornaamSleutel`) | de voornaam van het lid, vergeleken zonder spaties (ook binnen de naam: `Jan Willem` = `janwillem`), zonder verschil tussen hoofdletters en kleine letters (`ANNE`, `anne` en `Anne` zijn goed) en zonder accenten; een foute voornaam telt als foute poging (AAN-01) | laag | open |
+| AAN-97 | Zwakke pincodes | Regel | `src/shared/pincode.js` (`zwakkePincode`) | geweigerd: zes gelijke cijfers, een oplopende of aflopende reeks (123456, 654321) en een herhaald paar of trio (121212, 123123); een reeks loopt over 9 naar 0 door (890123); het pinscherm controleert hetzelfde vooraf | laag | open |
+| AAN-98 | Bestaande pincodes en reset | Regel | `src/server/acties/editie.js` (`pincodeResetten`) | pincodes van vóór spec 0.14 blijven werken; `pincodeResetten` maakt de pincode leeg en laat link en sessies staan | laag | open |
 | AAN-99 | Testmodus op de telefoon | Flow | `scripts/demo.mjs` (`netwerkAdressen`) | `--lan` toont alleen het netwerkadres in de console en op `#/demo`, geen QR-code (vraagt een extra pakket); zonder `--lan` luistert de demo alleen op `127.0.0.1` | laag | open |
 
 ## Volgorde voor het gesprek
@@ -187,3 +188,4 @@ AAN-24, AAN-30. Dan de regel met impact midden: AAN-06.
 - 2026-11-10: fase 24 (onderdelen uit, invullen vrijer): AAN-80 toegevoegd; AAN-04, AAN-33, AAN-39 en AAN-57 aangepast.
 - 2026-11-10: fase 23 (stappenbalk één bron, menu in stapvolgorde): AAN-40 vervallen; AAN-12 en AAN-71 herschreven.
 - 2026-11-15: fase 36 t/m 38 (plan): AAN-36 vervallen; AAN-94 t/m AAN-99 toegevoegd.
+- 2026-11-15: fase 38 (eigen pincode kiezen): AAN-96 t/m AAN-98 gebouwd (status open); `maakPincode` (AAN-36) is uit de code.

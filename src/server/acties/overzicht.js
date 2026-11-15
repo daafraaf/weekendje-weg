@@ -37,10 +37,13 @@ export function voortgangScherm(h) {
   const { editie, edities } = kiesEditie(h);
   if (!editie) return { edities, editie: null, deelnemers: [], organisator: true };
   const leden = new Map(store.lees('Leden').map((l) => [l.id, l]));
+  // TOE-20: alleen de organisator ziet per deelnemer of hij al een pincode koos, met het ID om hem te resetten.
+  const organisator = isOrganisator(sessie);
   const deelnemers = deelnemersVan(store, editie.id).map((d) => ({
     voornaam: voornaam(leden, d.lidId), ingevuld: Boolean(d.ingevuld), ingevuldOp: d.ingevuld ? d.ingevuldOp || '' : '', afgehaakt: Boolean(d.afgehaakt),
+    ...(organisator ? { id: d.id, heeftLink: Boolean(d.tokenHash), pincodeGekozen: Boolean(d.pinHash) } : {}),
   })).sort(opNaam);
-  return { edities, editie: editieStappen(editie), deelnemers, organisator: isOrganisator(sessie) };
+  return { edities, editie: editieStappen(editie), deelnemers, organisator };
 }
 
 function bandbreedte(waarden) {

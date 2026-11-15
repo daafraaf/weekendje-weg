@@ -6,7 +6,7 @@ import { startServer } from '../mock-backend/server.mjs';
 import { maakVolledigeDemo } from '../mock-backend/demo.mjs';
 import { datumPlus } from '../../src/shared/editie.js';
 import { saldi } from '../../src/shared/saldo.js';
-import { zetOnderdelen, stapVooruit } from './hulp.mjs';
+import { zetOnderdelen, stapVooruit, kiesPincode } from './hulp.mjs';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -80,24 +80,19 @@ test('NFR-11 §11 eindtest: zes personen doorlopen een editie van uitnodiging to
   await anne.getByRole('button', { name: 'Links maken' }).click();
   await expect(anne.getByLabel(/^Link van /)).toHaveCount(6);
   const links = {};
-  const pins = {};
   for (const naam of NAMEN) {
     links[naam] = await anne.getByLabel(`Link van ${naam}`).inputValue();
-    pins[naam] = await anne.getByLabel(`Pincode van ${naam}`).inputValue();
-    // §7.12.3: uitnodiging en pincode gaan als twee losse berichten.
+    // §7.12.3, TOE-17: alleen de uitnodiging met de link; de pincode kiest ieder zelf.
     await anne.getByRole('button', { name: `Uitnodiging voor ${naam} delen` }).click();
-    await anne.getByRole('button', { name: `Pincode voor ${naam} delen` }).click();
   }
-  expect(await anne.evaluate(() => window.gedeeld.length)).toBe(12);
+  expect(await anne.evaluate(() => window.gedeeld.length)).toBe(6);
 
-  // 2. Iedereen opent zijn link en logt in met de pincode (TOE-2); Anne gebruikt haar eigen deelnemerslink.
+  // 2. Iedereen opent zijn link en kiest zijn pincode (TOE-17); Anne gebruikt haar eigen deelnemerslink.
   for (const naam of NAMEN) {
     const p = pagina[naam];
     await p.goto('about:blank');
     await p.goto(`/${links[naam].slice(links[naam].indexOf('#'))}`);
-    await p.getByLabel('Cijfer 1').click();
-    await p.keyboard.type(pins[naam]);
-    await p.getByRole('button', { name: 'Inloggen' }).click();
+    await kiesPincode(p, naam, '482915');
     await expect(p.getByLabel('Cijfer 1')).toHaveCount(0);
     await expect(hoofd(p)).toBeVisible();
   }

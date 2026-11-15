@@ -73,7 +73,7 @@ test('TOE-7 §6 leden beheren: alleen organisator', () => {
 });
 
 test('TOE-7 §6 links en pincodes maken of vernieuwen: alleen organisator', () => {
-  alleenOrganisator(['linksMaken', 'linkVernieuwen', 'pincodeVernieuwen']);
+  alleenOrganisator(['linksMaken', 'linkVernieuwen', 'pincodeResetten']);
 });
 
 test('TOE-7 §6 beheerlink maken voor een lid: organisator en eigenaar (AAN-03)', () => {
@@ -208,7 +208,7 @@ test('TOE-7 §6 archief lezen: deelnemer en organisator', () => {
 });
 
 test('TOE-7: elke actie uit het contract heeft een regel en een gast mag alleen status en opzet', () => {
-  const toegang = ['inloggenDeelnemer', 'inloggenBeheer', 'wachtwoordInstellen', 'uitloggen'];
+  const toegang = ['inloggenDeelnemer', 'pincodeKiezen', 'inloggenBeheer', 'wachtwoordInstellen', 'uitloggen'];
   for (const a of Object.keys(ACTIES)) {
     if (a === 'scherm' || toegang.includes(a)) continue;
     assert.ok(REGELS[a], `regel voor ${a}`);

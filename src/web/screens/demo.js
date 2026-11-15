@@ -33,6 +33,7 @@ export function maakDemoScherm({ bijIngelogd, wis }) {
     try { gegevens = await vraag('/demo/personen'); teken(); } catch { zet('De demoserver antwoordt niet. Start hem met npm run demo.'); }
   }
   async function inloggen(p) {
+    if (p.soort === 'kiezen') { kiesZelf(p); return; }
     zet(`Inloggen als ${p.naam}…`);
     try {
       const api = maakApi({ basisUrl: scriptUrl(gegevens.scriptId) });
@@ -43,6 +44,12 @@ export function maakDemoScherm({ bijIngelogd, wis }) {
     } catch (f) {
       zet(`Inloggen lukte niet: ${f.message}`);
     }
+  }
+  // TOE-17: de demo zet de pincode van deze persoon leeg en opent zijn link; het pinscherm vraagt voornaam en pincode.
+  async function kiesZelf(p) {
+    wis();
+    gegevens = await vraag('/demo/zet', { stap: gegevens.stap, zonderPin: true });
+    location.hash = `#b=${gegevens.scriptId}&t=${p.token}`;
   }
   async function zetStap(stap) {
     wis();

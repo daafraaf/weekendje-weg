@@ -69,6 +69,17 @@ export async function uitloggen(page) {
   await page.locator('#profielmenu').getByRole('button', { name: 'Uitloggen' }).click();
 }
 
+// TOE-17: op een link zonder pincode kiest de deelnemer er een, met zijn voornaam en een herhaling.
+export async function kiesPincode(page, voornaam, pin) {
+  await page.getByRole('heading', { name: 'Kies je pincode' }).waitFor();
+  await page.getByLabel('Je voornaam').fill(voornaam);
+  await page.getByLabel('Cijfer 1', { exact: true }).click();
+  await page.keyboard.type(pin);
+  await page.getByLabel('Herhaling 1', { exact: true }).click();
+  await page.keyboard.type(pin);
+  await page.getByRole('button', { name: 'Pincode opslaan' }).click();
+}
+
 // STA-4, BV-07: na een beheerlogin staat de organisator op Start; dit gaat door naar Leden.
 export async function naarLeden(page) {
   await page.goto('/#/leden');

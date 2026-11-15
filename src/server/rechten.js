@@ -20,7 +20,7 @@ const DICHT = 'gesloten';
 const als = (voorwaarde, anders = DICHT) => (voorwaarde ? JA : anders);
 
 // Inloggen en uitloggen controleren zelf link, pincode of wachtwoord (spec §7.1).
-const TOEGANG = new Set(['inloggenDeelnemer', 'inloggenBeheer', 'wachtwoordInstellen', 'uitloggen']);
+const TOEGANG = new Set(['inloggenDeelnemer', 'pincodeKiezen', 'inloggenBeheer', 'wachtwoordInstellen', 'uitloggen']);
 
 // Acties zonder editie; ook een beheersessie die (nog) geen organisator is, mag ze doen.
 const GROEPSBREED = new Set(['status', 'editieAanmaken', 'ledenBeheren', 'beheerlinkMaken', 'beheerlinkIntrekken', 'uitloggen']);
@@ -86,7 +86,7 @@ export const REGELS = {
   stapZetten: alleenOrganisator,
   linksMaken: alleenOrganisator,
   linkVernieuwen: alleenOrganisator,
-  pincodeVernieuwen: alleenOrganisator,
+  pincodeResetten: alleenOrganisator,
   afhakenMarkeren: alleenOrganisator,
   antwoordenOpslaan: { deelnemer: eigenAntwoorden, organisator: eigenAntwoorden },
   antwoordZetten: { deelnemer: eigenAntwoorden, organisator: eigenAntwoorden },

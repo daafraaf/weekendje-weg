@@ -26,7 +26,8 @@ const idMaker = () => {
 
 // Spec §11: groep Studievrienden, zes leden, editie 2026 (afgerond) en editie 2027 in de gekozen `stap`.
 // Wat bij een stap hoort ("vanaf") geldt ook voor alle latere stappen.
-export function maakVolledigeDemo({ stap = 'invullen' } = {}) {
+// zonderPin: voornamen die in editie 2027 nog geen pincode hebben en hem zelf kiezen (TOE-17); standaard niemand.
+export function maakVolledigeDemo({ stap = 'invullen', zonderPin = [] } = {}) {
   if (!STAPPEN.includes(stap)) throw new Error(`onbekende stap ${stap}`);
   const f = volledig;
   const id = idMaker();
@@ -45,10 +46,11 @@ export function maakVolledigeDemo({ stap = 'invullen' } = {}) {
     f.leden.forEach((l, i) => {
       const dId = `dln${jaar}${String(i + 1).padStart(9, '0')}`;
       ids[l.voornaam] = dId;
-      const pinSalt = maakSalt(nodeRandom);
+      const kiest = jaar === 2027 && zonderPin.includes(l.voornaam);
+      const pinSalt = kiest ? '' : maakSalt(nodeRandom);
       seed.Deelnemers.push({
         id: dId, editieId: e.id, lidId: l.id, rol: e.organisatoren.includes(l.voornaam) ? 'organisator' : 'deelnemer',
-        tokenHash: hashToken(nodeSha256, e.tokens[l.voornaam]), pinSalt, pinHash: hashGeheim(nodeSha256, f.pin, pinSalt),
+        tokenHash: hashToken(nodeSha256, e.tokens[l.voornaam]), pinSalt, pinHash: kiest ? '' : hashGeheim(nodeSha256, f.pin, pinSalt),
         afgehaakt: false, ingevuld: ingevuld.includes(l.voornaam), ingevuldOp: ingevuld.includes(l.voornaam) ? `${jaar - 1}-12-0${(i % 6) + 1}T20:00:00Z` : '',
       });
     });

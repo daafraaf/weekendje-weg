@@ -98,7 +98,7 @@ test('TOE-3: een geslaagde login zet de teller van foute pogingen op nul', () =>
   assert.equal(login(1, '000000').data.resterend, MAX_FOUT - 1);
 });
 
-test('TOE-4 AAN-01: na drie blokkades werkt de pincode niet meer tot er een nieuwe is', () => {
+test('TOE-4 AAN-01: na drie blokkades werkt de pincode niet meer tot hij gereset is', () => {
   const { login, klok, demo, nep } = opzet();
   for (let ronde = 1; ronde <= 3; ronde++) {
     for (let i = 0; i < MAX_FOUT; i++) login(1, '000000');
@@ -107,7 +107,7 @@ test('TOE-4 AAN-01: na drie blokkades werkt de pincode niet meer tot er een nieu
   const dicht = login(1, demo.pin);
   assert.equal(dicht.fout, 'geblokkeerd');
   assert.equal(dicht.data.nieuwePincodeNodig, true);
-  assert.match(dicht.melding, /nieuwe pincode/);
+  assert.match(dicht.melding, /Vraag je organisator om je pincode te resetten/);
   klok.ms += 24 * 3600 * 1000;
   assert.equal(login(1, demo.pin).fout, 'geblokkeerd');
   // de derde blokkade zelf meldt al dat de organisator een nieuwe pincode moet maken

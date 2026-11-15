@@ -1,12 +1,13 @@
-// Uitnodigen: links en pincodes maken en vernieuwen, WhatsApp-teksten, beheerlink voor een lid
-// (EDI-4, EDI-5, EDI-6, TOE-8, TOE-12). Ontwerp: docs/design/Uitnodigen.dc.html.
-// Link en pincode staan alleen in het geheugen van dit scherm; wie weggaat, ziet ze niet meer terug (TOE-8).
+// Uitnodigen: links maken en vernieuwen, pincode resetten, WhatsApp-teksten, beheerlink voor een lid
+// (EDI-4, EDI-5, EDI-6, TOE-8, TOE-12, TOE-17, TOE-20). Ontwerp: docs/design/Uitnodigen.dc.html.
+// Een link staat alleen in het geheugen van dit scherm; wie weggaat, ziet hem niet meer terug (TOE-8). De pincode
+// kiest de deelnemer zelf; dit scherm toont alleen of hij dat al deed.
 // Alle tekst gaat via textContent (NFR-5).
 import { h, icoon, vervang } from '../dom.js'; // BV-02: vervang laat null weg (geen editiekeuze bij één editie)
 import { maakBeheerApi } from '../beheerapi.js';
 import { persoonlijkeLinkVan, beheerlinkVan } from '../sessie.js';
 import { deelKnoppen, kopieer } from '../delen.js';
-import { uitnodigingTekst, pincodeTekst } from '../../shared/whatsapp.js';
+import { uitnodigingTekst } from '../../shared/whatsapp.js';
 
 const WAARSCHUWING = ['M12 4 2.8 19.5h18.4z', 'M12 10v4M12 17h.01'];
 const OOG = ['M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z', 'M9.2 12a2.8 2.8 0 1 0 5.6 0 2.8 2.8 0 0 0-5.6 0'];
@@ -19,7 +20,8 @@ const MISLUKT = 'Kopiëren lukte niet, selecteer de tekst zelf.';
 export function maakUitnodigen({ sessie, params = {}, bijVerlopen, appAdres = () => `${location.origin}${location.pathname}`, fetchFn }) {
   let gegevens = null;
   let editieId = params.editie || '';
-  const geheimen = new Map(); // deelnemerId -> { link?, pin }
+  const geheimen = new Map(); // deelnemerId -> { link }
+  const gereset = new Set(); // deelnemerId's waarvan de pincode in dit scherm is gereset
   const gedeeld = new Set(); // `${deelnemerId}:${soort}`
   let beheerlink = null; // { lidId, link }
 
@@ -46,19 +48,16 @@ export function maakUitnodigen({ sessie, params = {}, bijVerlopen, appAdres = ()
     toonMelding('');
     const r = await anroep('linksMaken', {}, true);
     if (!r) return;
-    for (const l of r.links) geheimen.set(l.deelnemerId, { link: linkVan(l.token), pin: l.pin });
+    for (const l of r.links) geheimen.set(l.deelnemerId, { link: linkVan(l.token) });
     await laad();
   }
 
   async function vernieuw(soort, d) {
     toonMelding('');
-    const r = await anroep(soort === 'pin' ? 'pincodeVernieuwen' : 'linkVernieuwen', { deelnemerId: d.id }, true);
+    const r = await anroep(soort === 'pin' ? 'pincodeResetten' : 'linkVernieuwen', { deelnemerId: d.id }, true);
     if (!r) return;
-    // Een nieuwe pincode laat de link ongemoeid; die kennen we dan alleen als hij in dit scherm al stond.
-    if (soort === 'pin') geheimen.set(d.id, { ...(geheimen.get(d.id) || {}), pin: r.pin });
-    else geheimen.set(d.id, { link: linkVan(r.token), pin: r.pin });
-    gedeeld.delete(`${d.id}:uitnodiging`);
-    gedeeld.delete(`${d.id}:pincode`);
+    // EDI-5: een reset laat de link ongemoeid; de deelnemer kiest bij de volgende login een nieuwe pincode.
+    if (soort === 'pin') { gereset.add(d.id); } else { geheimen.set(d.id, { link: linkVan(r.token) }); gedeeld.delete(`${d.id}:uitnodiging`); }
     await laad();
   }
 
@@ -67,6 +66,9 @@ export function maakUitnodigen({ sessie, params = {}, bijVerlopen, appAdres = ()
     el.value = waarde;
     return el;
   }
+
+  // TOE-20: of de deelnemer al een pincode koos; zo valt een link op die een ander heeft geclaimd.
+  const toegangTekst = (d) => (d.pincodeGekozen ? 'Pincode gekozen' : 'Nog niet ingelogd');
 
   function deelnemerRij(d) {
     const voornaam = naamVan(d.lidId);
@@ -77,21 +79,17 @@ export function maakUitnodigen({ sessie, params = {}, bijVerlopen, appAdres = ()
       delen.push(h('div', {}, geheimVeld(`Link van ${voornaam}`, g.link),
         deelKnoppen({ tekst: uitnodigingTekst({ voornaam, editieTitel: titel, link: g.link }), soort: 'Uitnodiging', naam: voornaam, bijGedeeld: () => { gedeeld.add(`${d.id}:uitnodiging`); teken(); } })));
     }
-    if (g && g.pin) {
-      delen.push(h('div', {}, geheimVeld(`Pincode van ${voornaam}`, g.pin),
-        deelKnoppen({ tekst: pincodeTekst({ voornaam, editieTitel: titel, pin: g.pin }), soort: 'Pincode', naam: voornaam, bijGedeeld: () => { gedeeld.add(`${d.id}:pincode`); teken(); } })));
-    }
     const status = [];
     if (gedeeld.has(`${d.id}:uitnodiging`)) status.push(h('span', { class: 'chip' }, 'Link gedeeld'));
-    if (gedeeld.has(`${d.id}:pincode`)) status.push(h('span', { class: 'chip' }, 'Pin gedeeld'));
     const vernieuwen = d.heeftLink ? h('div', { class: 'dl-knoppen' },
-      h('button', { class: 'btn btn-sm btn-plain', type: 'button', 'data-schrijft': true, 'aria-label': `Nieuwe pincode voor ${voornaam}`, onclick: () => vernieuw('pin', d) }, icoon(SLEUTEL, 18), 'Nieuwe pincode'),
-      h('button', { class: 'btn btn-sm btn-plain', type: 'button', 'data-schrijft': true, 'aria-label': `Nieuwe link voor ${voornaam}`, onclick: () => vernieuw('link', d) }, icoon(SCHAKEL, 18), 'Nieuwe link')) : null;
+      d.pincodeGekozen ? h('button', { class: 'btn btn-sm btn-plain', type: 'button', 'data-schrijft': true, 'aria-label': `Pincode van ${voornaam} resetten`, onclick: () => vernieuw('pin', d) }, icoon(SLEUTEL, 18), 'Pincode resetten') : null,
+      h('button', { class: 'btn btn-sm btn-plain', type: 'button', 'data-schrijft': true, 'aria-label': `Nieuwe link voor ${voornaam}`, onclick: () => vernieuw('link', d) }, icoon(SCHAKEL, 18), 'Nieuwe link'),
+      gereset.has(d.id) && !d.pincodeGekozen ? h('p', { class: 'hint', role: 'status' }, `Gereset. ${voornaam} kiest bij de volgende keer inloggen een nieuwe pincode.`) : null) : null;
     return h('div', { class: 'row dl-rij' },
       h('span', { class: 'av', 'aria-hidden': 'true' }, voornaam.slice(0, 1).toUpperCase()),
       h('div', { class: 'dl-inhoud' },
         h('span', { class: 'rij-naam' }, voornaam, d.rol === 'organisator' ? h('span', { class: 'chip' }, 'organisator') : null, ...status),
-        d.heeftLink || g ? null : h('span', { class: 't-small t-sec' }, 'Nog geen link'),
+        d.heeftLink || g ? h('span', { class: 't-small t-sec' }, toegangTekst(d)) : h('span', { class: 't-small t-sec' }, 'Nog geen link'),
         ...delen, vernieuwen));
   }
 
@@ -133,7 +131,7 @@ export function maakUitnodigen({ sessie, params = {}, bijVerlopen, appAdres = ()
     if (gegevens.edities.length > 1) {
       const s = h('select', { id: 'dl-editie', class: 'field' }, gegevens.edities.map((x) => h('option', { value: x.id }, x.titel)));
       s.value = editieId;
-      s.addEventListener('change', () => { editieId = s.value; geheimen.clear(); gedeeld.clear(); laad(); });
+      s.addEventListener('change', () => { editieId = s.value; geheimen.clear(); gedeeld.clear(); gereset.clear(); laad(); });
       keuze = h('div', {}, h('label', { class: 'label', for: 'dl-editie' }, 'Editie'), s);
     }
     vervang(wortel, 
@@ -141,10 +139,10 @@ export function maakUitnodigen({ sessie, params = {}, bijVerlopen, appAdres = ()
       keuze,
       melding,
       h('div', { class: 'glass panel dl-info' }, h('span', { class: 'ico' }, icoon(OOG, 22)),
-        h('p', { class: 't-small' }, h('b', {}, 'Je ziet links en pincodes alleen direct na het maken. '), 'Deel ze meteen, elk in een eigen bericht. Daarna kun je alleen nieuwe maken.')),
+        h('p', { class: 't-small' }, h('b', {}, 'Je ziet een link alleen direct na het maken. '), 'Deel hem meteen in een eigen bericht. Daarna kun je alleen een nieuwe maken.')),
       e.deelnemers.some((d) => !d.heeftLink) ? h('button', { class: 'btn btn-primary', type: 'button', 'data-schrijft': true, onclick: linksMaken }, icoon(SCHAKEL, 20), 'Links maken') : null,
       h('div', { class: 'solid list' }, e.deelnemers.map(deelnemerRij)),
-      h('p', { class: 'priv' }, icoon(SLOT, 16), h('span', {}, 'Een uitnodiging bevat nooit de pincode. Zo kan een doorgestuurd bericht niemand binnenlaten.')),
+      h('p', { class: 'priv' }, icoon(SLOT, 16), h('span', {}, 'Iedereen kiest zelf een pincode als hij de link opent, met zijn voornaam als controle. Staat er "pincode gekozen" bij iemand die nog niet heeft ingelogd, maak dan een nieuwe link.')),
       beheerlinkBlok());
   }
 

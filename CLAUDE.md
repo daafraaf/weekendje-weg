@@ -127,9 +127,13 @@ Houd dit bestand onder de 200 regels; werkwijzen die zelden nodig zijn gaan naar
 
 - Testmodus (fase 36): handmatig testen met `npm run demo`, schermfoto's met `npm run schermen`. `DEMO` is een esbuild-define (true alleen in `dist/demo`); gebruik altijd `typeof DEMO !== 'undefined' && DEMO` in `src/web`, zodat Node-tests en `dist/web` de tak niet kennen. De kiezer staat in `screens/demo.js` (enige uitzondering op de fetch-regel, `DEMOBESTAND`), de stijl in `src/demo/demo.css`. `/demo/personen` en `/demo/zet` bestaan alleen in `scripts/demo.mjs`. `check-bronregels.mjs --dist` bewaakt `dist/web`.
 
+- Eigen pincode (fase 38): een link zonder pincode opent "Kies je pincode"; e2e via `kiesPincode(page, voornaam, pin)` in `hulp.mjs`, demo via `maakVolledigeDemo({ zonderPin: ['Sanne'] })`. Het pinscherm peilt elke link met `inloggenDeelnemer` en `pin: ''`; tests die verzoeken tellen, zien die peiling.
+
 ## Valkuilen
 
 Leeg bij de start. Elke fout die twee keer gebeurt, komt hier.
 
 - ECONNRESET in een e2e-test: een `context.route`-doorsturer zonder `.catch` faalt als de nepserver
   sluit terwijl de pagina nog vraagt. Gebruik altijd de vorm uit `koppelNep` (nieuwe poging, dan `route.abort()`).
+- CRLF tellen met grep in Git Bash geeft 0, ook bij een CRLF-bestand; tel de regeleinden met node. Een node-vervanging
+  met een LF-zoektekst faalt dan; werk met Edit of normaliseer eerst.

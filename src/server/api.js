@@ -9,7 +9,7 @@ import { deelvormVan } from '../shared/accommodatie.js';
 
 // NFR-22, §7.17: elke wijziging van ACTIES verhoogt de versie hier en in src/web/api.js; de snapshot in
 // test/unit/foutafhandeling.test.mjs faalt anders.
-export const API_VERSIE = 4;
+export const API_VERSIE = 5;
 export const SLOT_WACHTTIJD_MS = 10000;
 const MAX_VERZOEK = 200000;
 
@@ -21,11 +21,11 @@ const OPEN = { schrijft: true, sessie: false, editie: false };
 export const ACTIES = {
   status: { schrijft: false, sessie: false, editie: false },
   scherm: { schrijft: false, sessie: true, editie: false },
-  inloggenDeelnemer: OPEN, inloggenBeheer: OPEN, wachtwoordInstellen: OPEN, uitloggen: SG,
+  inloggenDeelnemer: OPEN, pincodeKiezen: OPEN, inloggenBeheer: OPEN, wachtwoordInstellen: OPEN, uitloggen: SG,
   groepOpzetten: OPEN,
   ledenBeheren: SG, beheerlinkIntrekken: SG,
   editieAanmaken: SG, editieBijwerken: S, deelnemersBeheren: S, linksMaken: S, linkVernieuwen: S,
-  pincodeVernieuwen: S, beheerlinkMaken: SG, stapZetten: S, afhakenMarkeren: S, vragenBeheren: S,
+  pincodeResetten: S, beheerlinkMaken: SG, stapZetten: S, afhakenMarkeren: S, vragenBeheren: S,
   antwoordenOpslaan: S, antwoordZetten: S,
   bundel: S, // SYNC-2: kleine handelingen uit de wachtrij, elk met eigen rechten, validatie en Log
   weekendVastleggen: S, weekendLosmaken: S, accommodatieOpslaan: S, accommodatieVerwijderen: S, deelvormZetten: S,

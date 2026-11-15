@@ -61,12 +61,3 @@ export const maakToken = (random) => base64url(random.bytes(16)); // 22 tekens, 
 export const maakId = (random) => base64url(random.bytes(12)); // 16 tekens
 export const maakSalt = (random) => base64url(random.bytes(16));
 
-// AAN-36: het script kiest de pincode, zes cijfers met rejection sampling (geen modulo-bias).
-export function maakPincode(random) {
-  const grens = Math.floor(0x100000000 / 1e6) * 1e6;
-  for (;;) {
-    const [a, b, c, d] = random.bytes(4);
-    const x = ((a << 24) >>> 0) + (b << 16) + (c << 8) + d;
-    if (x < grens) return String(x % 1e6).padStart(6, '0');
-  }
-}

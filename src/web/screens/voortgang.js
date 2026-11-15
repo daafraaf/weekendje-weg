@@ -33,11 +33,32 @@ export function maakVoortgang({ sessie, params = {}, bijVerlopen, fetchFn }) {
   const anroep = maakBeheerApi({ sessie, editieId: () => editieId, bijVerlopen, toonMelding: melding.toon, fetchFn });
   const zet = (...k) => wortel.replaceChildren(...k.flat().filter((x) => x != null && x !== false));
 
+  let gereset = ''; // voornaam na een reset, voor de bevestiging
+
+  // TOE-20, EDI-5: de organisator ziet of de deelnemer al een pincode koos en kan hem hier resetten.
+  async function resetten(d) {
+    melding.toon('');
+    const r = await anroep('pincodeResetten', { deelnemerId: d.id }, true);
+    if (!r) return;
+    gereset = d.voornaam;
+    await laad();
+  }
+
+  function toegang(d) {
+    if (!('pincodeGekozen' in d)) return null;
+    const tekst = !d.heeftLink ? 'nog geen link' : d.pincodeGekozen ? 'pincode gekozen' : 'nog niet ingelogd';
+    return h('span', { class: 't-small t-sec' }, tekst);
+  }
+
   function rij(d) {
     const status = d.afgehaakt ? 'Afgehaakt' : d.ingevuld ? (d.ingevuldOp ? `Ingevuld op ${datumKort(d.ingevuldOp.slice(0, 10))}` : 'Ingevuld') : 'Nog niet';
+    const reset = d.pincodeGekozen
+      ? h('button', { class: 'btn btn-sm btn-plain', type: 'button', 'data-schrijft': true, 'aria-label': `Pincode van ${d.voornaam} resetten`, onclick: () => resetten(d) }, 'Resetten')
+      : null;
     return h('div', { class: `row${d.afgehaakt ? ' inactief' : ''}` },
       h('span', { class: 'av', 'aria-hidden': 'true' }, d.voornaam.slice(0, 1).toUpperCase()),
-      h('span', { class: 'rij-tekst' }, h('span', { class: 'rij-naam' }, d.voornaam), h('span', { class: 't-small t-sec' }, status)),
+      h('span', { class: 'rij-tekst' }, h('span', { class: 'rij-naam' }, d.voornaam), h('span', { class: 't-small t-sec' }, status), toegang(d)),
+      reset,
       d.ingevuld
         ? h('span', { class: 'st st-ja', role: 'img', 'aria-label': 'ingevuld' }, '✓')
         : h('span', { class: 'st st-leeg', role: 'img', 'aria-label': 'niet ingevuld' }));
@@ -64,6 +85,7 @@ export function maakVoortgang({ sessie, params = {}, bijVerlopen, fetchFn }) {
         h('p', { class: 't-body t-sec' }, `${klaar} van ${meedoen.length}${deadline}.`)),
       editieKeuze(g.edities, editieId, (id) => { editieId = id; laad(); }, 'vg-editie'),
       melding.el,
+      gereset ? h('p', { class: 'hint', role: 'status' }, `Pincode van ${gereset} gereset. Bij de volgende keer inloggen kiest ${gereset} een nieuwe.`) : null,
       h('div', { class: 'solid list' }, g.deelnemers.map(rij)),
       herinnering);
   }

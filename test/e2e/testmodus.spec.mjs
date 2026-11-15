@@ -81,3 +81,24 @@ test('DEV-2: Lege groep opent de opzetwizard met setupcode en eindigt op het beh
     expect(JSON.parse(await page.evaluate(() => localStorage.getItem('ww-sessie'))).soort).toBe('beheer');
   });
 });
+
+test('DEV-2 TOE-17: Sanne, kiest zelf pincode opent haar link met Kies je pincode en logt in', async ({ page }) => {
+  await metDemo(async (demo) => {
+    await page.goto(`${demo.url}/#/demo`);
+    await page.getByRole('button', { name: 'Sanne, kiest zelf pincode' }).click();
+    await expect(page.getByRole('heading', { name: 'Kies je pincode' })).toBeVisible();
+    await page.getByLabel('Je voornaam').fill('Sanne');
+    await page.getByLabel('Cijfer 1', { exact: true }).click();
+    await page.keyboard.type('482915');
+    await page.getByLabel('Herhaling 1', { exact: true }).click();
+    await page.keyboard.type('482915');
+    await page.getByRole('button', { name: 'Pincode opslaan' }).click();
+    await expect(page).toHaveURL(/#\/start$/);
+    await expect(page.getByRole('navigation', { name: 'Menu' })).toBeVisible();
+    // De andere personen blijven werken; de gewone knop van Sanne staat er in deze stand niet.
+    await page.goto(`${demo.url}/#/demo`);
+    await expect(page.getByRole('button', { name: 'Sanne', exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Bas', exact: true }).click();
+    await expect(page).toHaveURL(/#\/start$/);
+  });
+});

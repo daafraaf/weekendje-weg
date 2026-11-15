@@ -16,17 +16,20 @@ export const DEMO_WACHTWOORD = 'demo-wachtwoord-lang';
 const MAX_BODY = 4096;
 
 // Eén demo-omgeving: de nepbackend met de seed van de gekozen stap, of leeg voor de opzetwizard.
-function maakOmgeving({ stap = 'invullen', leeg = false } = {}) {
-  const demo = maakVolledigeDemo({ stap });
+// zonderPin: Sanne heeft in editie 2027 nog geen pincode en kiest hem zelf via haar link (TOE-17).
+export const KIEST_ZELF = 'Sanne';
+function maakOmgeving({ stap = 'invullen', leeg = false, zonderPin = false } = {}) {
+  const demo = maakVolledigeDemo({ stap, zonderPin: zonderPin ? [KIEST_ZELF] : [] });
   const nep = maakNepApi({ seed: leeg ? {} : demo.seed });
   const personen = [];
   if (!leeg) {
     const beheerToken = nep.beheerlink(demo.ledenIds.Anne, DEMO_WACHTWOORD);
     personen.push({ naam: 'Anne', label: 'Anne (organisator)', soort: 'beheer', token: beheerToken, geheim: DEMO_WACHTWOORD });
-    for (const naam of demo.namen) personen.push({ naam, label: naam, soort: 'deelnemer', token: demo.tokens[2027][naam], geheim: demo.pin });
+    for (const naam of demo.namen) if (!(zonderPin && naam === KIEST_ZELF)) personen.push({ naam, label: naam, soort: 'deelnemer', token: demo.tokens[2027][naam], geheim: demo.pin });
     personen.push({ naam: 'Bas', label: 'Bas (editie 2026)', soort: 'deelnemer', token: demo.tokens[2026].Bas, geheim: demo.pin });
+    personen.push({ naam: KIEST_ZELF, label: `${KIEST_ZELF}, kiest zelf pincode`, soort: 'kiezen', token: demo.tokens[2027][KIEST_ZELF] });
   }
-  return { demo, nep, personen, stap };
+  return { demo, nep, personen, stap, zonderPin };
 }
 
 export function startDemo({ port = 0, host = '127.0.0.1', dir = path.join(root, 'dist', 'demo') } = {}) {
@@ -53,7 +56,7 @@ export function startDemo({ port = 0, host = '127.0.0.1', dir = path.join(root, 
         omgeving = maakOmgeving({ leeg: true });
         return json(res, { scriptId: omgeving.demo.scriptId, code: omgeving.nep.setupcode() });
       }
-      omgeving = maakOmgeving({ stap: STAPPEN.includes(keuze.stap) ? keuze.stap : 'invullen' });
+      omgeving = maakOmgeving({ stap: STAPPEN.includes(keuze.stap) ? keuze.stap : 'invullen', zonderPin: keuze.zonderPin === true });
       json(res, stand());
     });
   });

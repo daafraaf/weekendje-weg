@@ -102,7 +102,12 @@ test('AAN-48: de deadline eindigt om 23:59 in de tijd van Amsterdam, met winter-
   assert.equal(datumPlus('2027-12-30', 3), '2028-01-02');
 });
 
-test('EDI-4 TOE-8 AAN-47: Links maken geeft eenmalig link en pincode per deelnemer; de Sheet bewaart alleen hashes', () => {
+const PIN = '482915';
+const PIN2 = '730264';
+// TOE-17: de deelnemer kiest bij de eerste login zelf zijn pincode, met zijn voornaam als controle.
+const kies = (vraag, l, pin = PIN, voornaam = l.voornaam) => vraag({ actie: 'pincodeKiezen', data: { token: l.token, voornaam, pin } });
+
+test('EDI-4 TOE-8 AAN-47: Links maken geeft eenmalig een link per deelnemer, zonder pincode; de Sheet bewaart alleen hashes', () => {
   const { beheer, maak, links, rijen, nep, vraag } = opzet();
   const s = beheer();
   const editieId = maak(s).data.editie.id;
@@ -111,7 +116,7 @@ test('EDI-4 TOE-8 AAN-47: Links maken geeft eenmalig link en pincode per deelnem
   assert.equal(r.data.links.length, 4);
   for (const l of r.data.links) {
     assert.match(l.token, /^[A-Za-z0-9_-]{22}$/);
-    assert.match(l.pin, /^[0-9]{6}$/);
+    assert.equal('pin' in l, false);
     assert.ok(l.voornaam);
   }
   assert.equal(new Set(r.data.links.map((l) => l.token)).size, 4);
@@ -121,12 +126,14 @@ test('EDI-4 TOE-8 AAN-47: Links maken geeft eenmalig link en pincode per deelnem
   nep.store.nieuwVerzoek();
   const opslag = JSON.stringify(['Deelnemers', 'Sessies', 'Log'].map((t) => nep.adapter.ruw(t)));
   const scherm = JSON.stringify(vraag({ actie: 'scherm', sessie: s, data: { naam: 'beheer' } }));
-  for (const l of r.data.links) for (const geheim of [l.token, l.pin]) { assert.ok(!opslag.includes(geheim)); assert.ok(!scherm.includes(geheim)); }
-  assert.ok(JSON.parse(scherm).data.edities.find((e) => e.id === editieId).deelnemers.every((d) => d.heeftLink));
-  assert.ok(rijen('Deelnemers').find((d) => d.id === r.data.links[0].deelnemerId).pinHash.length > 20);
-  // De link werkt: inloggen met token en pincode.
+  for (const l of r.data.links) { assert.ok(!opslag.includes(l.token)); assert.ok(!scherm.includes(l.token)); }
+  const rijenScherm = JSON.parse(scherm).data.edities.find((e) => e.id === editieId).deelnemers;
+  assert.ok(rijenScherm.every((d) => d.heeftLink && d.pincodeGekozen === false));
+  assert.equal(rijen('Deelnemers').find((d) => d.id === r.data.links[0].deelnemerId).pinHash, '');
+  // De link werkt: pincode kiezen en daarna inloggen met token en pincode.
   const l = r.data.links[1];
-  const login = vraag({ actie: 'inloggenDeelnemer', data: { token: l.token, pin: l.pin } });
+  assert.equal(kies(vraag, l).ok, true);
+  const login = vraag({ actie: 'inloggenDeelnemer', data: { token: l.token, pin: PIN } });
   assert.equal(login.ok, true);
   assert.equal(login.data.editieId, editieId);
   // En de persoonlijke link heeft de vorm uit §7.1.1.
@@ -134,47 +141,53 @@ test('EDI-4 TOE-8 AAN-47: Links maken geeft eenmalig link en pincode per deelnem
   assert.deepEqual(leesLink(link), { scriptId: 'demo-weekendje-weg-0001', soort: 'deelnemer', token: l.token });
 });
 
-test('EDI-5 TOE-4: een nieuwe pincode laat de oude direct falen, houdt de link en zet de teller op nul', () => {
-  const { beheer, maak, links, vraag } = opzet();
+test('EDI-5 TOE-4 TOE-19 AAN-98: pincodeResetten maakt de pincode leeg, houdt link en sessies en zet de teller op nul', () => {
+  const { beheer, maak, links, vraag, rijen } = opzet();
   const s = beheer();
   const editieId = maak(s).data.editie.id;
   const l = links(s, editieId).data.links[1];
+  const sessie = kies(vraag, l).data.sessie;
   const inloggen = (pin) => vraag({ actie: 'inloggenDeelnemer', data: { token: l.token, pin } });
   for (let i = 0; i < MAX_FOUT; i++) inloggen('000000'); // eerste blokkade
-  assert.equal(inloggen(l.pin).fout, 'geblokkeerd');
-  const nieuw = vraag({ actie: 'pincodeVernieuwen', sessie: s, editieId, data: { deelnemerId: l.deelnemerId } });
-  assert.equal(nieuw.ok, true);
-  assert.notEqual(nieuw.data.pin, l.pin);
-  assert.equal(inloggen(l.pin).fout, 'geen_toegang'); // oude pincode, en geen blokkade meer
-  assert.equal(inloggen(nieuw.data.pin).ok, true); // dezelfde link met de nieuwe pincode
-  assert.equal(nieuw.data.token, undefined);
+  assert.equal(inloggen(PIN).fout, 'geblokkeerd');
+  const reset = vraag({ actie: 'pincodeResetten', sessie: s, editieId, data: { deelnemerId: l.deelnemerId } });
+  assert.equal(reset.ok, true);
+  assert.deepEqual(reset.data, { deelnemerId: l.deelnemerId }); // geen pincode en geen token in het antwoord
+  assert.equal(rijen('Deelnemers').find((d) => d.id === l.deelnemerId).pinHash, '');
+  const oud = inloggen(PIN); // oude pincode werkt niet meer, de deelnemer kiest opnieuw; geen blokkade meer
+  assert.equal(oud.fout, 'geen_toegang');
+  assert.deepEqual(oud.data, { pincodeKiezen: true });
+  assert.equal(vraag({ actie: 'scherm', sessie, data: { naam: 'start' } }).ok, true); // AAN-98: de sessie blijft
+  assert.equal(kies(vraag, l, PIN2).ok, true); // dezelfde link met een nieuwe pincode
+  assert.equal(inloggen(PIN2).ok, true);
 });
 
-test('EDI-5: een nieuwe pincode voor een deelnemer zonder link of van een andere editie wordt geweigerd', () => {
+test('EDI-5: pincodeResetten voor een deelnemer zonder link of van een andere editie wordt geweigerd', () => {
   const { beheer, maak, vraag, rijen } = opzet();
   const s = beheer();
   const editieId = maak(s).data.editie.id;
   const d = rijen('Deelnemers').find((x) => x.editieId === editieId);
-  assert.equal(vraag({ actie: 'pincodeVernieuwen', sessie: s, editieId, data: { deelnemerId: d.id } }).fout, 'ongeldig');
-  assert.equal(vraag({ actie: 'pincodeVernieuwen', sessie: s, editieId, data: { deelnemerId: 'dln0000000000002' } }).fout, 'ongeldig');
+  assert.equal(vraag({ actie: 'pincodeResetten', sessie: s, editieId, data: { deelnemerId: d.id } }).fout, 'ongeldig');
+  assert.equal(vraag({ actie: 'pincodeResetten', sessie: s, editieId, data: { deelnemerId: 'dln0000000000002' } }).fout, 'ongeldig');
 });
 
-test('TOE-12: een nieuwe link maakt de oude link en de sessies van die deelnemer ongeldig', () => {
+test('TOE-12: een nieuwe link maakt de oude link, de pincode en de sessies van die deelnemer ongeldig', () => {
   const { beheer, maak, links, vraag } = opzet();
   const s = beheer();
   const editieId = maak(s).data.editie.id;
   const [a, b] = links(s, editieId).data.links.slice(1, 3);
-  const inloggen = (l) => vraag({ actie: 'inloggenDeelnemer', data: { token: l.token, pin: l.pin } });
-  const sessieA = inloggen(a).data.sessie;
-  const sessieB = inloggen(b).data.sessie;
+  const sessieA = kies(vraag, a).data.sessie;
+  const sessieB = kies(vraag, b).data.sessie;
   const nieuw = vraag({ actie: 'linkVernieuwen', sessie: s, editieId, data: { deelnemerId: a.deelnemerId } });
   assert.equal(nieuw.ok, true);
+  assert.equal('pin' in nieuw.data, false);
   assert.notEqual(nieuw.data.token, a.token);
-  assert.equal(inloggen(a).fout, 'geen_toegang'); // oude link met oude pincode
-  assert.equal(vraag({ actie: 'inloggenDeelnemer', data: { token: a.token, pin: nieuw.data.pin } }).fout, 'geen_toegang'); // oude link met nieuwe pincode
+  assert.equal(vraag({ actie: 'inloggenDeelnemer', data: { token: a.token, pin: PIN } }).fout, 'geen_toegang'); // oude link
   assert.equal(vraag({ actie: 'uitloggen', sessie: sessieA }).fout, 'geen_toegang'); // bestaande sessie is weg
   assert.equal(vraag({ actie: 'uitloggen', sessie: sessieB }).ok, true); // anderen blijven ingelogd
-  assert.equal(vraag({ actie: 'inloggenDeelnemer', data: { token: nieuw.data.token, pin: nieuw.data.pin } }).ok, true);
+  // De nieuwe link heeft geen pincode: de deelnemer kiest opnieuw.
+  assert.deepEqual(vraag({ actie: 'inloggenDeelnemer', data: { token: nieuw.data.token, pin: PIN } }).data, { pincodeKiezen: true });
+  assert.equal(kies(vraag, { ...a, token: nieuw.data.token }, PIN2).ok, true);
 });
 
 test('EDI-5 TOE-12: een organisator van een andere editie vernieuwt niets in deze editie', () => {

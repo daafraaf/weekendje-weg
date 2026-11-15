@@ -81,7 +81,7 @@ function gasOmgeving({ kapot = false, antwoord = '1', url = EXEC, prompts = [] }
 
 // De setupcode uit de dialoog van Groep opzetten: in de opzetlink, of zonder APP_ADRES in het veld Setupcode.
 const codeUit = (dialoog) => (/code=([A-Z2-9]{8})/.exec(dialoog.html) || /id="code"[^>]*value="([A-Z2-9]{8})"/.exec(dialoog.html))?.[1];
-const opzetVerzoek = (code, eigenaar = 0) => JSON.stringify({ actie: 'groepOpzetten', apiVersie: 4, data: { setupcode: code, groepsnaam: 'Test', leden: [{ voornaam: 'A', woonplaats: '' }, { voornaam: 'B', woonplaats: '' }], eigenaar, wachtwoord: 'lang-genoeg-wachtwoord' } });
+const opzetVerzoek = (code, eigenaar = 0) => JSON.stringify({ actie: 'groepOpzetten', apiVersie: 5, data: { setupcode: code, groepsnaam: 'Test', leden: [{ voornaam: 'A', woonplaats: '' }, { voornaam: 'B', woonplaats: '' }], eigenaar, wachtwoord: 'lang-genoeg-wachtwoord' } });
 
 async function laad(opties) {
   const omg = gasOmgeving(opties);
@@ -120,7 +120,7 @@ test('NFR-20: doPost en doGet in de bundel geven JSON via ContentService', async
   const { ctx } = await laad();
   const post = vm.runInContext('doPost({ postData: { contents: \'{"actie":"status"}\' } })', ctx);
   assert.equal(post.mime, 'application/json');
-  assert.deepEqual(JSON.parse(post.tekst), { ok: true, data: { apiVersie: 4, opgezet: false } });
+  assert.deepEqual(JSON.parse(post.tekst), { ok: true, data: { apiVersie: 5, opgezet: false } });
   const get = vm.runInContext('doGet({})', ctx);
   assert.equal(JSON.parse(get.tekst).ok, true);
   assert.equal(JSON.parse(vm.runInContext('doPost(undefined)', ctx).tekst).fout, 'ongeldig');
@@ -283,13 +283,13 @@ test('GRP-9 TOE-14 TOE-16 AAN-95: het Sheet-menu geeft na een reset een nieuwe l
   const nieuw = tokenUit();
   assert.ok(APP_ADRES ? dialogen.length === n + 1 : meldingen.length > vooraf + 1);
   assert.notEqual(nieuw, oud);
-  assert.equal(post({ actie: 'inloggenBeheer', apiVersie: 4, data: { token: opgezet.beheertoken, wachtwoord: 'lang-genoeg-wachtwoord' } }).fout, 'geen_toegang');
-  assert.deepEqual(post({ actie: 'inloggenBeheer', apiVersie: 4, data: { token: nieuw, wachtwoord: '' } }).data, { wachtwoordInstellen: true });
+  assert.equal(post({ actie: 'inloggenBeheer', apiVersie: 5, data: { token: opgezet.beheertoken, wachtwoord: 'lang-genoeg-wachtwoord' } }).fout, 'geen_toegang');
+  assert.deepEqual(post({ actie: 'inloggenBeheer', apiVersie: 5, data: { token: nieuw, wachtwoord: '' } }).data, { wachtwoordInstellen: true });
   // Intrekken van de eerste actieve link (nu de nieuwe eigenaarlink): daarna werkt ook het nieuwe token niet meer.
   vm.runInContext('menuBeheerlinkIntrekken()', ctx);
   assert.match(meldingen.at(-1), /is ingetrokken. Dit kan niet ongedaan worden/);
-  assert.equal(post({ actie: 'inloggenBeheer', apiVersie: 4, data: { token: nieuw, wachtwoord: '' } }).data, undefined);
-  assert.equal(post({ actie: 'wachtwoordInstellen', apiVersie: 4, data: { token: nieuw, nieuw: 'lang-genoeg-wachtwoord' } }).fout, 'geen_toegang');
+  assert.equal(post({ actie: 'inloggenBeheer', apiVersie: 5, data: { token: nieuw, wachtwoord: '' } }).data, undefined);
+  assert.equal(post({ actie: 'wachtwoordInstellen', apiVersie: 5, data: { token: nieuw, nieuw: 'lang-genoeg-wachtwoord' } }).fout, 'geen_toegang');
 });
 
 test('NFR-16: het Sheet-menu leegt het log', async () => {

@@ -6,6 +6,7 @@ import path from 'node:path';
 import { buildVoorkant } from '../../scripts/build.mjs';
 import { checkDist } from '../../scripts/check-bronregels.mjs';
 import { startDemo, netwerkAdressen, DEMO_WACHTWOORD } from '../../scripts/demo.mjs';
+import { API_VERSIE } from '../../src/server/api.js';
 
 // NFR-4 letterlijk, los van de bouwscripts, zodat een wijziging daar de test laat falen.
 const CSP_NFR4 = "default-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; style-src 'self'; script-src 'self'; manifest-src 'self'; worker-src 'self'";
@@ -71,33 +72,53 @@ test('DEV-1, DEV-2: de demoserver geeft de personen, zet de stap en logt in met 
   try {
     const { scriptId, stap, personen } = await (await fetch(`${demo.url}/demo/personen`)).json();
     assert.equal(stap, 'invullen');
-    assert.deepEqual(personen.map((p) => p.label), ['Anne (organisator)', 'Anne', 'Bas', 'Daan', 'Eva', 'Joris', 'Sanne', 'Bas (editie 2026)']);
+    assert.deepEqual(personen.map((p) => p.label), ['Anne (organisator)', 'Anne', 'Bas', 'Daan', 'Eva', 'Joris', 'Sanne', 'Bas (editie 2026)', 'Sanne, kiest zelf pincode']);
     const exec = `${demo.url}/macros/s/${scriptId}/exec`;
     const joris = personen.find((p) => p.naam === 'Joris');
-    const zonderStap = await post(exec, { actie: 'inloggenDeelnemer', data: { token: joris.token, pin: joris.geheim }, apiVersie: 4 });
+    const zonderStap = await post(exec, { actie: 'inloggenDeelnemer', data: { token: joris.token, pin: joris.geheim }, apiVersie: API_VERSIE });
     assert.equal(zonderStap.ok, true);
 
     // Afrekening: Joris heeft dan een saldo.
     const af = await (await fetch(`${demo.url}/demo/zet`, { method: 'POST', body: JSON.stringify({ stap: 'afrekenen' }) })).json();
     assert.equal(af.stap, 'afrekenen');
     const j2 = af.personen.find((p) => p.naam === 'Joris');
-    const inlog = await post(exec, { actie: 'inloggenDeelnemer', data: { token: j2.token, pin: j2.geheim }, apiVersie: 4 });
+    const inlog = await post(exec, { actie: 'inloggenDeelnemer', data: { token: j2.token, pin: j2.geheim }, apiVersie: API_VERSIE });
     assert.equal(inlog.ok, true);
-    const scherm = await post(exec, { actie: 'scherm', sessie: inlog.data.sessie, data: { naam: 'afrekening' }, apiVersie: 4 });
+    const scherm = await post(exec, { actie: 'scherm', sessie: inlog.data.sessie, data: { naam: 'afrekening' }, apiVersie: API_VERSIE });
     assert.equal(scherm.ok, true);
     assert.ok(scherm.data.saldi.length >= 5);
 
     // Anne als organisator met de beheerlink en het demowachtwoord.
     const anne = af.personen.find((p) => p.soort === 'beheer');
     assert.equal(anne.geheim, DEMO_WACHTWOORD);
-    const beheer = await post(exec, { actie: 'inloggenBeheer', data: { token: anne.token, wachtwoord: anne.geheim }, apiVersie: 4 });
+    const beheer = await post(exec, { actie: 'inloggenBeheer', data: { token: anne.token, wachtwoord: anne.geheim }, apiVersie: API_VERSIE });
     assert.equal(beheer.ok, true);
 
     // Terugzetten: oude sessies zijn weg en de stap is weer Invullen.
     const terug = await (await fetch(`${demo.url}/demo/zet`, { method: 'POST', body: JSON.stringify({ stap: 'invullen' }) })).json();
     assert.equal(terug.stap, 'invullen');
-    const oud = await post(exec, { actie: 'scherm', sessie: inlog.data.sessie, data: { naam: 'afrekening' }, apiVersie: 4 });
+    const oud = await post(exec, { actie: 'scherm', sessie: inlog.data.sessie, data: { naam: 'afrekening' }, apiVersie: API_VERSIE });
     assert.equal(oud.ok, false);
+  } finally {
+    demo.server.close();
+  }
+});
+
+test('DEV-2 TOE-17: met zonderPin heeft Sanne in 2027 geen pincode en kiest ze er zelf een; de rest blijft gelijk', async () => {
+  const demo = await startDemo({ port: 0 });
+  try {
+    const r = await post(`${demo.url}/demo/zet`, { stap: 'weekend', zonderPin: true });
+    assert.equal(r.stap, 'weekend');
+    assert.ok(!r.personen.some((p) => p.label === 'Sanne'));
+    const kies = r.personen.find((p) => p.label === 'Sanne, kiest zelf pincode');
+    assert.equal(kies.soort, 'kiezen');
+    assert.equal(kies.geheim, undefined);
+    const exec = `${demo.url}/macros/s/${r.scriptId}/exec`;
+    const peil = await post(exec, { actie: 'inloggenDeelnemer', data: { token: kies.token, pin: '' }, apiVersie: API_VERSIE });
+    assert.deepEqual(peil.data, { pincodeKiezen: true });
+    assert.equal((await post(exec, { actie: 'pincodeKiezen', data: { token: kies.token, voornaam: 'Sanne', pin: '482915' }, apiVersie: API_VERSIE })).ok, true);
+    const bas = r.personen.find((p) => p.label === 'Bas');
+    assert.equal((await post(exec, { actie: 'inloggenDeelnemer', data: { token: bas.token, pin: bas.geheim }, apiVersie: API_VERSIE })).ok, true);
   } finally {
     demo.server.close();
   }
@@ -108,7 +129,7 @@ test('DEV-2: Lege groep geeft een setupcode voor de opzetwizard', async () => {
   try {
     const r = await post(`${demo.url}/demo/zet`, { leeg: true });
     assert.match(r.code, /^[A-Za-z0-9]{8}$/);
-    const status = await post(`${demo.url}/macros/s/${r.scriptId}/exec`, { actie: 'status', data: {}, apiVersie: 4 });
+    const status = await post(`${demo.url}/macros/s/${r.scriptId}/exec`, { actie: 'status', data: {}, apiVersie: API_VERSIE });
     assert.equal(status.data.opgezet, false);
   } finally {
     demo.server.close();

@@ -21,6 +21,8 @@ const VELDEN = {
   link: { vul: 'een link', de: 'De link' },
   waarde: { vul: 'een antwoord', de: 'Het antwoord' },
   pincode: { vul: 'de pincode', de: 'De pincode' },
+  pin: { vul: 'de pincode', de: 'De pincode' },
+  voornaam: { vul: 'een voornaam', de: 'De voornaam' },
   wachtwoord: { vul: 'een wachtwoord', de: 'Het wachtwoord' },
   categorie: { vul: 'een categorie', de: 'De categorie' },
 };

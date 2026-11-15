@@ -51,7 +51,7 @@ export function beheerScherm({ store, sessie }) {
     id: e.id, titel: e.titel, jaar: e.jaar, stap: e.stap, deadline: e.deadline, voorkeursmaanden: e.voorkeursmaanden || [],
     blokken: blokkenVan(e), lijsten: lijstenVan(e),
     vragen: vragenVan(store, e.id).map((q) => ({ ...q, heeftAntwoord: heeftAntwoord(store, e.id, q.id) })),
-    deelnemers: deelnemers.filter((d) => d.editieId === e.id).map((d) => ({ id: d.id, lidId: d.lidId, rol: d.rol, heeftLink: Boolean(d.tokenHash) })),
+    deelnemers: deelnemers.filter((d) => d.editieId === e.id).map((d) => ({ id: d.id, lidId: d.lidId, rol: d.rol, heeftLink: Boolean(d.tokenHash), pincodeGekozen: Boolean(d.pinHash) })), // TOE-20
   }));
   return {
     groep: { naam: groep ? groep.naam : '' },

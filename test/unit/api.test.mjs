@@ -68,7 +68,7 @@ test('npm run mock: de nepbackend beantwoordt een text/plain POST op localhost',
 
 test('TOE-6: elke actie met gegevens zonder geldige sessie geeft geen_toegang', () => {
   const { api } = nep();
-  const open = ['status', 'inloggenDeelnemer', 'inloggenBeheer', 'wachtwoordInstellen', 'groepOpzetten'];
+  const open = ['status', 'inloggenDeelnemer', 'pincodeKiezen', 'inloggenBeheer', 'wachtwoordInstellen', 'groepOpzetten'];
   for (const actie of Object.keys(ACTIES)) {
     if (open.includes(actie)) continue;
     const data = actie === 'scherm' ? { naam: 'start' } : {};

@@ -15,13 +15,13 @@ test.use({ serviceWorkers: 'block' });
 const alleenEenProject = () => test.skip(test.info().project.name !== 'chromium-desktop', 'API-tests: één project is genoeg');
 
 // Acties die zonder sessie bestaan: ze controleren zelf link, pincode, wachtwoord of setupcode (§6, §7.1).
-const OPEN = ['status', 'inloggenDeelnemer', 'inloggenBeheer', 'wachtwoordInstellen', 'groepOpzetten'];
+const OPEN = ['status', 'inloggenDeelnemer', 'pincodeKiezen', 'inloggenBeheer', 'wachtwoordInstellen', 'groepOpzetten'];
 
 async function api(stap = 'weekend') {
   const demo = maakVolledigeDemo({ stap });
   const nep = await startServer({ port: 0, seed: demo.seed });
   const vraag = async (verzoek) => {
-    const r = await fetch(`${nep.url}/macros/s/${demo.scriptId}/exec`, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ apiVersie: 4, ...verzoek }) });
+    const r = await fetch(`${nep.url}/macros/s/${demo.scriptId}/exec`, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ apiVersie: 5, ...verzoek }) });
     return r.json();
   };
   const deelnemer = async (naam, jaar = 2027) => (await vraag({ actie: 'inloggenDeelnemer', data: { token: demo.tokens[jaar][naam], pin: demo.pin } })).data.sessie;

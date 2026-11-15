@@ -12,16 +12,18 @@ const test = basis.extend({
     const demo = maakDemo({ blokkades });
     const nep = await startServer({ port: 0, seed: demo.seed });
     const urls = [];
+    const verzoeken = [];
     await context.addInitScript(() => localStorage.setItem('ww-rondleiding', '1')); // RON-1: deze tests gaan niet over de rondleiding
     await context.route('https://script.google.com/**', async (route) => {
       const verzoek = route.request();
       urls.push(verzoek.url());
+      verzoeken.push(JSON.parse(verzoek.postData() || '{}'));
       // Een gesloten verbinding (ECONNRESET) krijgt één nieuwe poging; is de nepserver al dicht, dan stopt het verzoek.
       const antwoord = await fetch(`${nep.url}/macros/s/x/exec`, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: verzoek.postData() || '' }).catch(() => fetch(`${nep.url}/macros/s/x/exec`, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: verzoek.postData() || '' })).catch(() => null);
       if (!antwoord) return route.abort().catch(() => {});
       await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: await antwoord.text() });
     });
-    await use({ ...nep, demo, urls });
+    await use({ ...nep, demo, urls, verzoeken });
     nep.server.close();
   },
 });
@@ -46,7 +48,8 @@ test('TOE-1: een demolink zonder pincode toont alleen het pinscherm', async ({ p
   const tekst = await page.locator('body').innerText();
   for (const naam of nep.demo.namen) expect(tekst).not.toContain(naam);
   expect(tekst).not.toContain('2027');
-  expect(nep.urls).toEqual([]); // niets uit het script voordat de pincode klopt
+  // TOE-17: alleen de peiling met een lege pincode (welke toestand hoort); die geeft geen naam of editie.
+  for (const v of nep.verzoeken) expect([v.actie, v.data.pin]).toEqual(['inloggenDeelnemer', '']);
 });
 
 test('TOE-2 TOE-9: met de pincode open je een lege startpagina, je blijft ingelogd en uitloggen wist de sessie', async ({ page, nep }) => {
@@ -85,11 +88,10 @@ test('TOE-3 AAN-01: vijf foute pogingen tonen de blokkadetijd', async ({ page, n
   expect(await opslag(page)).toBeNull();
 });
 
-test('TOE-4 AAN-01 [drie blokkades]: de pincode werkt niet meer en de organisator moet een nieuwe maken', async ({ page, nep }) => {
+test('TOE-4 AAN-01 [drie blokkades]: de pincode werkt niet meer en de organisator moet hem resetten', async ({ page, nep }) => {
+  // Het pinscherm vraagt bij het openen van de link welke toestand hoort en toont de blokkade meteen.
   await page.goto(`/${nep.demo.fragment(0)}`);
-  await pinInvoer(page, nep.demo.pin);
-  await page.getByRole('button', { name: 'Inloggen' }).click();
-  await expect(page.getByRole('alert').filter({ hasText: 'nieuwe pincode' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'Vraag je organisator om je pincode te resetten' })).toBeVisible();
   expect(await opslag(page)).toBeNull();
 });
 
