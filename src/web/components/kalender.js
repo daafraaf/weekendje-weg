@@ -1,16 +1,25 @@
-// Weekendkalender (KAL-1 t/m KAL-4, KAL-7): maandbladen met één tikbare balk per weekend, jaarstrook en legenda.
+// Weekendkalender (KAL-1 t/m KAL-4, KAL-7 t/m KAL-12): maandbladen met één tikbare balk per weekend, jaarstrook en legenda.
+// Onder 768 pixels staan de bladen in een horizontale scroll-snap-strook (KAL-8, spec 7.3.7); daarboven blijft alles onder elkaar of in een raster.
 import vakantieBestand from '../../../data/vakanties.json' with { type: 'json' };
 import { h, icoon } from '../dom.js';
 import { MAANDNAMEN, WEEKDAGEN, datumKort, datumPlus, dagVan, jaarVan, maandVan, maakIso, vrijdagen, weekdag } from '../../shared/datums.js';
 import { feestdagTabel } from '../../shared/feestdagen.js';
 import { dagHeeftVakantie, maandNotities, weekendKenmerken } from '../../shared/vakanties.js';
 import { WAARDEN, maandVullen, tel, volgendeWaarde, zetWaarde } from '../../shared/beschikbaarheid.js';
+import { startMaandIndex, swipeGezien, zetSwipeGezien } from '../swipe.js';
 
 const SYMBOOL = { ja: '✓', misschien: '~', nee: '✕', leeg: '' };
 const LABEL = { ja: 'ja', misschien: 'misschien', nee: 'nee', leeg: 'niet ingevuld' };
 const KLASSE = { ja: 'st-ja', misschien: 'st-mis', nee: 'st-nee', leeg: 'st-leeg' };
 const BALK = { ja: 'b-ja', misschien: 'b-mis', nee: 'b-nee', leeg: 'b-leeg' };
 const STER = 'm12 4 2.4 4.9 5.3.8-3.9 3.8.9 5.3L12 16.3l-4.7 2.5.9-5.3-3.9-3.8 5.3-.8z';
+const PIJL_LINKS = 'm14.5 6-6 6 6 6';
+const PIJL_RECHTS = 'm9.5 6 6 6-6 6';
+const MOBIEL = '(max-width: 767px)';
+const mobiel = () => typeof matchMedia === 'function' && matchMedia(MOBIEL).matches;
+const rustig = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const opslag = () => { try { return localStorage; } catch { return null; } };
+const hoofdletter = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
 
 const status = (waarde, klasse = '') => h('span', { class: `st ${KLASSE[waarde]} st-sm ${klasse}`.trim(), role: 'img', 'aria-label': LABEL[waarde] }, SYMBOOL[waarde]);
 
@@ -79,18 +88,18 @@ export function maakKalender({ periodeVan, periodeTot, voorkeursmaanden = [], wa
     return h('span', { class: `dc${dagHeeftVakantie(d, vakanties) ? ' vak' : ''}${feest.has(d) ? ' fd' : ''}`, 'aria-hidden': 'true' }, String(dagVan(d)));
   }
 
-  function maakMaand(m) {
+  function maakMaand(m, i) {
     const eerste = maakIso(m.jaar, m.maand, 1);
     const laatste = maakIso(m.jaar, m.maand + 1, 0);
     const pref = voorkeursmaanden.includes(m.maand);
     const naam = MAANDNAMEN[m.maand - 1];
-    const titel = `${naam[0].toUpperCase()}${naam.slice(1)}`;
+    const titel = hoofdletter(naam);
     const rijen = [];
     for (let s = datumPlus(eerste, -weekdag(eerste)); s <= laatste; s = datumPlus(s, 7)) {
-      const cellen = [0, 1, 2, 3].map((i) => dagCel(datumPlus(s, i), m.maand));
+      const cellen = [0, 1, 2, 3].map((j) => dagCel(datumPlus(s, j), m.maand));
       const vr = datumPlus(s, 4);
       if (weekendSet.has(vr) && maandVan(vr) === m.maand) cellen.push(maakBalk(vr));
-      else cellen.push(...[4, 5, 6].map((i) => dagCel(datumPlus(s, i), m.maand)));
+      else cellen.push(...[4, 5, 6].map((j) => dagCel(datumPlus(s, j), m.maand)));
       rijen.push(h('div', { class: 'wr' }, cellen));
     }
 
@@ -102,23 +111,94 @@ export function maakKalender({ periodeVan, periodeTot, voorkeursmaanden = [], wa
       hele.setAttribute('aria-expanded', String(!keuze.hidden));
     });
 
-    return h('section', { class: `solid mcal${pref ? ' pref' : ''}`, 'aria-label': `${titel} ${m.jaar}` },
+    // KAL-9: pijlen links en rechts (alleen onder 768 pixels zichtbaar); op de eerste en de laatste maand valt de pijl aan die kant weg.
+    const pijl = (richting) => {
+      const buur = maanden[i + richting];
+      if (!buur) return h('span', { class: 'pijl-leeg', 'aria-hidden': 'true' });
+      const label = `${richting < 0 ? 'Vorige' : 'Volgende'} maand: ${MAANDNAMEN[buur.maand - 1]}`;
+      return h('button', { type: 'button', class: 'icon-btn pijl', 'aria-label': label, onclick: () => ga(i + richting) }, icoon(richting < 0 ? PIJL_LINKS : PIJL_RECHTS, 22));
+    };
+
+    return h('div', { class: 'blad' }, h('section', { class: `solid mcal${pref ? ' pref' : ''}`, 'aria-label': `${titel} ${m.jaar}` },
       h('div', { class: 'mh' },
+        pijl(-1),
         h('h3', { class: 't-h3' }, titel),
         pref ? h('span', { class: 'prefmerk' }, icoon(STER, 16), 'voorkeursmaand') : null,
-        alleenLezen ? null : hele),
+        alleenLezen ? null : hele,
+        pijl(1)),
       keuze,
-      h('div', { class: 'wd', 'aria-hidden': 'true' }, WEEKDAGEN.map((d, i) => h('span', { class: i >= 4 ? 'we' : '' }, d))),
-      rijen,
-      maandNotities(m.jaar, m.maand, feest, vakanties).map((n) => h('p', { class: `mn mn-${n.soort}` }, n.tekst)));
+      h('p', { class: 'swipe-tekst' }, 'Veeg naar links voor de volgende maand'),
+      h('div', { class: 'wd', 'aria-hidden': 'true' }, WEEKDAGEN.map((d, j) => h('span', { class: j >= 4 ? 'we' : '' }, d))),
+      h('div', { class: 'mrows' }, rijen), // KAL-8: zes weekrijen gereserveerd, zodat het formulier niet verspringt
+      maandNotities(m.jaar, m.maand, feest, vakanties).map((n) => h('p', { class: `mn mn-${n.soort}` }, n.tekst))));
   }
 
-  const blad = h('div', { class: 'jaar-m' }, maanden.map(maakMaand));
+  const strook = h('div', { class: 'jaar-m' }, maanden.map(maakMaand));
+  const bladen = [...strook.children];
 
-  // Jaarstrook: per maand een kolom met één vierkantje per weekend.
-  const strip = h('div', { class: 'strip', role: 'img' }, maanden.map((m) => h('div', { class: 'col' },
+  // Jaarstrook (KAL-9): per maand een tikbare kolom met één vierkantje per weekend; de maand in beeld krijgt een rand.
+  const kolommen = maanden.map((m, i) => h('button', { type: 'button', class: 'col', 'aria-label': `${hoofdletter(MAANDNAMEN[m.maand - 1])} ${m.jaar}, ${m.vrijdagen.length} weekenden`, onclick: () => ga(i) },
     m.vrijdagen.map((v) => balken.get(v).vierkant),
-    h('span', { class: 'ml' }, MAANDNAMEN[m.maand - 1].slice(0, 1).toUpperCase()))));
+    h('span', { class: 'ml' }, MAANDNAMEN[m.maand - 1].slice(0, 1).toUpperCase())));
+  const strip = h('div', { class: 'strip', role: 'group' }, kolommen);
+  const melding = h('p', { class: 'sr-only', 'aria-live': 'polite' });
+
+  // KAL-8 t/m KAL-12: de maand in beeld volgt de scrollpositie van de strook; verschuiven gaat met scrollTo, nooit met een transform.
+  let cur = startMaandIndex(maanden, huidig, alleenLezen); // KAL-10, AAN-91: eerste maand met een leeg weekend
+  let klaar = false;
+  let gezien = swipeGezien(opslag());
+  const breedte = () => strook.clientWidth;
+
+  function meld() {
+    const m = maanden[cur];
+    const leeg = m.vrijdagen.filter((v) => !huidig[v] || huidig[v] === 'leeg').length;
+    melding.textContent = `${hoofdletter(MAANDNAMEN[m.maand - 1])} ${m.jaar}, ${m.vrijdagen.length} ${m.vrijdagen.length === 1 ? 'weekend' : 'weekenden'}, ${leeg} leeg`; // KAL-12
+  }
+  function markeer() {
+    const aan = mobiel();
+    kolommen.forEach((k, i) => {
+      k.classList.toggle('cur', aan && i === cur);
+      if (aan && i === cur) k.setAttribute('aria-current', 'true'); else k.removeAttribute('aria-current');
+    });
+  }
+  // AAN-92: de hint verdwijnt en de vlag gaat aan bij de eerste wissel, of na de beweging.
+  function hintGezien() {
+    if (gezien) return;
+    gezien = true;
+    zetSwipeGezien(opslag());
+    el.classList.remove('swipe-nieuw');
+  }
+  function zetCur(i) {
+    if (i === cur) return;
+    cur = i;
+    markeer();
+    meld();
+    if (klaar) hintGezien();
+  }
+  function ga(i, direct = false) {
+    const doel = Math.max(0, Math.min(maanden.length - 1, i));
+    if (!mobiel()) { bladen[doel].scrollIntoView({ block: 'nearest' }); return; }
+    strook.scrollTo({ left: doel * breedte(), behavior: direct || rustig() ? 'auto' : 'smooth' });
+  }
+  strook.addEventListener('scroll', () => {
+    if (!mobiel() || !breedte()) return;
+    zetCur(Math.max(0, Math.min(maanden.length - 1, Math.round(strook.scrollLeft / breedte()))));
+  }, { passive: true });
+  // KAL-12: Tab naar een weekend in een andere maand schuift die maand in beeld.
+  strook.addEventListener('focusin', (e) => {
+    const i = bladen.indexOf(e.target.closest?.('.blad'));
+    if (mobiel() && i >= 0 && i !== cur) ga(i, true);
+  });
+  let laatsteBreedte = 0;
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(() => {
+      markeer();
+      const w = breedte();
+      if (!mobiel() || !w || w === laatsteBreedte) return;
+      laatsteBreedte = w;
+      strook.scrollLeft = cur * w; // de startmaand, en weer goed na het draaien van het scherm
+    }).observe(strook);
+  }
 
   const legenda = h('div', { class: 'legenda', 'aria-hidden': 'true' },
     ['ja', 'misschien', 'nee', 'leeg'].map((w) => h('span', { class: 't-small' }, status(w), w === 'leeg' ? 'nog leeg' : LABEL[w])),
@@ -126,12 +206,17 @@ export function maakKalender({ periodeVan, periodeTot, voorkeursmaanden = [], wa
     h('span', { class: 't-small' }, h('span', { class: 'leg-feest' }), 'feestdag of lang weekend'),
     h('span', { class: 't-small' }, icoon(STER, 16), 'voorkeursmaand'));
 
-  const el = h('div', { class: 'kal' },
-    h('div', { class: 'solid panel kal-samen' }, kop, teller, strip),
+  const el = h('div', { class: `kal${gezien ? '' : ' swipe-nieuw'}` },
+    h('div', { class: 'solid panel kal-samen' }, kop, teller, strip, melding),
     legenda,
-    blad,
+    strook,
     alleenLezen ? null : h('p', { class: 'hint' }, 'Tik op een weekend om te wisselen: leeg, ja, misschien, nee. Met het toetsenbord werkt spatie of enter.'));
   ververs();
   strip.setAttribute('aria-label', 'Jaaroverzicht van je weekenden');
+  markeer();
+  meld();
+  // AAN-92: na ongeveer 0,5 s schuift het blad 48 px en veert terug (CSS, samen 0,8 s); met minder beweging staat er een tekst tot de eerste wissel.
+  if (!gezien && mobiel() && !rustig()) setTimeout(hintGezien, 1400);
+  klaar = true;
   return el;
 }

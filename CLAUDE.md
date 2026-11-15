@@ -129,6 +129,8 @@ Houd dit bestand onder de 200 regels; werkwijzen die zelden nodig zijn gaan naar
 
 - Eigen pincode (fase 38): een link zonder pincode opent "Kies je pincode"; e2e via `kiesPincode(page, voornaam, pin)` in `hulp.mjs`, demo via `maakVolledigeDemo({ zonderPin: ['Sanne'] })`. Het pinscherm peilt elke link met `inloggenDeelnemer` en `pin: ''`; tests die verzoeken tellen, zien die peiling.
 
+- Kalender swipen (fase 34): onder 768 px is `.jaar-m` een scroll-snap-strook van `.blad`-elementen (`components/kalender.js`, regels onderaan het kalenderblok in `app.css`); vlag en startmaand in `web/swipe.js`. Verschuif met `scrollTo`, nooit met een transform; de maand in beeld volgt `scrollLeft`. e2e: `smal(page)` en `veeg(page, el)` in `kalender.spec.mjs` (mobiel WebKit kent geen wiel en geen CDP).
+
 ## Valkuilen
 
 Leeg bij de start. Elke fout die twee keer gebeurt, komt hier.

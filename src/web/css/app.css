@@ -293,7 +293,8 @@ a:hover { text-decoration: underline; }
 .st-sm { width: 24px; height: 24px; border-radius: 8px; font-size: 13px; }
 .t-h3 { font-size: 17px; line-height: 22px; font-weight: 650; margin: 0; }
 .t-num { font-variant-numeric: tabular-nums; }
-.kal { display: flex; flex-direction: column; gap: 14px; }
+.kal { display: flex; flex-direction: column; gap: 14px; min-width: 0; max-width: 100%; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .kal-samen { display: flex; flex-direction: column; gap: 12px; }
 .kal-kop { margin: 0; font-weight: 700; }
 .tel { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
@@ -332,9 +333,32 @@ a:hover { text-decoration: underline; }
 .band:hover { filter: brightness(1.06); }
 .mn { margin: 6px 4px 0; font-size: 12px; line-height: 16px; color: var(--text-secondary); }
 .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 4px; align-items: end; }
-.strip .col { display: flex; flex-direction: column; gap: 3px; align-items: stretch; }
+.strip .col { display: flex; flex-direction: column; gap: 3px; align-items: stretch; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; border-radius: 9px; }
 .strip .ml { font-size: 11px; font-weight: 600; color: var(--text-secondary); text-align: center; margin-top: 2px; }
 .sq { height: 9px; border-radius: 3px; }
+.pijl, .pijl-leeg, .swipe-tekst { display: none; }
+.mrows { display: flex; flex-direction: column; gap: 3px; }
+
+/* Swipen door de maanden onder 768 pixels (KAL-8 t/m KAL-11): scroll-snap, geen transform op de strook */
+@keyframes ww-nudge { 0% { transform: translateX(0); } 45% { transform: translateX(-48px); } 100% { transform: translateX(0); } }
+@media (max-width: 767px) {
+  .jaar-m { display: flex; flex-direction: row; gap: 0; min-width: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .jaar-m::-webkit-scrollbar { display: none; }
+  .blad { flex: 0 0 100%; width: 100%; box-sizing: border-box; padding: 4px; scroll-snap-align: start; scroll-snap-stop: always; }
+  .mrows { min-height: calc(6 * 44px + 5 * 3px); }
+  .pijl, .pijl-leeg { display: inline-flex; flex: 0 0 auto; width: 44px; height: 44px; }
+  .pijl { border-radius: 13px; }
+  .mh { flex-wrap: nowrap; }
+  .mh .t-h3 { flex: 1 1 auto; }
+  .mh .btn-plain { flex: 0 0 auto; padding: 0 4px; }
+  .strip button.col { min-height: 44px; padding: 4px 2px 2px; cursor: pointer; }
+  .strip .col.cur { box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-soft); }
+  .strip .col.cur .ml { color: var(--accent); }
+  .swipe-nieuw .blad .mcal { animation: ww-nudge .8s cubic-bezier(.3, .7, .4, 1) .5s 1; }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .swipe-nieuw .swipe-tekst { display: block; margin: 0 4px 4px; font-size: 13px; color: var(--text-secondary); }
+}
 
 /* Invulformulier (FRM-1 t/m FRM-4, FRM-8, FRM-9) */
 .formulier { display: flex; flex-direction: column; gap: 16px; }
