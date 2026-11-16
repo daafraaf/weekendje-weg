@@ -1,0 +1,108 @@
+/* UI-library Werkplaats: tokens voor beweging en interactie.
+   Frameworkvrij. Kleur, type en radius horen bij het project (designbrief of theme.css);
+   dit bestand regelt alleen hoe dingen bewegen en reageren.
+   Uitleg per token: beweging.md en interactie.md. */
+
+:root {
+  /* Duur. Kies de kortste die nog leesbaar is. */
+  --ui-dur-1: 100ms;   /* direct: indrukken, hover, focusring */
+  --ui-dur-2: 160ms;   /* klein: kleurwissel, schakelaar, tooltip */
+  --ui-dur-3: 240ms;   /* middel: popover, menu, dialoog, melding */
+  --ui-dur-4: 320ms;   /* groot: sheet, zijpaneel */
+  --ui-dur-5: 500ms;   /* scherm bouwt op, eenmalig per scherm */
+  --ui-dur-getal: 700ms; /* een groot getal dat optelt, eenmalig */
+
+  /* Easing. */
+  --ui-ease-uit: cubic-bezier(0.2, 0.8, 0.2, 1);   /* standaard: binnenkomen, reageren */
+  --ui-ease-weg: cubic-bezier(0.4, 0, 1, 1);        /* vertrekken, korter dan binnenkomen */
+  --ui-ease-heen: cubic-bezier(0.65, 0, 0.35, 1);   /* verplaatsen binnen het scherm */
+  /* Lichte veer met een paar procent doorschot. Alleen voor kleine dingen die je aanraakt
+     (vinkje, schakelaar, sheet die terugveert). */
+  --ui-veer: linear(0, 0.36 12%, 0.76 28%, 1.02 46%, 1.04 56%, 1.01 74%, 1);
+
+  /* Reactie op aanraking. */
+  --ui-druk-schaal: 0.97;      /* knop tijdens het indrukken */
+  --ui-laag-hover: 8%;        /* sluier van de tekstkleur over het vlak bij hover */
+  --ui-laag-druk: 12%;         /* idem bij indrukken */
+  --ui-uit-dekking: 0.45;      /* uitgeschakeld element */
+
+  /* Opbouw. */
+  --ui-stagger: 50ms;          /* tussen opeenvolgende kaarten of rijen */
+  --ui-stagger-max: 8;         /* daarna komt de rest in één keer */
+  --ui-rijs: 10px;             /* afstand waarover iets binnenkomt */
+
+  /* Maten. */
+  --ui-doel-min: 44px;         /* kleinste tikdoel op een aanraakscherm */
+  --ui-doel-min-muis: 32px;    /* kleinste klikdoel op een pc met dichte lijsten */
+  --ui-focus-dikte: 2px;
+  --ui-focus-afstand: 2px;
+
+  /* Meldingen. */
+  --ui-melding-duur: 4000ms;       /* gewone melding */
+  --ui-melding-duur-actie: 8000ms; /* melding met Ongedaan maken */
+  --ui-melding-max: 3;             /* zichtbaar tegelijk */
+
+  /* ---- Structuur (v0.2). Standaardwaarden; een designbrief mag ze overschrijven,
+     maar een component gebruikt altijd een token en nooit een los getal. ---- */
+
+  /* Ruimte in stappen van 4. Binnen een groep klein, tussen groepen groot. */
+  --ui-ruimte-1: 4px;
+  --ui-ruimte-2: 8px;
+  --ui-ruimte-3: 12px;
+  --ui-ruimte-4: 16px;
+  --ui-ruimte-5: 24px;
+  --ui-ruimte-6: 32px;
+  --ui-ruimte-7: 48px;
+  --ui-ruimte-8: 64px;
+
+  /* Lettergrootte. Weinig stappen, duidelijke sprongen. */
+  --ui-tekst-xs: 12px;   /* bijschrift, kolomkop */
+  --ui-tekst-s: 13px;    /* hulptekst, dichte tabel */
+  --ui-tekst-m: 15px;    /* lopende tekst op de pc */
+  --ui-tekst-l: 17px;    /* lopende tekst op de telefoon, kop van een kaart */
+  --ui-tekst-xl: 20px;   /* kop van een sectie */
+  --ui-tekst-2xl: 28px;  /* kop van een scherm */
+  --ui-tekst-kpi: 40px;  /* het ene grote getal */
+  --ui-regel-tekst: 1.5;
+  --ui-regel-kop: 1.2;
+  --ui-regelmaat: 65ch;  /* langste regel lopende tekst */
+
+  /* Radius. Genest geldt: binnenradius = buitenradius min de opvulling. */
+  --ui-radius-s: 6px;    /* knop, veld, pil */
+  --ui-radius-m: 10px;   /* kaart, menu */
+  --ui-radius-l: 14px;   /* dialoog, sheet */
+
+  /* Diepte. Licht komt van boven; elke laag heeft twee schaduwen, een strakke en een zachte.
+     De tint volgt de achtergrond en is nooit zuiver zwart. */
+  --ui-schaduw-tint: 220 25% 18%;
+  --ui-schaduw-1: 0 1px 1px hsl(var(--ui-schaduw-tint) / 0.05), 0 1px 3px hsl(var(--ui-schaduw-tint) / 0.07);
+  --ui-schaduw-2: 0 1px 2px hsl(var(--ui-schaduw-tint) / 0.06), 0 6px 16px hsl(var(--ui-schaduw-tint) / 0.09);
+  --ui-schaduw-3: 0 2px 4px hsl(var(--ui-schaduw-tint) / 0.06), 0 18px 44px hsl(var(--ui-schaduw-tint) / 0.16);
+
+  /* Rijen en lagen. */
+  --ui-rij: 44px;          /* tabelrij, lijstitem */
+  --ui-rij-dicht: 34px;    /* dichte tabel op de pc */
+  --ui-z-plak: 10;         /* vastgezette kop of balk */
+  --ui-z-menu: 100;        /* menu of popover zonder top layer */
+  --ui-z-melding: 1000;
+
+  /* Breekpunten staan niet in variabelen (dat kan niet in een media query):
+     700px = van telefoon naar tablet en pc, 1100px = ruimte voor een zijpaneel. */
+}
+
+/* Wie minder beweging wil, krijgt alleen vervagen. Geen verschuiving, geen schaal,
+   geen optellen. Functionele voortgang (spinner, voortgangsbalk) blijft. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ui-dur-1: 0ms;
+    --ui-dur-2: 120ms;
+    --ui-dur-3: 120ms;
+    --ui-dur-4: 120ms;
+    --ui-dur-5: 120ms;
+    --ui-dur-getal: 0ms;
+    --ui-druk-schaal: 1;
+    --ui-stagger: 0ms;
+    --ui-rijs: 0px;
+    --ui-veer: linear(0, 1);
+  }
+}

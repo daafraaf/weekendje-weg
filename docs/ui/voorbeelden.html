@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI-library Werkplaats: voorbeelden</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="recepten.css">
+<style>
+  /* Het sausje van deze pagina. Een project vervangt dit blok door zijn eigen thema. */
+  :root {
+    color-scheme: light dark;
+    --ui-vlak: light-dark(#f6f5f1, #15161a);
+    --ui-vlak-hoog: light-dark(#ffffff, #1e2026);
+    --ui-tekst: light-dark(#1c1d21, #ecebe6);
+    --ui-tekst-zacht: light-dark(#6a6c74, #9a9ca6);
+    --ui-rand: light-dark(#dedcd4, #33363f);
+    --ui-accent: light-dark(#27503f, #7fc4a4);
+    --ui-op-accent: light-dark(#ffffff, #10231b);
+    --ui-fout: light-dark(#b3372b, #f08b7f);
+    --ui-goed: light-dark(#2f8f5b, #6fcf97);
+    --ui-let-op: light-dark(#b7791f, #e5b567);
+    --ui-radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ui-vlak); color: var(--ui-tekst); font: 15px/1.5 ui-sans-serif, system-ui, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 980px; margin: 0 auto; padding: 48px 20px 120px; }
+  h1 { font: 600 30px/1.2 Georgia, "Times New Roman", serif; letter-spacing: -0.01em; margin: 0 0 8px; text-wrap: balance; }
+  .intro { color: var(--ui-tekst-zacht); max-width: 62ch; margin: 0 0 36px; }
+  .rooster { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+  .kaart { background: var(--ui-vlak-hoog); border: 1px solid var(--ui-rand); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .kaart h2 { font-size: 15px; font-weight: 650; margin: 0; }
+  .kaart p { margin: 0; color: var(--ui-tekst-zacht); font-size: 13px; }
+  .toneel { min-height: 92px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  code { font: 12px ui-monospace, "Cascadia Mono", Consolas, monospace; background: color-mix(in oklab, var(--ui-tekst) 7%, transparent); padding: 1px 5px; border-radius: 4px; }
+  .groot { font: 600 40px/1 Georgia, serif; letter-spacing: -0.02em; }
+  .rij { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 12px; border: 1px solid var(--ui-rand); border-radius: 10px; }
+  .stapel { display: grid; gap: 8px; width: 100%; }
+  .kop { display: flex; justify-content: space-between; align-items: baseline; margin: 40px 0 14px; }
+  .kop h3 { font: 600 19px Georgia, serif; margin: 0; }
+  .kop span { color: var(--ui-tekst-zacht); font-size: 13px; }
+  .ui-dialoog h2, .ui-sheet h2 { margin: 0 0 6px; font-size: 17px; }
+  .ui-dialoog p, .ui-sheet p { margin: 0 0 18px; color: var(--ui-tekst-zacht); }
+  .acties { display: flex; gap: 8px; justify-content: flex-end; }
+  @media (prefers-color-scheme: dark) { :root { --ui-schaduw-tint: 220 40% 2%; } }
+  .laag { flex: 1; min-width: 70px; height: 64px; border-radius: var(--ui-radius-m); background: var(--ui-vlak-hoog); display: grid; place-items: center; font-size: 12px; color: var(--ui-tekst-zacht); }
+  .breed { grid-column: 1 / -1; }
+  .kpi { display: grid; gap: 2px; }
+  .kpi small { font-size: var(--ui-tekst-s); color: var(--ui-tekst-zacht); font-weight: 550; }
+  .kpi b { font: 600 var(--ui-tekst-kpi)/1.05 Georgia, serif; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .kpi span { font-size: var(--ui-tekst-s); color: var(--ui-tekst-zacht); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Voorbeelden uit de UI-library</h1>
+  <p class="intro">Elk blok laat één gedrag zien dat in elke app hetzelfde hoort te werken. De vormgeving is hier bewust sober; kleur, letter en radius komen per project uit de designbrief. Zet in je systeem "minder beweging" aan om de rustige variant te zien.</p>
+
+  <div class="kop"><h3>Knoppen</h3><span>interactie.md §1</span></div>
+  <div class="rooster">
+    <section class="kaart">
+      <h2>Toestanden</h2>
+      <div class="toneel">
+        <button class="ui-knop">Opslaan</button>
+        <button class="ui-knop ui-knop--stil">Annuleren</button>
+        <button class="ui-knop" disabled>Uit</button>
+      </div>
+      <p>Hover alleen met een muis. Indrukken schaalt naar <code>0,97</code> in <code>100 ms</code>. Focus krijgt een ring van 2 px, alleen bij het toetsenbord.</p>
+    </section>
+    <section class="kaart">
+      <h2>Knop die werk doet</h2>
+      <div class="toneel">
+        <button class="ui-knop" id="werk"><span class="ui-knop__tekst ui-wissel"><span>Bewaar wijzigingen</span><span hidden>Bewaard</span></span><span class="ui-knop__spinner" aria-hidden="true"></span></button>
+      </div>
+      <p>Houdt zijn breedte, toont de spinner pas na 150 ms en bevestigt in de knop zelf. Geen melding nodig voor iets wat je net zelf deed.</p>
+    </section>
+    <section class="kaart">
+      <h2>Tekst die wisselt</h2>
+      <div class="toneel">
+        <button class="ui-knop ui-knop--stil" id="kopieer"><span class="ui-wissel"><span>Kopieer link</span><span hidden>Gekopieerd</span></span></button>
+      </div>
+      <p>Oude en nieuwe tekst liggen op elkaar en wisselen met 4 px verschuiving en een lichte vervaging. De knop verspringt niet.</p>
+    </section>
+    <section class="kaart">
+      <h2>Schakelaar en vinkje</h2>
+      <div class="toneel">
+        <input type="checkbox" class="ui-schakelaar ui-focus" aria-label="Herinneringen" checked>
+        <button class="ui-vink ui-focus" aria-pressed="false" aria-label="Set afvinken" id="vink">✓</button>
+      </div>
+      <p>De enige plek voor een veer: kleine dingen die je zelf aanraakt. Het bolletje rekt tijdens het indrukken.</p>
+    </section>
+  </div>
+
+  <div class="kop"><h3>Getallen en tekst</h3><span>beweging.md §4</span></div>
+  <div class="rooster">
+    <section class="kaart">
+      <h2>Getal telt op</h2>
+      <div class="toneel"><span class="groot ui-getal" id="tel">0</span><button class="ui-knop ui-knop--stil" id="telknop">Opnieuw</button></div>
+      <p>Alleen het ene grote getal op een kaart, eenmalig bij openen. <code>700 ms</code>, remt af. Schermlezer hoort direct de eindwaarde.</p>
+    </section>
+    <section class="kaart">
+      <h2>Getal dat verandert</h2>
+      <div class="toneel"><span class="groot" id="rol">€ 1.248,50</span>
+        <button class="ui-knop ui-knop--stil" id="min" aria-label="Lager">−</button><button class="ui-knop ui-knop--stil" id="plus" aria-label="Hoger">+</button></div>
+      <p>Alleen de cijfers die wijzigen rollen, omhoog bij een stijging en omlaag bij een daling. Cijfers hebben gelijke breedte (<code>tabular-nums</code>).</p>
+    </section>
+    <section class="kaart">
+      <h2>Lijst bouwt op</h2>
+      <div class="toneel"><div class="stapel" id="lijst">
+        <div class="rij"><span>Boodschappen</span><span class="ui-getal">€ 412</span></div>
+        <div class="rij"><span>Vaste lasten</span><span class="ui-getal">€ 1.630</span></div>
+        <div class="rij"><span>Sparen</span><span class="ui-getal">€ 300</span></div>
+      </div></div>
+      <button class="ui-knop ui-knop--stil" id="lijstknop">Opnieuw</button>
+      <p>10 px omhoog met vervagen, <code>50 ms</code> na elkaar, hooguit acht stuks. Eén keer per scherm, niet bij elke filterwissel.</p>
+    </section>
+  </div>
+
+  <div class="kop"><h3>Terugkoppeling</h3><span>interactie.md §3 en flows.md</span></div>
+  <div class="rooster">
+    <section class="kaart">
+      <h2>Meldingen</h2>
+      <div class="toneel">
+        <button class="ui-knop ui-knop--stil" id="meld">Melding</button>
+        <button class="ui-knop ui-knop--stil" id="meldactie">Verwijder rij</button>
+      </div>
+      <p>Stapelen tot drie, schuiven uit elkaar onder de muis en de klok staat dan stil. Verwijderen gebeurt direct met acht seconden om het ongedaan te maken.</p>
+    </section>
+    <section class="kaart">
+      <h2>Veld met fout</h2>
+      <div class="toneel"><label class="ui-veld" style="width:100%"><span>E-mailadres</span>
+        <input type="email" id="mail" placeholder="naam@voorbeeld.nl" aria-describedby="mailfout">
+        <span class="ui-veld__fout" id="mailfout" role="alert"><span>Hier ontbreekt een @. Bedoel je naam@voorbeeld.nl?</span></span></label></div>
+      <p>Controle bij het verlaten van het veld, nooit tijdens het typen. De fout schuift open zonder de pagina te laten springen en verdwijnt zodra het klopt.</p>
+    </section>
+    <section class="kaart">
+      <h2>Laden</h2>
+      <div class="toneel"><div class="stapel" id="laad">
+        <div class="rij"><span>Maandoverzicht oktober</span><span class="ui-getal">€ 2.342</span></div>
+      </div></div>
+      <button class="ui-knop ui-knop--stil" id="laadsnel">Snel (200 ms)</button>
+      <button class="ui-knop ui-knop--stil" id="laadtraag">Traag (1,5 s)</button>
+      <p>Onder de 300 ms verschijnt er niets. Daarboven een skelet in de vorm van de inhoud, minstens 400 ms zichtbaar zodat het niet flitst.</p>
+    </section>
+  </div>
+
+  <div class="kop"><h3>Lagen</h3><span>interactie.md §4</span></div>
+  <div class="rooster">
+    <section class="kaart">
+      <h2>Dialoog</h2>
+      <div class="toneel"><button class="ui-knop ui-knop--stil" id="opendialoog">Open dialoog</button></div>
+      <p>Het native <code>&lt;dialog&gt;</code>: focus blijft binnen, Escape sluit, focus keert terug naar de knop. Komt binnen vanaf schaal 0,96 en vertrekt sneller dan hij kwam.</p>
+    </section>
+    <section class="kaart">
+      <h2>Sheet</h2>
+      <div class="toneel"><button class="ui-knop ui-knop--stil" id="opensheet">Open sheet</button></div>
+      <p>Op de telefoon van onder, te verslepen. Loslaten voor 30% veert terug, een snelle veeg sluit. Op de pc wordt het een gewone dialoog.</p>
+    </section>
+    <section class="kaart">
+      <h2>Menu op de Popover-API</h2>
+      <div class="toneel"><button class="ui-knop ui-knop--stil" popovertarget="menu">Meer</button>
+        <div id="menu" popover class="ui-verschijn" style="border:1px solid var(--ui-rand);border-radius:10px;padding:6px;background:var(--ui-vlak-hoog);color:var(--ui-tekst);inset:auto;margin:0;position-anchor:auto">
+          <button class="ui-knop ui-knop--stil" style="border:0;width:100%;justify-content:flex-start">Dupliceren</button>
+          <button class="ui-knop ui-knop--stil" style="border:0;width:100%;justify-content:flex-start">Archiveren</button>
+        </div></div>
+      <p>Sluit bij een klik ernaast en met Escape, zonder script. In React-projecten komt dit uit Base UI of Radix.</p>
+    </section>
+  </div>
+  <div class="kop"><h3>Vorm en diepte</h3><span>vormgeving.md</span></div>
+  <div class="rooster">
+    <section class="kaart">
+      <h2>Hiërarchie zonder grotere letters</h2>
+      <div class="toneel"><div class="kpi"><small>Uitgaven oktober</small><b>€ 2.342</b><span>€ 118 minder dan september</span></div></div>
+      <p>Drie niveaus: het getal draagt, het label is klein en zacht, de toelichting zit ertussen. Het verschil komt uit gewicht en kleur, de schaal heeft maar een paar stappen.</p>
+    </section>
+    <section class="kaart">
+      <h2>Drie lagen schaduw</h2>
+      <div class="toneel" style="gap:16px;padding:6px">
+        <div class="laag" style="box-shadow:var(--ui-schaduw-1)">kaart</div>
+        <div class="laag" style="box-shadow:var(--ui-schaduw-2)">menu</div>
+        <div class="laag" style="box-shadow:var(--ui-schaduw-3)">dialoog</div>
+      </div>
+      <p>Elke laag is een strakke plus een zachte schaduw, licht van boven, getint naar de achtergrond. Hoe hoger iets ligt, hoe zachter en wijder.</p>
+    </section>
+    <section class="kaart">
+      <h2>Geneste radius</h2>
+      <div class="toneel">
+        <div style="padding:8px;border-radius:var(--ui-radius-l);border:1px solid var(--ui-rand);display:flex;gap:8px;align-items:center;width:100%">
+          <div style="width:44px;height:44px;border-radius:calc(var(--ui-radius-l) - 8px);background:var(--ui-accent)"></div>
+          <span style="font-size:13px">binnen = buiten − opvulling</span></div>
+      </div>
+      <p>Buiten 14 px met 8 px opvulling geeft binnen 6 px. Zo lopen de hoeken gelijk op en oogt het vlak als één geheel.</p>
+    </section>
+  </div>
+
+  <div class="kop"><h3>Keuze en status</h3><span>interactie.md §8</span></div>
+  <div class="rooster">
+    <section class="kaart">
+      <h2>Segmentkeuze</h2>
+      <div class="toneel">
+        <div class="ui-segment" role="radiogroup" aria-label="Periode">
+          <label><input type="radio" name="periode" checked>Week</label>
+          <label><input type="radio" name="periode">Maand</label>
+          <label><input type="radio" name="periode">Jaar</label>
+        </div>
+      </div>
+      <p>Het vlak schuift mee in <code>240 ms</code>. Het zijn radioknoppen, dus de pijltjestoetsen werken. Voor twee tot vijf opties die elkaar uitsluiten.</p>
+    </section>
+    <section class="kaart">
+      <h2>Statuspillen</h2>
+      <div class="toneel">
+        <span class="ui-pil ui-pil--goed">Betaald</span>
+        <span class="ui-pil ui-pil--let-op">Verloopt vrijdag</span>
+        <span class="ui-pil ui-pil--fout">Mislukt</span>
+        <span class="ui-pil">Concept</span>
+      </div>
+      <p>Kleur, bolletje en tekst samen. Hooguit vier statuskleuren in een app, overal met dezelfde betekenis.</p>
+    </section>
+    <section class="kaart">
+      <h2>Voortgang en bewaarstatus</h2>
+      <div class="toneel" style="flex-direction:column;align-items:stretch">
+        <div class="ui-voortgang" role="progressbar" aria-label="Inlezen" aria-valuemin="0" aria-valuemax="100" id="balk"><span></span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="ui-status" id="status" data-staat="klaar" aria-live="polite">Opgeslagen</span>
+          <button class="ui-knop ui-knop--stil" id="statusknop">Wijzig iets</button></div>
+      </div>
+      <p>Een balk voor werk met een bekend einde, met tekst erbij. De statusregel vervangt een melding bij automatisch bewaren.</p>
+    </section>
+    <section class="kaart">
+      <h2>Tooltip en sneltoets</h2>
+      <div class="toneel">
+        <button class="ui-knop ui-knop--stil ui-tip" data-tip="Zoeken" aria-label="Zoeken">⌕</button>
+        <span style="font-size:13px;color:var(--ui-tekst-zacht)">Zoeken <kbd class="ui-toets">Ctrl</kbd> <kbd class="ui-toets">K</kbd></span>
+      </div>
+      <p>De tooltip wacht <code>400 ms</code> en verdwijnt direct. Druk hier op Ctrl K: een sneltoets staat altijd ergens zichtbaar vermeld.</p>
+    </section>
+  </div>
+
+  <div class="kop"><h3>Gegevens</h3><span>data.md</span></div>
+  <div class="rooster">
+    <section class="kaart breed">
+      <h2>Tabel</h2>
+      <div class="ui-tabelbak" style="max-height:230px">
+        <table class="ui-tabel" id="tabel">
+          <thead><tr>
+            <th style="width:36px"><input type="checkbox" id="alles" aria-label="Alles selecteren"></th>
+            <th aria-sort="ascending"><button class="ui-tabel__sorteer" data-kolom="1">Omschrijving</button></th>
+            <th>Status</th>
+            <th><button class="ui-tabel__sorteer" data-kolom="3">Datum</button></th>
+            <th class="ui-num"><button class="ui-tabel__sorteer" data-kolom="4">Bedrag</button></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;min-height:40px">
+        <p>Tekst links, getallen rechts met gelijke cijferbreedte. De kop blijft staan bij scrollen. Sorteren zonder animatie.</p>
+        <div class="ui-keuzebalk" id="keuzebalk" hidden><span id="aantal"></span><button id="wis">Verwijderen</button></div>
+      </div>
+    </section>
+    <section class="kaart">
+      <h2>Lege toestand</h2>
+      <div class="ui-leeg">
+        <span class="ui-leeg__kop">Nog geen edities</span>
+        <span class="ui-leeg__tekst">Een editie is één weekend met zijn eigen data, groep en afrekening.</span>
+        <button class="ui-knop">Eerste editie maken</button>
+      </div>
+      <p>Zegt wat hier komt en biedt één eerste stap. Geen illustratie nodig.</p>
+    </section>
+    <section class="kaart">
+      <h2>Rij die verdwijnt</h2>
+      <div class="toneel"><div style="width:100%" id="klaplijst"></div></div>
+      <button class="ui-knop ui-knop--stil" id="klapterug">Zet terug</button>
+      <p>De rij klapt dicht in <code>240 ms</code>, zodat wat eronder staat opschuift en niet springt. Met Ongedaan maken in de melding.</p>
+    </section>
+  </div>
+</main>
+
+<dialog class="ui-dialoog ui-verschijn" id="dialoog" style="--ui-oorsprong:center">
+  <h2>Editie 2027 archiveren?</h2>
+  <p>De editie verdwijnt uit het overzicht. Je vindt hem terug onder Archief.</p>
+  <div class="acties"><button class="ui-knop ui-knop--stil" data-sluit>Annuleren</button><button class="ui-knop" data-sluit>Archiveren</button></div>
+</dialog>
+
+<dialog class="ui-sheet" id="sheet">
+  <div class="ui-sheet__greep" aria-hidden="true"></div>
+  <h2>Set aanpassen</h2>
+  <p>Sleep omlaag om te sluiten, of tik naast de sheet.</p>
+  <div class="acties"><button class="ui-knop" data-sluit>Klaar</button></div>
+</dialog>
+
+<script src="recepten.js"></script>
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  var wacht = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var euro = function (n) { return "€ " + n.toLocaleString("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+
+  $("werk").addEventListener("click", function () {
+    var knop = this;
+    UI.bezig(knop, wacht(1200)).then(function () { UI.wisselTekst(knop.querySelector(".ui-wissel"), 1, 1800); });
+  });
+  $("kopieer").addEventListener("click", function () { UI.wisselTekst(this.querySelector(".ui-wissel"), 1, 1600); });
+  $("vink").addEventListener("click", function () { this.setAttribute("aria-pressed", this.getAttribute("aria-pressed") !== "true"); });
+
+  function tel() { UI.telOp($("tel"), 2342); }
+  $("telknop").addEventListener("click", tel); tel();
+  var bedrag = 1248.5;
+  $("plus").addEventListener("click", function () { bedrag += 37.25; UI.rolGetal($("rol"), euro(bedrag)); });
+  $("min").addEventListener("click", function () { bedrag = Math.max(0, bedrag - 112.4); UI.rolGetal($("rol"), euro(bedrag)); });
+  function lijst() { UI.rijsIn($("lijst").children); }
+  $("lijstknop").addEventListener("click", lijst); lijst();
+
+  var teller = 0;
+  $("meld").addEventListener("click", function () { teller++; UI.melding("Wijziging " + teller + " opgeslagen"); });
+  $("meldactie").addEventListener("click", function () {
+    UI.melding("Rij verwijderd", { actie: "Ongedaan maken", opActie: function () { UI.melding("Rij teruggezet"); } });
+  });
+
+  $("mail").addEventListener("blur", function () { if (this.value) this.setAttribute("aria-invalid", String(!this.validity.valid)); });
+  $("mail").addEventListener("input", function () { if (this.validity.valid) this.removeAttribute("aria-invalid"); });
+
+  function laad(ms) {
+    var bak = $("laad"), inhoud = bak.innerHTML;
+    UI.metSkelet(
+      function () { bak.innerHTML = '<div class="rij"><span class="ui-skelet" style="width:55%;height:14px"></span><span class="ui-skelet" style="width:56px;height:14px"></span></div>'; },
+      function () { bak.innerHTML = inhoud; },
+      wacht(ms));
+  }
+  $("laadsnel").addEventListener("click", function () { laad(200); });
+  $("laadtraag").addEventListener("click", function () { laad(1500); });
+
+  $("opendialoog").addEventListener("click", function () { $("dialoog").showModal(); });
+  UI.sheet($("sheet"));
+  $("opensheet").addEventListener("click", function () { $("sheet").showModal(); });
+  document.querySelectorAll("[data-sluit]").forEach(function (k) { k.addEventListener("click", function () { k.closest("dialog").close(); }); });
+  // ---- v0.2 ----
+  setTimeout(function () { $("balk").firstElementChild.style.setProperty("--deel", 0.64); $("balk").setAttribute("aria-valuenow", 64); }, 400);
+  $("statusknop").addEventListener("click", function () {
+    var s = $("status"); s.dataset.staat = "bezig"; s.textContent = "Opslaan…";
+    wacht(900).then(function () { s.dataset.staat = "klaar"; s.textContent = "Opgeslagen"; });
+  });
+  UI.sneltoets("mod+k", function () { UI.melding("Hier opent het commandomenu"); });
+
+  var rijen = [
+    ["Huur chalet De Veluwe", "goed", "Betaald", "2026-10-02", 1480],
+    ["Boodschappen vrijdag", "let-op", "Open", "2026-11-13", 212.4],
+    ["Bowlingbaan", "goed", "Betaald", "2026-09-21", 96],
+    ["Borg accommodatie", "", "Concept", "2026-11-01", 250],
+    ["Brandstof bus", "fout", "Mislukt", "2025-12-28", 74.15],
+    ["Ontbijt zondag", "goed", "Betaald", "2026-11-08", 38.9]
+  ];
+  var sorteer = { kolom: 1, op: 1 };
+  function tekenTabel() {
+    var lijf = $("tabel").tBodies[0];
+    var k = sorteer.kolom === 1 ? 0 : sorteer.kolom;
+    rijen.sort(function (a, b) { return (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * sorteer.op; });
+    lijf.innerHTML = "";
+    rijen.forEach(function (r) {
+      var tr = lijf.insertRow();
+      tr.innerHTML = '<td><input type="checkbox" aria-label="Selecteer"></td><td></td><td><span class="ui-pil' + (r[1] ? " ui-pil--" + r[1] : "") + '"></span></td><td></td><td class="ui-num"></td>';
+      tr.cells[1].textContent = r[0]; tr.cells[2].firstChild.textContent = r[2];
+      tr.cells[3].textContent = UI.opmaak.datum(r[3]); tr.cells[4].textContent = UI.opmaak.euro(r[4]);
+    });
+    kies();
+  }
+  function kies() {
+    var vakjes = $("tabel").tBodies[0].querySelectorAll("input"), n = 0;
+    vakjes.forEach(function (v) { v.closest("tr").setAttribute("aria-selected", v.checked); if (v.checked) n++; });
+    $("keuzebalk").hidden = n === 0;
+    if (n) $("aantal").textContent = n + (n === 1 ? " rij gekozen" : " rijen gekozen");
+    $("alles").checked = n === vakjes.length && n > 0; $("alles").indeterminate = n > 0 && n < vakjes.length;
+  }
+  $("tabel").addEventListener("change", function (e) {
+    if (e.target === $("alles")) $("tabel").tBodies[0].querySelectorAll("input").forEach(function (v) { v.checked = e.target.checked; });
+    kies();
+  });
+  $("tabel").tHead.addEventListener("click", function (e) {
+    var knop = e.target.closest(".ui-tabel__sorteer"); if (!knop) return;
+    var kolom = +knop.dataset.kolom;
+    sorteer.op = sorteer.kolom === kolom ? -sorteer.op : 1; sorteer.kolom = kolom;
+    $("tabel").tHead.querySelectorAll("th").forEach(function (th) { th.removeAttribute("aria-sort"); });
+    knop.closest("th").setAttribute("aria-sort", sorteer.op === 1 ? "ascending" : "descending");
+    tekenTabel();
+  });
+  $("wis").addEventListener("click", function () {
+    var weg = [], over = [];
+    $("tabel").tBodies[0].querySelectorAll("tr").forEach(function (tr, i) { (tr.querySelector("input").checked ? weg : over).push(rijen[i]); });
+    var oud = rijen; rijen = over; tekenTabel();
+    UI.melding(weg.length + (weg.length === 1 ? " rij verwijderd" : " rijen verwijderd"), { actie: "Ongedaan maken", opActie: function () { rijen = oud; tekenTabel(); } });
+  });
+  tekenTabel();
+
+  function klaplijst() {
+    var bak = $("klaplijst"); bak.innerHTML = "";
+    ["Slaapzakken", "Bordspellen", "Koffiezetapparaat"].forEach(function (naam) {
+      var klap = document.createElement("div"); klap.className = "ui-klap"; klap.style.marginBottom = "8px";
+      klap.innerHTML = '<div><div class="rij"><span></span><button class="ui-knop ui-knop--stil" style="min-height:28px;padding:0 10px">Verwijder</button></div></div>';
+      klap.querySelector("span").textContent = naam;
+      klap.querySelector("button").addEventListener("click", function () {
+        UI.klapWeg(klap); UI.melding(naam + " verwijderd", { actie: "Ongedaan maken", opActie: klaplijst });
+      });
+      bak.appendChild(klap);
+    });
+  }
+  $("klapterug").addEventListener("click", klaplijst); klaplijst();
+</script>
+</body>
+</html>

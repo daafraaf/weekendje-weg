@@ -1,5 +1,6 @@
 # Bouwspecificatie Weekendje weg
 
+Versie 0.15, 16 november 2026: afwerking volgens de UI-library van de Werkplaats na de review van 16 november, op verzoek van David (§8 AFW-1 t/m AFW-10, UIT-1, UIT-3, §9, AAN-85, AAN-92, AAN-101, AAN-102).
 Versie 0.14, 15 november 2026 (aangevuld na fase 38: §7.12.2 en §7.12.3 zonder pincodetekst; na fase 34: op mobiel de maand boven jaarstrook en legenda, schuifhint na 5 seconden stilte (§7.3.1, §7.3.7, KAL-11, AAN-92), en een eigen melding als het script niet antwoordt (NFR-12, AAN-100)): beheerlinks intrekken na de beveiligingscheck, eigen pincode kiezen met voornaam en een testmodus zonder Sheet, op verzoek van David (§7.1.3, §7.1.5, §7.1.7, §7.1.10, TOE-1, TOE-4, TOE-8, TOE-14 t/m TOE-20, GRP-1, GRP-5, GRP-9, EDI-4, EDI-5, DEV-1 t/m DEV-5, AAN-36 vervallen, AAN-94 t/m AAN-99).
 Versie 0.13, 13 november 2026: Boodschappen weer aan als wensenlijst onder Meenemen, open vanaf een vastgelegd weekend tot definitief, op verzoek van David (§7.8.9 t/m §7.8.11, OND-1, MEE-11 t/m MEE-13, AAN-80, AAN-93).
 Versie 0.12, 13 november 2026: op mobiel swipe je door de maanden van de kalender, na het bijgewerkte ontwerp van 13 november (§7.3.1, §7.3.7, §9, KAL-8 t/m KAL-12, AAN-91, AAN-92).
@@ -749,9 +750,9 @@ elkaar live.
 - **STA-8** De stap van een editie heeft één bron, de editie in de Sheet (§7.2.6). Na een stapwijziging in beheer tonen stappenbalk, menu en startscherm bij elke rol en op elk scherm na verversen dezelfde stap; een test met twee contexten bewijst dit.
 
 ### Uitleg van de stappen (UIT)
-- **UIT-1** Bij het eerste bezoek aan Start op een apparaat staat bovenaan de kaart "Zo gaat het weekend": een kleine tijdlijn van de zes stappen tot en met Afrekening. De kaart is te sluiten; daarna blijft hij weg (vlag `ww-route-gezien` in localStorage, AAN-85).
+- **UIT-1** Op Start staat onder de eerstvolgende actie en de voortgang de uitklapregel "Zo gaat het weekend · 6 stappen" met een kleine tijdlijn van de zes stappen tot en met Afrekening. Bij het eerste bezoek op een apparaat is hij open, daarna dicht (vlag `ww-route-gezien` in localStorage, AAN-85). De eerstvolgende actie staat altijd binnen het eerste scherm.
 - **UIT-2** Per stap staan de naam (uit STAPNAMEN), wat er gebeurt, wat het oplevert en wat jij doet, met een eigen tekst voor deelnemer en organisator. De teksten staan in `src/web/uitleg.js`, noemen geen uitgezette onderdelen (OND-1) en noemen de deadline alleen bij Invullen.
-- **UIT-3** Op Start haalt de knop "Hoe werkt het?" de route terug.
+- **UIT-3** Op Start klapt de knop "Hoe werkt het?" de route open en zet hem in beeld.
 - **UIT-4** Bij de stappenbalk staat een info-icoon dat de uitleg van de huidige stap opent (NAV-7).
 
 ### Kalender (KAL)
@@ -906,6 +907,19 @@ elkaar live.
 - **NAV-14** Op desktop (vanaf 1024 pixels) is de inhoud tot ongeveer 900 pixels breed, staat het menu uitgelijnd met de stappenbalk en kort de stappenbalk geen stapnamen af zolang er ruimte is; de kopregel toont de editienaam naast de profielknop (BV-19).
 - **NAV-15** De editietitel staat één keer bovenaan: de uitgeklapte stappenbalk herhaalt hem niet als het scherm hem al als kop of bovenschrift toont. Het bovenschrift boven een titel is de schermnaam (BV-18, BV-20).
 
+### Afwerking volgens de UI-library (AFW)
+Bron: de UI-library van de Werkplaats (v0.2), als kopie in `docs/ui/`. Kleur, letter, radius en ruimte blijven van het ontwerp (AAN-101).
+- **AFW-1** Duur en easing van elke overgang komen uit de tokens `--ui-*` in `src/web/css/beweging.css`; geen `transition: all` en geen losse duur of kromme in `app.css`. Met minder beweging blijft alleen vervagen; de spinner blijft draaien.
+- **AFW-2** Elke knop reageert binnen 100 ms: indrukken schaalt naar 0,97 met een sluier, hover alleen met een muis (`hover: hover`), uit op dekking 0,45 zonder reactie, bezig zonder dat de knop van breedte verandert.
+- **AFW-3** Elk invoerveld heeft minstens 16 px letter, zodat Safari op een iPhone niet inzoomt.
+- **AFW-4** Schermhoogte in `dvh` met `vh` als terugval; het onderste menu valt niet onder de adresbalk.
+- **AFW-5** De titel van het tabblad zegt waar je bent: "Schermnaam · Editietitel · Weekendje weg".
+- **AFW-6** Een veld met een fout heeft `aria-invalid` en een fouttekst eronder via `aria-describedby`; opslaan met fouten zet de focus op het eerste foute veld; de fout verdwijnt tijdens typen zodra de waarde klopt, zonder dat de pagina verspringt.
+- **AFW-7** Laden toont tot 300 ms niets en daarna een skelet in de vorm van de inhoud, minstens 400 ms; wat al op het scherm staat blijft staan bij verversen.
+- **AFW-8** Meldingen stapelen: rechtsonder op desktop, onderaan boven het menu op mobiel, nieuwste voorop, hooguit drie zichtbaar, 4 s of 8 s met een actie, pauze bij hover of focus. Alleen voor resultaten buiten beeld, Ongedaan maken, sync en offline; een bevestiging van wat je net deed staat bij de knop.
+- **AFW-9** Verwijderen van wat terug kan (kamer, rit, niet-geboekte accommodatie, meeneemitem, boodschap) gebeurt direct met 8 s Ongedaan maken (AAN-102). Wat niet terug kan houdt een bevestiging die het bij naam noemt.
+- **AFW-10** Start zet de eerstvolgende actie boven de route (UIT-1). De veeghint van de kalender is het enige opvallende moment op Invullen: 24 px en hooguit 1 s (AAN-92).
+
 ### Testmodus (DEV)
 Gereedschap voor de bouwer; het komt nooit in `dist/web` of op GitHub Pages.
 - **DEV-1** `npm run demo` bouwt `dist/demo` en start één server met de app en de nepbackend op dezelfde origin, gevuld met de demo uit §11; geen Sheet, link of pincode nodig.
@@ -916,7 +930,7 @@ Gereedschap voor de bouwer; het komt nooit in `dist/web` of op GitHub Pages.
 
 ## 9. Design
 
-Zie `05-designbrief.md`. Het ontwerp staat in Claude Design en als bestanden in
+Zie `05-designbrief.md`. Gedrag, beweging en reactie volgen de UI-library in `docs/ui/` (§8 AFW); bij een verschil met het ontwerp wint voor kleur, letter, radius en ruimte het ontwerp, voor beweging en reactie de library. Het ontwerp staat in Claude Design en als bestanden in
 `docs/design/`: `tokens.css` (licht en donker), de iconen en per scherm een artboard
 (`*.dc.html`, lees de markup en de klassen; de README daar koppelt artboards aan eisen). Het
 ontwerp is op 13 november bijgewerkt naar de app van fase 33 en de swipe-kalender van §7.3.7;

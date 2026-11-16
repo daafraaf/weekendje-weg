@@ -81,7 +81,7 @@ ICT-onderlegd en kritisch: geen speelgoed, wel prettig.
   getallen staan er altijd bij.
 - **Typografie:** systeemlettertype (`-apple-system`, `Segoe UI`, `Roboto`); geen externe
   fonts (CSP).
-- **Beweging:** kort en zacht, respecteert `prefers-reduced-motion`.
+- **Beweging:** kort en zacht, respecteert `prefers-reduced-motion`. Duur, easing en de reactie op indrukken komen uit de UI-library (`docs/ui/tokens.css`, AAN-101). Het ene opvallende moment is de veeghint van de kalender op Invullen; de andere schermen hebben er geen.
 - **Fallback:** waar `backdrop-filter` ontbreekt een effen, half-doorzichtige vulling.
 
 ## 4. Layout

@@ -331,6 +331,28 @@ Toegevoegd op 15 november 2026 op verzoek van David (spec 0.14, aannames 0.31).
 - **Leest:** spec §7.1, §7.12.3, §8 TOE, EDI-4, EDI-5
 - **Hangt af van:** fase 37 gecommit
 
+## Fase 39: Afwerking volgens de UI-library, basis
+
+Toegevoegd op 16 november 2026 op verzoek van David na de review tegen de UI-library (spec 0.15, aannames 0.34).
+
+- **Eisen:** AFW-1 t/m AFW-6
+- **Aannames:** AAN-101
+- **Raakt:** zie `fasen/fase-39.md`
+- **Klaar als:** `npm run check` groen. Knoppen reageren direct op indrukken, beweging loopt via tokens, velden zoomen niet in op een iPhone, de tabtitel zegt waar je bent en foutvelden zijn gekoppeld.
+- **Leest:** spec §8 AFW, §9; `docs/ui/` (interactie, beweging, controle)
+- **Hangt af van:** fase 38 gecommit
+
+## Fase 40: Afwerking volgens de UI-library, laden, ongedaan maken en Start
+
+Toegevoegd op 16 november 2026 op verzoek van David na de review tegen de UI-library (spec 0.15, aannames 0.34).
+
+- **Eisen:** AFW-7 t/m AFW-10; UIT-1 en UIT-3 aangepast
+- **Aannames:** AAN-102; AAN-85 en AAN-92 aangepast
+- **Raakt:** zie `fasen/fase-40.md`
+- **Klaar als:** `npm run check` groen. Schermen laden met een skelet, meldingen stapelen, verwijderen kan ongedaan, en op Start staat de eerstvolgende actie boven de route.
+- **Leest:** spec §8 AFW, UIT, STA-4; `docs/ui/` (flows, interactie §3, beweging §5)
+- **Hangt af van:** fase 39 gecommit
+
 ## Opdracht voor de hele run
 
 Plak dit in een nieuwe Claude Code-sessie (Sonnet) die in de repo is geopend. De hoofdsessie

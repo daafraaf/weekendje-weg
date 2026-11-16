@@ -1,0 +1,236 @@
+/* UI-library Werkplaats: recepten in gewone CSS, bovenop tokens.css.
+   Klassen beginnen met ui- zodat ze naast een projectthema kunnen staan.
+   Kleuren komen uit vijf variabelen die het project levert:
+   --ui-vlak, --ui-vlak-hoog, --ui-tekst, --ui-tekst-zacht, --ui-accent, --ui-rand, --ui-fout. */
+
+/* ---------- Knop ---------- */
+.ui-knop {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--ui-doel-min-muis); padding: 0 14px;
+  border: 1px solid transparent; border-radius: var(--ui-radius, 8px);
+  background: var(--ui-accent); color: var(--ui-op-accent, #fff);
+  font: inherit; font-weight: 550; line-height: 1; cursor: pointer;
+  user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--ui-dur-1) var(--ui-ease-uit),
+              background-color var(--ui-dur-2) var(--ui-ease-uit),
+              box-shadow var(--ui-dur-2) var(--ui-ease-uit);
+}
+@media (pointer: coarse) { .ui-knop { min-height: var(--ui-doel-min); } }
+/* Hover alleen waar een muis is, anders blijft de kleur hangen na een tik. */
+@media (hover: hover) and (pointer: fine) {
+  .ui-knop:hover { background: color-mix(in oklab, var(--ui-accent), var(--ui-tekst) var(--ui-laag-hover)); }
+}
+.ui-knop:active { transform: scale(var(--ui-druk-schaal)); background: color-mix(in oklab, var(--ui-accent), var(--ui-tekst) var(--ui-laag-druk)); }
+.ui-knop:focus-visible, .ui-focus:focus-visible {
+  outline: var(--ui-focus-dikte) solid var(--ui-accent); outline-offset: var(--ui-focus-afstand);
+}
+.ui-knop[disabled], .ui-knop[aria-disabled="true"] { opacity: var(--ui-uit-dekking); cursor: not-allowed; transform: none; }
+.ui-knop--stil { background: transparent; color: var(--ui-tekst); border-color: var(--ui-rand); }
+@media (hover: hover) and (pointer: fine) {
+  .ui-knop--stil:hover { background: color-mix(in oklab, transparent, var(--ui-tekst) var(--ui-laag-hover)); }
+}
+.ui-knop--stil:active { background: color-mix(in oklab, transparent, var(--ui-tekst) var(--ui-laag-druk)); }
+.ui-knop--gevaar { background: var(--ui-fout); }
+
+/* Bezig: de knop houdt zijn breedte, de tekst maakt plaats voor een spinner. */
+.ui-knop[aria-busy="true"] { pointer-events: none; }
+.ui-knop[aria-busy="true"] > .ui-knop__tekst { opacity: 0; }
+.ui-knop__tekst { transition: opacity var(--ui-dur-2) var(--ui-ease-uit); }
+.ui-knop__spinner {
+  position: absolute; width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent;
+  opacity: 0; transition: opacity var(--ui-dur-2) var(--ui-ease-uit);
+}
+.ui-knop[aria-busy="true"] > .ui-knop__spinner { opacity: 1; animation: ui-draai 700ms linear infinite; }
+@keyframes ui-draai { to { transform: rotate(360deg); } }
+
+/* Tekst die wisselt in een knop of label (Kopieer wordt Gekopieerd). */
+.ui-wissel { display: inline-grid; }
+.ui-wissel > * { grid-area: 1 / 1; transition: opacity var(--ui-dur-2) var(--ui-ease-uit), transform var(--ui-dur-2) var(--ui-ease-uit), filter var(--ui-dur-2) var(--ui-ease-uit); }
+.ui-wissel > [hidden] { display: block; opacity: 0; transform: translateY(4px); filter: blur(2px); pointer-events: none; }
+
+/* ---------- Schakelaar ---------- */
+.ui-schakelaar { appearance: none; width: 40px; height: 24px; border-radius: 12px; background: var(--ui-rand); position: relative; cursor: pointer; transition: background-color var(--ui-dur-2) var(--ui-ease-uit); }
+.ui-schakelaar::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .25); transition: transform var(--ui-dur-3) var(--ui-veer), width var(--ui-dur-1) var(--ui-ease-uit); }
+.ui-schakelaar:checked { background: var(--ui-accent); }
+.ui-schakelaar:checked::after { transform: translateX(16px); }
+.ui-schakelaar:active::after { width: 24px; }
+.ui-schakelaar:checked:active::after { transform: translateX(12px); }
+
+/* ---------- Getallen ---------- */
+/* Elk getal dat kan veranderen krijgt cijfers van gelijke breedte, anders verspringt de rij. */
+.ui-getal { font-variant-numeric: tabular-nums; }
+.ui-getal__teken { display: inline-block; white-space: pre; }
+
+/* ---------- Opbouw van een scherm ---------- */
+.ui-rijs { animation: ui-rijs var(--ui-dur-5) var(--ui-ease-uit) both; }
+@keyframes ui-rijs { from { opacity: 0; transform: translateY(var(--ui-rijs)); } }
+
+/* Binnenkomen en vertrekken van iets dat verschijnt (popover, menu, dialoog).
+   Schaal begint bij 0,96 en nooit bij 0; het groeit vanuit de plek van de knop. */
+.ui-verschijn {
+  transition: opacity var(--ui-dur-3) var(--ui-ease-uit), transform var(--ui-dur-3) var(--ui-ease-uit),
+              overlay var(--ui-dur-3) allow-discrete, display var(--ui-dur-3) allow-discrete;
+  transform-origin: var(--ui-oorsprong, top center);
+}
+.ui-verschijn:not([open]):not(:popover-open) { opacity: 0; transform: scale(0.96); transition-duration: var(--ui-dur-2); transition-timing-function: var(--ui-ease-weg); }
+@starting-style { .ui-verschijn[open], .ui-verschijn:popover-open { opacity: 0; transform: scale(0.96); } }
+
+/* ---------- Dialoog en sheet op het native dialog-element ---------- */
+.ui-dialoog { border: 1px solid var(--ui-rand); border-radius: 14px; padding: 20px; background: var(--ui-vlak-hoog); color: var(--ui-tekst); max-width: min(440px, calc(100vw - 32px)); box-shadow: 0 20px 50px rgb(0 0 0 / .18); }
+.ui-dialoog::backdrop, .ui-sheet::backdrop { background: rgb(0 0 0 / .32); transition: opacity var(--ui-dur-3) var(--ui-ease-uit), overlay var(--ui-dur-3) allow-discrete, display var(--ui-dur-3) allow-discrete; }
+.ui-dialoog:not([open])::backdrop, .ui-sheet:not([open])::backdrop { opacity: 0; }
+@starting-style { .ui-dialoog[open]::backdrop, .ui-sheet[open]::backdrop { opacity: 0; } }
+
+.ui-sheet {
+  margin: auto 0 0; width: 100%; max-width: 100%; max-height: 85dvh; border: 0;
+  border-radius: 18px 18px 0 0; padding: 8px 20px calc(20px + env(safe-area-inset-bottom));
+  background: var(--ui-vlak-hoog); color: var(--ui-tekst); touch-action: none;
+  transition: transform var(--ui-dur-4) var(--ui-ease-uit), overlay var(--ui-dur-4) allow-discrete, display var(--ui-dur-4) allow-discrete;
+}
+.ui-sheet:not([open]) { transform: translateY(100%); transition-timing-function: var(--ui-ease-weg); }
+@starting-style { .ui-sheet[open] { transform: translateY(100%); } }
+.ui-sheet[data-sleept] { transition: none; }
+.ui-sheet__greep { width: 36px; height: 4px; border-radius: 2px; background: var(--ui-rand); margin: 4px auto 14px; }
+@media (min-width: 700px) { .ui-sheet { margin: auto; width: 440px; border-radius: 14px; } .ui-sheet:not([open]) { transform: translateY(12px); opacity: 0; } .ui-sheet__greep { display: none; } }
+
+/* ---------- Meldingen ---------- */
+.ui-meldingen { position: fixed; z-index: 1000; right: 16px; bottom: 16px; width: min(360px, calc(100vw - 32px)); display: grid; pointer-events: none; }
+@media (max-width: 699px) { .ui-meldingen { left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: auto; } }
+.ui-melding {
+  grid-area: 1 / 1; align-self: end; pointer-events: auto;
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  border: 1px solid var(--ui-rand); border-radius: 12px; background: var(--ui-vlak-hoog); color: var(--ui-tekst);
+  box-shadow: 0 8px 24px rgb(0 0 0 / .12);
+  /* --i is de plek in de stapel: 0 is de nieuwste. */
+  transform: translateY(calc(var(--i, 0) * -10px)) scale(calc(1 - var(--i, 0) * 0.05));
+  opacity: calc(1 - var(--i, 0) * 0.25);
+  transition: transform var(--ui-dur-4) var(--ui-ease-uit), opacity var(--ui-dur-3) var(--ui-ease-uit);
+}
+@starting-style { .ui-melding { transform: translateY(100%); opacity: 0; } }
+.ui-melding[data-weg] { opacity: 0; transform: translateY(40%); transition-timing-function: var(--ui-ease-weg); transition-duration: var(--ui-dur-2); }
+/* Muis boven de stapel: de meldingen schuiven uit elkaar en de klok staat stil. */
+.ui-meldingen:hover .ui-melding, .ui-meldingen:focus-within .ui-melding { transform: translateY(calc(var(--i, 0) * (-100% - 8px))); opacity: 1; }
+.ui-melding__tekst { flex: 1; }
+.ui-melding__actie { background: none; border: 0; padding: 4px 6px; border-radius: 6px; font: inherit; font-weight: 600; color: var(--ui-accent); cursor: pointer; }
+
+/* ---------- Laden ---------- */
+/* Een skelet heeft de vorm van wat komt. Verschijnt pas na 300 ms wachten (zie recepten.js). */
+.ui-skelet { border-radius: 6px; background: color-mix(in oklab, var(--ui-tekst) 9%, transparent); animation: ui-adem 1.6s ease-in-out infinite; }
+@keyframes ui-adem { 50% { opacity: 0.5; } }
+
+/* ---------- Veld met fout ---------- */
+.ui-veld { display: grid; gap: 6px; }
+.ui-veld input { min-height: var(--ui-doel-min-muis); padding: 0 12px; border: 1px solid var(--ui-rand); border-radius: var(--ui-radius, 8px); background: var(--ui-vlak); color: var(--ui-tekst); font: inherit; transition: border-color var(--ui-dur-2) var(--ui-ease-uit), box-shadow var(--ui-dur-2) var(--ui-ease-uit); }
+@media (pointer: coarse) { .ui-veld input { min-height: var(--ui-doel-min); font-size: max(16px, 1em); } }
+.ui-veld input:focus-visible { outline: none; border-color: var(--ui-accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ui-accent) 25%, transparent); }
+.ui-veld input[aria-invalid="true"] { border-color: var(--ui-fout); }
+.ui-veld__fout { color: var(--ui-fout); font-size: 0.875em; display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--ui-dur-3) var(--ui-ease-uit), opacity var(--ui-dur-3) var(--ui-ease-uit); }
+.ui-veld__fout > span { overflow: hidden; }
+.ui-veld input[aria-invalid="true"] ~ .ui-veld__fout { grid-template-rows: 1fr; opacity: 1; }
+
+/* ---------- Vinkje ---------- */
+.ui-vink { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ui-rand); background: transparent; display: grid; place-items: center; cursor: pointer; color: transparent; transition: background-color var(--ui-dur-2) var(--ui-ease-uit), border-color var(--ui-dur-2) var(--ui-ease-uit); }
+.ui-vink[aria-pressed="true"] { background: var(--ui-accent); border-color: var(--ui-accent); color: var(--ui-op-accent, #fff); animation: ui-veer var(--ui-dur-4) var(--ui-veer); }
+@keyframes ui-veer { from { transform: scale(0.82); } }
+
+/* ================= v0.2 ================= */
+
+/* ---------- Kaart en diepte ---------- */
+.ui-kaart { background: var(--ui-vlak-hoog); border: 1px solid var(--ui-rand); border-radius: var(--ui-radius-m); padding: var(--ui-ruimte-4); box-shadow: var(--ui-schaduw-1); }
+/* Wat erin zit krijgt een kleinere radius: buitenradius min de opvulling, met een ondergrens. */
+.ui-kaart > .ui-kaart__binnen { border-radius: max(2px, calc(var(--ui-radius-m) - var(--ui-ruimte-2))); }
+
+/* ---------- Segmentkeuze met schuivend vlak ---------- */
+/* Radioknoppen, dus pijltjestoetsen werken vanzelf. Tot vijf opties. */
+.ui-segment { --n: 3; --i: 0; position: relative; display: inline-grid; grid-template-columns: repeat(var(--n), 1fr); padding: 3px; border-radius: var(--ui-radius-s); background: color-mix(in oklab, var(--ui-tekst) 7%, transparent); }
+.ui-segment::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); border-radius: calc(var(--ui-radius-s) - 2px); background: var(--ui-vlak-hoog); box-shadow: var(--ui-schaduw-1); transform: translateX(calc(var(--i) * 100%)); transition: transform var(--ui-dur-3) var(--ui-ease-uit); }
+.ui-segment label { position: relative; display: grid; place-items: center; min-height: 28px; padding: 0 14px; font-size: var(--ui-tekst-s); font-weight: 550; color: var(--ui-tekst-zacht); cursor: pointer; white-space: nowrap; transition: color var(--ui-dur-2) var(--ui-ease-uit); }
+.ui-segment input { position: absolute; opacity: 0; pointer-events: none; }
+.ui-segment label:has(input:checked) { color: var(--ui-tekst); }
+.ui-segment label:has(input:focus-visible) { outline: var(--ui-focus-dikte) solid var(--ui-accent); outline-offset: 1px; border-radius: calc(var(--ui-radius-s) - 2px); }
+.ui-segment:has(label:nth-child(2) input:checked) { --i: 1; }
+.ui-segment:has(label:nth-child(3) input:checked) { --i: 2; }
+.ui-segment:has(label:nth-child(4) input:checked) { --i: 3; }
+.ui-segment:has(label:nth-child(5) input:checked) { --i: 4; }
+@media (pointer: coarse) { .ui-segment label { min-height: 38px; } }
+
+/* ---------- Statuspil ---------- */
+/* Kleur plus bolletje plus tekst: de kleur is nooit de enige drager. */
+.ui-pil { --pil: var(--ui-tekst-zacht); display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 2px 8px; border-radius: 999px; font-size: var(--ui-tekst-xs); font-weight: 600; line-height: 1.5; color: color-mix(in oklab, var(--pil) 72%, var(--ui-tekst)); background: color-mix(in oklab, var(--pil) 13%, transparent); white-space: nowrap; }
+.ui-pil::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--pil); }
+.ui-pil--goed { --pil: var(--ui-goed, #2f8f5b); }
+.ui-pil--let-op { --pil: var(--ui-let-op, #b7791f); }
+.ui-pil--fout { --pil: var(--ui-fout); }
+
+/* ---------- Tabel ---------- */
+.ui-tabelbak { overflow: auto; border: 1px solid var(--ui-rand); border-radius: var(--ui-radius-m); background: var(--ui-vlak-hoog); }
+.ui-tabel { width: 100%; border-collapse: collapse; font-size: var(--ui-tekst-s); font-variant-numeric: tabular-nums; }
+.ui-tabel th, .ui-tabel td { height: var(--ui-rij-dicht); padding: 0 var(--ui-ruimte-3); text-align: left; white-space: nowrap; }
+@media (pointer: coarse) { .ui-tabel th, .ui-tabel td { height: var(--ui-rij); } }
+.ui-tabel thead th { position: sticky; top: 0; z-index: var(--ui-z-plak); background: var(--ui-vlak-hoog); font-size: var(--ui-tekst-xs); font-weight: 600; color: var(--ui-tekst-zacht); box-shadow: inset 0 -1px 0 var(--ui-rand); }
+.ui-tabel tbody tr + tr td { border-top: 1px solid color-mix(in oklab, var(--ui-rand) 60%, transparent); }
+/* Getallen rechts, tekst links. De kop lijnt uit met zijn kolom. */
+.ui-tabel .ui-num { text-align: right; }
+@media (hover: hover) and (pointer: fine) { .ui-tabel tbody tr:hover td { background: color-mix(in oklab, var(--ui-tekst) 4%, transparent); } }
+.ui-tabel tr[aria-selected="true"] td { background: color-mix(in oklab, var(--ui-accent) 9%, transparent); }
+.ui-tabel__sorteer { all: unset; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; border-radius: 4px; }
+.ui-tabel__sorteer:focus-visible { outline: var(--ui-focus-dikte) solid var(--ui-accent); outline-offset: 2px; }
+.ui-tabel__sorteer::after { content: "↕"; opacity: 0.35; font-size: 11px; }
+th[aria-sort="ascending"] .ui-tabel__sorteer::after { content: "↑"; opacity: 1; }
+th[aria-sort="descending"] .ui-tabel__sorteer::after { content: "↓"; opacity: 1; }
+th[aria-sort] .ui-tabel__sorteer { color: var(--ui-tekst); }
+
+/* Balk die verschijnt bij een selectie. */
+.ui-keuzebalk { display: flex; align-items: center; gap: var(--ui-ruimte-3); padding: var(--ui-ruimte-2) var(--ui-ruimte-3); border-radius: var(--ui-radius-m); background: var(--ui-tekst); color: var(--ui-vlak-hoog); font-size: var(--ui-tekst-s); box-shadow: var(--ui-schaduw-2); transition: opacity var(--ui-dur-3) var(--ui-ease-uit), transform var(--ui-dur-3) var(--ui-ease-uit); }
+.ui-keuzebalk[hidden] { display: flex; opacity: 0; transform: translateY(6px); pointer-events: none; }
+.ui-keuzebalk button { all: unset; cursor: pointer; font-weight: 600; padding: 4px 8px; border-radius: 6px; }
+.ui-keuzebalk button:focus-visible { outline: 2px solid currentColor; }
+
+/* ---------- Lege toestand ---------- */
+.ui-leeg { display: grid; justify-items: center; gap: var(--ui-ruimte-2); padding: var(--ui-ruimte-6) var(--ui-ruimte-4); text-align: center; border: 1px dashed var(--ui-rand); border-radius: var(--ui-radius-m); }
+.ui-leeg__kop { font-weight: 650; }
+.ui-leeg__tekst { color: var(--ui-tekst-zacht); max-width: 38ch; font-size: var(--ui-tekst-s); text-wrap: balance; margin-bottom: var(--ui-ruimte-2); }
+
+/* ---------- Voortgang ---------- */
+.ui-voortgang { height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--ui-tekst) 9%, transparent); overflow: hidden; }
+.ui-voortgang > span { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--ui-accent); transform-origin: left; transform: scaleX(var(--deel, 0)); transition: transform var(--ui-dur-5) var(--ui-ease-uit); }
+
+/* ---------- Bewaarstatus ---------- */
+.ui-status { display: inline-flex; align-items: center; gap: 6px; font-size: var(--ui-tekst-s); color: var(--ui-tekst-zacht); }
+.ui-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.5; }
+.ui-status[data-staat="bezig"]::before { animation: ui-adem 1s ease-in-out infinite; }
+.ui-status[data-staat="klaar"]::before { background: var(--ui-goed, #2f8f5b); opacity: 1; }
+.ui-status[data-staat="fout"] { color: var(--ui-fout); }
+.ui-status[data-staat="fout"]::before { opacity: 1; }
+
+/* ---------- Tooltip ---------- */
+/* Komt na 400 ms, verdwijnt direct. Ook bij focus met het toetsenbord. */
+.ui-tip { position: relative; }
+.ui-tip::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; padding: 4px 8px; border-radius: 6px; background: var(--ui-tekst); color: var(--ui-vlak-hoog); font-size: var(--ui-tekst-xs); font-weight: 500; white-space: nowrap; pointer-events: none; opacity: 0; transform: translateY(2px); transition: opacity var(--ui-dur-1) var(--ui-ease-weg), transform var(--ui-dur-1) var(--ui-ease-weg); }
+@media (hover: hover) and (pointer: fine) { .ui-tip:hover::after { opacity: 1; transform: none; transition: opacity var(--ui-dur-2) var(--ui-ease-uit) 400ms, transform var(--ui-dur-2) var(--ui-ease-uit) 400ms; } }
+.ui-tip:focus-visible::after { opacity: 1; transform: none; }
+
+/* ---------- Toets ---------- */
+.ui-toets { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border: 1px solid var(--ui-rand); border-bottom-width: 2px; border-radius: 5px; font: 500 11px/1 ui-sans-serif, system-ui, sans-serif; color: var(--ui-tekst-zacht); background: var(--ui-vlak); }
+
+/* ---------- Rij die verdwijnt ---------- */
+.ui-klap { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--ui-dur-3) var(--ui-ease-uit), opacity var(--ui-dur-2) var(--ui-ease-uit), margin var(--ui-dur-3) var(--ui-ease-uit); }
+.ui-klap > * { overflow: hidden; min-height: 0; }
+.ui-klap[data-dicht] { grid-template-rows: 0fr; opacity: 0; margin-block: 0; }
+
+/* ---------- Tekstafwerking ---------- */
+.ui-kop { text-wrap: balance; line-height: var(--ui-regel-kop); letter-spacing: -0.01em; }
+.ui-lees { text-wrap: pretty; line-height: var(--ui-regel-tekst); max-width: var(--ui-regelmaat); }
+.ui-afkap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* Minder beweging: wat nog overblijft aan keyframes gaat uit. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-rijs, .ui-vink[aria-pressed="true"] { animation: none; }
+  .ui-skelet { animation: none; }
+  .ui-wissel > [hidden] { transform: none; filter: none; }
+  .ui-sheet:not([open]), .ui-melding[data-weg] { transform: none; opacity: 0; }
+  .ui-segment::before, .ui-keuzebalk, .ui-tip::after { transition-property: opacity; }
+  .ui-status[data-staat="bezig"]::before { animation: none; }
+}
