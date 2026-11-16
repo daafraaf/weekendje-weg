@@ -1,5 +1,6 @@
 # Bouwspecificatie Weekendje weg
 
+Versie 0.17, 16 november 2026: feedback van David na de test op de iPhone en een tweede ronde langs de UI-library: maandkop, veeghint, menu zonder labels, keuzelijsten, Weekendje prikker met tikbare blokken, en invulbare maanden per editie (§7.5.2, §8 KAL-1, KAL-10, KAL-11, KAL-13, NAV-12, NAV-16, OVZ-5, OVZ-8, ACC-1, EDI-1, EDI-13, EDI-14, AFW-17, AFW-18, AAN-15, AAN-63, AAN-92, AAN-104, AAN-105).
 Versie 0.16, 16 november 2026: restpunten van de afwerking na fase 39 en 40, op verzoek van David (§8 AFW-11 t/m AFW-16, AAN-103).
 Versie 0.15, 16 november 2026: afwerking volgens de UI-library van de Werkplaats na de review van 16 november, op verzoek van David (§8 AFW-1 t/m AFW-10, UIT-1, UIT-3, §9, AAN-85, AAN-92, AAN-101, AAN-102).
 Versie 0.14, 15 november 2026 (aangevuld na fase 38: §7.12.2 en §7.12.3 zonder pincodetekst; na fase 34: op mobiel de maand boven jaarstrook en legenda, schuifhint na 5 seconden stilte (§7.3.1, §7.3.7, KAL-11, AAN-92), en een eigen melding als het script niet antwoordt (NFR-12, AAN-100)): beheerlinks intrekken na de beveiligingscheck, eigen pincode kiezen met voornaam en een testmodus zonder Sheet, op verzoek van David (§7.1.3, §7.1.5, §7.1.7, §7.1.10, TOE-1, TOE-4, TOE-8, TOE-14 t/m TOE-20, GRP-1, GRP-5, GRP-9, EDI-4, EDI-5, DEV-1 t/m DEV-5, AAN-36 vervallen, AAN-94 t/m AAN-99).
@@ -437,8 +438,8 @@ markeren of terugdraaien (AAN-29), zodat open betalingen na Afgerond nog af te v
    niet afgehaakt zijn.
 2. Rangorde (AAN-06): minste nee, dan meeste ja, dan meeste misschien, dan in een
    voorkeursmaand, dan het vroegste weekend. De bovenste is de **voorkeursdatum**; de
-   overzichtspagina toont de top 5.
-3. Deelnemers zien: de heatmap met aantallen zonder namen, de top 5, de bandbreedte van
+   overzichtspagina toont de voorkeursdatum en daaronder de plekken 2 tot en met 4 als "Ook goed" (OVZ-5).
+3. Deelnemers zien: de heatmap met aantallen zonder namen, de voorkeursdatum met de drie daarna, de bandbreedte van
    beide budgetten (laagste en hoogste schijf), de bandbreedte van de maximale reistijd
    (kortste en langste), per
    vinkje in activiteiten, programma en eten en drinken het aantal, per eigen keuzevraag het
@@ -727,7 +728,7 @@ elkaar live.
 - **GRP-9** "Beheerlink intrekken" in het Sheet-menu toont de actieve beheerlinks per lid en trekt de gekozen link in (TOE-14).
 
 ### Editie (EDI)
-- **EDI-1** Een organisator maakt een editie met titel, jaar, periode, voorkeursmaanden (standaard 4, 5, 9, 10), deadline, deelnemers, organisator(en) en aan/uit per optioneel blok.
+- **EDI-1** Een organisator maakt een editie met titel, jaar, periode, invulbare maanden (EDI-13), voorkeursmaanden (standaard 4, 5, 9, 10), deadline, deelnemers, organisator(en) en aan/uit per optioneel blok.
 - **EDI-2** De organisator past de lijsten van activiteiten, programma en sfeer, eten en drinken en de startlijsten van wie neemt wat mee aan.
 - **EDI-3** De organisator voegt eigen vragen toe, wijzigt en verwijdert ze, van de types ja/nee, keuze, meerkeuze, schaal 1-5 en tekst, tot de stap Overzicht; zodra een vraag een antwoord heeft, zijn alleen de tekst en het verwijderen nog mogelijk, en antwoorden op verwijderde vragen tellen niet mee.
 - **EDI-4** "Links maken" toont per deelnemer zijn link met de WhatsApp-uitnodiging en een kopieerknop; de deelnemer kiest zelf zijn pincode (TOE-17).
@@ -739,6 +740,8 @@ elkaar live.
 - **EDI-10** De organisator verlengt de deadline zolang de stap Invullen is; stappenbeheer stelt alleen de deadline in. Teksten bij de deadline zeggen "Graag ingevuld vóór ...", nooit dat de deadline het invullen afsluit (DDL-1, BV-10).
 - **EDI-11** "Nieuwe editie" stelt voor: jaar = het eerste jaar vanaf het huidige zonder editie van de groep, titel "Weekendje weg <jaar>", periode het kalenderjaar (AAN-15); blokken, lijsten en leden komen van de vorige editie (ARC-2, AAN-89, BV-11).
 - **EDI-12** Een eigen vraag van type Eén keuze of Meerkeuze vraagt minstens twee opties ("Geef minstens twee antwoordopties."); een nieuwe poging wist de vorige melding (BV-12).
+- **EDI-13** Bij Nieuwe editie vinkt de organisator de maanden van de periode aan die deelnemers invullen, standaard de voorkeursmaanden; minstens één. Voorkeursmaanden liggen altijd binnen de invulbare maanden (AAN-105).
+- **EDI-14** De organisator wijzigt de invulbare maanden en voorkeursmaanden later onder Deadline en stappen, tot en met de stap Weekendje prikker en zolang er geen weekend vastligt. Een maand erbij is voor iedereen leeg; een maand eraf telt nergens meer mee, maar de antwoorden blijven bewaard en komen terug als de maand terugkomt (AAN-105).
 
 ### Stappenbalk en startscherm (STA)
 - **STA-1** Bovenaan elk scherm staat de stappenbalk met zeven stappen met de namen uit §7.2.1: afgerond met vinkje, huidige uitgelicht, later grijs, zonder datums.
@@ -757,7 +760,7 @@ elkaar live.
 - **UIT-4** Bij de stappenbalk staat een info-icoon dat de uitleg van de huidige stap opent (NAV-7).
 
 ### Kalender (KAL)
-- **KAL-1** De kalender toont alle weekenden in de periode per maand, blanco bij de start.
+- **KAL-1** De kalender toont alle weekenden in de invulbare maanden van de editie per maand, blanco bij de start (EDI-13, AAN-105).
 - **KAL-2** Tikken of toetsenbord wisselt een weekend volgens §7.3.2, met kleur én symbool per waarde.
 - **KAL-3** Weekenden in een voorkeursmaand zijn gemarkeerd; een legenda legt dit uit.
 - **KAL-4** Per weekend zijn schoolvakanties per regio, feestdagen en lange weekenden zichtbaar volgens §7.3.4.
@@ -766,9 +769,10 @@ elkaar live.
 - **KAL-7** Een knop "Hele maand" zet alle lege weekenden van een maand in één keer op een gekozen waarde.
 - **KAL-8** Onder 768 pixels toont de kalender één maand per keer in een strook met scroll-snap. Swipen wisselt van maand, verticaal scrollen van de pagina blijft werken en een veeg wisselt geen weekend (§7.3.7). Vanaf 768 pixels is de kalender ongewijzigd.
 - **KAL-9** De maandkop heeft pijlen naar de vorige en de volgende maand, behalve op de eerste en de laatste maand. Een tik in de jaarstrook springt naar die maand en de maand in beeld is in de strook gemarkeerd.
-- **KAL-10** De kalender opent op de eerste maand met een leeg weekend, anders op de eerste maand van de periode (AAN-91).
-- **KAL-11** Tot de eerste wissel van maand op een apparaat laat een korte schuifbeweging zien dat swipen kan: bij het openen en na elke 5 seconden stilte. Daarna niet meer. Met `prefers-reduced-motion` staat er een tekst in plaats van de beweging (AAN-92).
+- **KAL-10** De kalender opent op de eerste maand met een leeg weekend, anders op de eerste invulbare maand (AAN-91).
+- **KAL-11** Tot de eerste wissel van maand op een apparaat laat een duidelijke schuifbeweging (48 px heen, 16 px terug, ongeveer 1,1 s) zien dat swipen kan: bij het openen en na elke 5 seconden stilte. Daarna niet meer. Met `prefers-reduced-motion` staat er een tekst in plaats van de beweging (AAN-92).
 - **KAL-12** Met Tab door de weekenden schuift de maand mee in beeld. Een `aria-live`-regel meldt bij elke wissel de maand, het aantal weekenden en het aantal lege weekenden.
+- **KAL-13** Op mobiel staat "voorkeursmaand" met de ster op een eigen regel onder de maandkop; de maandnaam breekt nooit af en de kop heeft bij elke maand dezelfde hoogte.
 
 ### Formulier (FRM)
 - **FRM-1** Het formulier toont de blokken volgens §7.4.1 en §7.4.2 en de blokinstellingen van de editie.
@@ -794,12 +798,13 @@ elkaar live.
 - **OVZ-2** De organisator ziet een herinneringsknop die de WhatsApp-tekst met de namen van wie nog niet heeft ingevuld maakt.
 - **OVZ-3** Vanaf de stap Overzicht zien deelnemers het overlapoverzicht volgens §7.5.3; daarvoor ziet een deelnemer alleen "Het overzicht verschijnt als de organisator het vrijgeeft".
 - **OVZ-4** De heatmap toont per weekend de aantallen ja, misschien en nee, de voorkeursmaand en de vakantiekenmerken.
-- **OVZ-5** De top 5 volgt de rangorde van §7.5.2; de bovenste is als voorkeursdatum gemarkeerd.
+- **OVZ-5** De rangorde volgt §7.5.2. Weekendje prikker toont het blok Voorkeursdatum en daaronder "Ook goed" met de plekken 2 tot en met 4; geen datum staat er twee keer.
 - **OVZ-6** De organisator ziet het detailoverzicht per persoon en per blok volgens §7.5.4.
 - **OVZ-7** Een test bewijst dat het overzicht voor een deelnemer geen antwoorden per persoon bevat.
+- **OVZ-8** Voor de organisator zijn de blokken van de voorkeursdatum en van "Ook goed" knoppen: één tik op het hele blok legt dat weekend vast, met 8 seconden Ongedaan maken (AAN-104). Dat het blok tikbaar is, is te zien aan rand, tekst en indrukreactie. Deelnemers zien dezelfde blokken zonder tik.
 
 ### Accommodatie (ACC)
-- **ACC-1** De organisator legt het weekend vast vanuit de top 5 of uit de kalender.
+- **ACC-1** De organisator legt het weekend vast met een tik op een blok van Weekendje prikker (OVZ-8) of via "Ander weekend kiezen" uit alle weekenden in de invulbare maanden (AAN-63).
 - **ACC-6** Er staat maar één weekend vast. Daarna is het gekozen weekend gemarkeerd, zijn de andere vastlegknoppen uitgeschakeld en weigert de server een tweede vastlegging met `gesloten`.
 - **ACC-7** "Ander weekend kiezen" maakt het weekend los (`weekendLosmaken`, stappen Weekendje prikker, Accommodatie en Meenemen) na een bevestiging die toont wat het raakt: de aftelteller en een geboekte accommodatie, die bij de oude datum blijft horen (AAN-81). Vastleggen en Ander weekend kiezen staan voor de organisator op Weekendje prikker en onder Accommodaties beheren; vanaf Weekend staat de melding met link naar Stappen uit §7.6.8 (BV-01).
 - **ACC-2** De organisator voegt accommodaties toe, wijzigt en verwijdert ze (naam, plaats, link, totaalprijs, notitie).
@@ -903,10 +908,11 @@ elkaar live.
 - **NAV-9** In een beheersessie staan de beheerschermen (Leden, Nieuwe editie, Uitnodigen, Lijsten, Vragen, Per persoon, Stappen, Accommodaties beheren) achter één menu-item Beheren met een overzicht, los van de zeven items na een scheidingslijn; het item is actief op elk beheerscherm.
 - **NAV-10** Het hoofdmenu toont altijd Start, Invullen, Voortgang, Weekendje prikker, Accommodatie, Meenemen en Afrekening, in die volgorde en met de namen van de stappenbalk; het item van de huidige stap heeft een stip. Een beheersessie heeft geen Invullen. Een scherm dat nog niet aan de beurt is, toont "Komt in stap ...". Route `#/overzicht` blijft werken.
 - **NAV-11** Afrekening heeft twee tabs: Wie betaalt wat (`#/posten`) en Eindafrekening (`#/afrekening`). Het menu-item opent Wie betaalt wat en is actief op beide; de oude adressen blijven werken.
-- **NAV-12** Op mobiel (onderste menu) tonen alle zeven items alleen hun icoon; het actieve item toont ook zijn label. `aria-label` blijft de volle naam. Het menu past van 360 pixels breed zonder horizontaal scrollen. Accommodatie heeft een bed-icoon, anders dan het huisje van Start (BV-16, BV-17).
+- **NAV-12** Op mobiel (onderste menu) tonen alle zeven items alleen hun icoon, ook het actieve item; dat heeft de ovaal in accentkleur en geen label (NAV-16). `aria-label` blijft de volle naam. Het menu past van 360 pixels breed zonder horizontaal scrollen. Accommodatie heeft een bed-icoon, anders dan het huisje van Start (BV-16, BV-17).
 - **NAV-13** Een onbekende route stuurt door naar `#/start` met `history.replaceState`, zodat het foute adres niet in de adresbalk blijft (BV-14).
 - **NAV-14** Op desktop (vanaf 1024 pixels) is de inhoud tot ongeveer 900 pixels breed, staat het menu uitgelijnd met de stappenbalk en kort de stappenbalk geen stapnamen af zolang er ruimte is; de kopregel toont de editienaam naast de profielknop (BV-19).
 - **NAV-15** De editietitel staat één keer bovenaan: de uitgeklapte stappenbalk herhaalt hem niet als het scherm hem al als kop of bovenschrift toont. Het bovenschrift boven een titel is de schermnaam (BV-18, BV-20).
+- **NAV-16** Wisselen van menu-item laat geen icoon in het onderste menu van plek of maat veranderen; alleen de ovaal en de kleur wisselen.
 
 ### Afwerking volgens de UI-library (AFW)
 Bron: de UI-library van de Werkplaats (v0.2), als kopie in `docs/ui/`. Kleur, letter, radius en ruimte blijven van het ontwerp (AAN-101).
@@ -926,6 +932,8 @@ Bron: de UI-library van de Werkplaats (v0.2), als kopie in `docs/ui/`. Kleur, le
 - **AFW-14** Een scherm dat niet kan laden zegt in gewone taal wat er mis is en heeft een knop "Opnieuw proberen"; menu en stappenbalk blijven bruikbaar.
 - **AFW-15** De gekozen editie staat in de URL (`?editie=<id>`, AAN-103), zodat verversen en terug dezelfde editie tonen.
 - **AFW-16** Met lange namen en veel rijen (de grote demo) breekt geen scherm: lange tekst kapt netjes af en is volledig te lezen, getallen onder elkaar hebben gelijke cijferbreedte, koppen breken gebalanceerd en op 360 px scrolt niets horizontaal.
+- **AFW-17** Een keuzelijst is even hoog en heeft dezelfde rand, radius en opvulling als een tekstveld, ook op een iPhone en ook nadat een waarde is gekozen.
+- **AFW-18** Velden in een formulier hebben `enterkeyhint`; codes en e-mail `autocapitalize="off"`. Op desktop is "Naar de inhoud" de eerste tabstop en hebben icoonknoppen zonder tekst een tooltip.
 
 ### Testmodus (DEV)
 Gereedschap voor de bouwer; het komt nooit in `dist/web` of op GitHub Pages.

@@ -203,7 +203,7 @@ Wat in Claude Design opnieuw moest om weer gelijk te lopen met de app:
 - **Tokens** (`Tokens.dc.html`, `tokens.css`): accent #175891 en #7AB8EE, plus zand, feest en
   de heatmapreeks.
 - **Navigatie en kopregel** (`Main`, alle schermen): zeven vaste menu-items met de nieuwe
-  namen, Beheren apart, mobiel alleen iconen met het actieve label, bed voor Accommodatie,
+  namen, Beheren apart, mobiel alleen iconen, ook het actieve item (vanaf fase 42 zonder label, NAV-16), bed voor Accommodatie,
   profielknop en synchronisatie-indicator rechtsboven, info-icoon bij de stappenbalk.
 - **Start** (`StartOrganisator`, `D-StartOrganisator`): kaart "Zo gaat het weekend", link
   "Hoe werkt het?", Afgelopen weekenden uitklapbaar, geen ingelogd-regel.
@@ -216,3 +216,5 @@ Wat in Claude Design opnieuw moest om weer gelijk te lopen met de app:
 - **Nieuw te tekenen:** Beheren-overzicht, Stappen met bevestiging bij een stap vooruit,
   profielmenu, synchronisatie-indicator in drie toestanden.
 - **Op de plank:** Boodschappen, Kookbeurten, Programma en KamersCarpool hoeven niet bij.
+
+Afwijking van de UI-library (16 november 2026): de onderbalk op mobiel heeft zeven plekken, waar de library er hooguit vijf noemt. De zeven stappen zijn de ruggengraat van de app (NAV-10) en een "Meer"-menu zou de huidige stap verstoppen. De iconen staan zonder label, zodat niets verspringt; het actieve item heeft de ovaal, en de stappenbalk en de tabtitel noemen de naam.

@@ -364,6 +364,27 @@ Toegevoegd op 16 november 2026 op verzoek van David: wat na fase 39 en 40 nee bl
 - **Leest:** spec §8 AFW; `docs/ui/` (controle, flows F5, interactie §2 en §7, mobiel, data)
 - **Hangt af van:** fase 40 gecommit
 
+## Fase 42: Feedback telefoon en Weekendje prikker
+
+Toegevoegd op 16 november 2026 na Davids test op de iPhone (spec 0.17, aannames 0.39).
+
+- **Eisen:** KAL-13, NAV-16, OVZ-8, AFW-17, AFW-18; KAL-11, NAV-12, OVZ-5, ACC-1 aangepast
+- **Aannames:** AAN-104; AAN-63 en AAN-92 aangepast
+- **Raakt:** zie `fasen/fase-42.md`
+- **Klaar als:** `npm run check` groen. De maandkop breekt niet, de veeghint is weer goed te zien, het menu verspringt niet, keuzelijsten zijn even hoog als velden en de organisator legt het weekend vast met één tik op een blok.
+- **Leest:** spec §7.5.2, §8 KAL, NAV, OVZ, ACC-1, AFW; `docs/ui/` (interactie, mobiel, flows F3 en F7)
+- **Hangt af van:** fase 41 gecommit
+
+## Fase 43: Invulbare maanden kiezen
+
+Toegevoegd op 16 november 2026 op verzoek van David (spec 0.17, aannames 0.39).
+
+- **Eisen:** EDI-13, EDI-14; EDI-1, KAL-1, KAL-10, ACC-1 aangepast
+- **Aannames:** AAN-105; AAN-15 en AAN-63 aangepast
+- **Raakt:** zie `fasen/fase-43.md`
+- **Klaar als:** `npm run check` groen. De organisator kiest bij Nieuwe editie en later de maanden die deelnemers invullen; kalender, overzicht en vastleggen gebruiken alleen die maanden; API_VERSIE 6.
+- **Leest:** spec §5 Edities, §7.3.1, §7.5.2, §8 EDI, KAL-1, KAL-10, ACC-1
+- **Hangt af van:** fase 42 gecommit
 ## Opdracht voor de hele run
 
 Plak dit in een nieuwe Claude Code-sessie (Sonnet) die in de repo is geopend. De hoofdsessie
