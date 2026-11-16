@@ -285,6 +285,13 @@ select.field { -webkit-appearance: none; appearance: none; height: auto; line-he
 .ed-raster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; }
 .ed-vink { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; }
 .ed-vink input { width: 22px; height: 22px; accent-color: var(--accent); flex: 0 0 auto; }
+/* EDI-13, EDI-14: per maand een vinkje om in te vullen en een ster voor voorkeur. */
+.mr-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 16px; }
+@media (min-width: 768px) { .mr-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mr-rij { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); }
+.mr-ster { gap: 6px; color: var(--text-secondary); }
+.mr-ster svg { color: var(--accent); }
+.mr-ster input:disabled ~ * { opacity: .45; }
 .ed-lid { flex-wrap: wrap; }
 .ed-keuzes { display: flex; flex-direction: column; flex: 1 1 100%; }
 .dl-rij { align-items: flex-start; }

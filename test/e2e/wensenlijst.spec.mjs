@@ -20,7 +20,7 @@ const test = basis.extend({
 test.use({ serviceWorkers: 'block' });
 
 const vraag = (nep, actie, data) => fetch(`${nep.url}/macros/s/x/exec`, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
-  body: JSON.stringify({ apiVersie: 5, editieId: EDITIE, actie, sessie: 'lokaal', data }) }).then((r) => r.json());
+  body: JSON.stringify({ apiVersie: 6, editieId: EDITIE, actie, sessie: 'lokaal', data }) }).then((r) => r.json());
 function werkEditieBij(nep, velden) {
   nep.store.nieuwVerzoek();
   const e = nep.store.vind('Edities', EDITIE);

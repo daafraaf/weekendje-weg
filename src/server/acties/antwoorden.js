@@ -1,7 +1,7 @@
 // Antwoorden van een deelnemer opslaan en het formulier lezen (spec §5.2, §7.4, FRM-1 t/m FRM-4, FRM-8 t/m FRM-10).
 import { ApiFout } from '../fouten.js';
 import { v, valideer } from '../validatie.js';
-import { vrijdagen } from '../../shared/datums.js';
+import { invulVrijdagen, binnenInvul, invulmaandenVan } from '../../shared/datums.js';
 import { vragenVan, schoonEigenVragen } from './vragen.js';
 import { lijstenVan, blokkenVan } from '../../shared/lijsten.js';
 import { TAG_MAX, TAGS_MAX, tagsFout } from '../../shared/tags.js';
@@ -42,9 +42,18 @@ function controleer(data, editie) {
     if (f) fout(f);
   }
   if (data.beschikbaarheid && editie.periodeVan && editie.periodeTot) {
-    const geldig = new Set(vrijdagen(editie.periodeVan, editie.periodeTot));
-    if (Object.keys(data.beschikbaarheid).some((d) => !geldig.has(d))) fout('Een gekozen weekend ligt buiten de periode van de editie.');
+    const geldig = new Set(invulVrijdagen(editie)); // EDI-13: alleen weekenden in de invulbare maanden
+    if (Object.keys(data.beschikbaarheid).some((d) => !geldig.has(d))) fout('Een gekozen weekend ligt buiten de maanden van de editie.');
   }
+}
+
+// EDI-14: antwoorden in een maand die niet meer invulbaar is, blijven in de Sheet staan; opslaan zonder die maand
+// wist ze niet, zodat ze terugkomen als de maand terugkomt.
+function metVerborgen(nieuw, oud, editie) {
+  if (!nieuw.beschikbaarheid || !oud || !oud.beschikbaarheid) return nieuw;
+  const zichtbaar = new Set(invulVrijdagen(editie));
+  const verborgen = Object.fromEntries(Object.entries(oud.beschikbaarheid).filter(([d]) => !zichtbaar.has(d)));
+  return Object.keys(verborgen).length ? { ...nieuw, beschikbaarheid: { ...verborgen, ...nieuw.beschikbaarheid } } : nieuw;
 }
 
 // versie 0 betekent: nog niets opgeslagen. Een andere versie dan die in de Sheet geeft `gewijzigd` (FRM-10, §7.16.2).
@@ -53,10 +62,10 @@ export const antwoordenOpslaan = {
   uitvoeren({ store, sessie, editie, editieId, data, deps }) {
     if (!sessie.deelnemerId) throw new ApiFout('geen_toegang');
     controleer(data.data, editie);
-    const nieuw = { ...data.data };
+    const bestaand = eigenRij(store, editieId, sessie.deelnemerId);
+    const nieuw = metVerborgen({ ...data.data }, bestaand && bestaand.data, editie);
     if (nieuw.eigenVragen) nieuw.eigenVragen = schoonEigenVragen(store, editieId, nieuw.eigenVragen); // FRM-7
     if (nieuw.woonplaats !== undefined) nieuw.woonplaats = nieuw.woonplaats.trim();
-    const bestaand = eigenRij(store, editieId, sessie.deelnemerId);
     let rij;
     if (!bestaand) {
       if (data.versie !== 0) throw new ApiFout('gewijzigd');
@@ -103,6 +112,7 @@ export const antwoordZetten = {
       controleer({ [data.veld]: w }, editie);
       if (data.veld === 'eigenVragen') w = schoonEigenVragen(store, editieId, w); // FRM-7
       if (data.veld === 'woonplaats') w = w.trim();
+      if (data.veld === 'beschikbaarheid') w = metVerborgen({ beschikbaarheid: w }, nieuw, editie).beschikbaarheid; // EDI-14
       nieuw[data.veld] = w;
     }
     const rij = bestaand
@@ -118,18 +128,21 @@ export function formulierScherm({ store, sessie, editie, editieId, ctx }) {
   if (!sessie.deelnemerId || !editie) throw new ApiFout('geen_toegang');
   const rij = eigenRij(store, editieId, sessie.deelnemerId);
   const lid = store.vind('Leden', sessie.lidId);
-  const data = rij ? rij.data || {} : {};
+  const opgeslagen = rij ? rij.data || {} : {};
+  // EDI-14: antwoorden in een maand die eraf is, zijn niet zichtbaar.
+  const data = opgeslagen.beschikbaarheid ? { ...opgeslagen, beschikbaarheid: binnenInvul(opgeslagen.beschikbaarheid, editie) } : opgeslagen;
   return {
     editie: {
       id: editie.id, titel: editie.titel, stap: editie.stap, deadline: editie.deadline,
       periodeVan: editie.periodeVan, periodeTot: editie.periodeTot, voorkeursmaanden: editie.voorkeursmaanden || [],
+      invulmaanden: invulmaandenVan(editie), // KAL-1
       blokken: blokkenVan(editie), lijsten: lijstenVan(editie),
     },
     vragen: vragenVan(store, editieId),
     standaardWoonplaats: lid ? lid.woonplaats : '',
     alleenLezen: editie.stap !== 'invullen' ? 'stap' : null, // DDL-1: de deadline sluit niets af
     antwoorden: { data, versie: rij ? rij.versie : 0 },
-    ontbreekt: ontbreekt(data),
+    ontbreekt: ontbreekt(opgeslagen), // EDI-14: ingevuld blijft zoals het was
   };
 }
 

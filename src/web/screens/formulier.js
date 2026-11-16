@@ -127,8 +127,8 @@ export function maakFormulier({ sessie, wachtrij, bijVerlopen, fetchFn }) {
   function blokken() {
     const e = g.editie;
     const kalender = kaartMetHint('Kalender', 'kalender',
-      h('p', { class: 't-small t-sec' }, 'Het hele jaar in één oogopslag. Weekenden lopen van vrijdag tot en met zondag.'),
-      maakKalender({ periodeVan: e.periodeVan, periodeTot: e.periodeTot, voorkeursmaanden: e.voorkeursmaanden, waarden: huidig.beschikbaarheid || {}, alleenLezen: lezen(), bijWijziging: (w) => wijzig({ beschikbaarheid: w }) }));
+      h('p', { class: 't-small t-sec' }, 'De maanden waarin het weekend kan vallen. Weekenden lopen van vrijdag tot en met zondag.'),
+      maakKalender({ periodeVan: e.periodeVan, periodeTot: e.periodeTot, invulmaanden: e.invulmaanden, voorkeursmaanden: e.voorkeursmaanden, waarden: huidig.beschikbaarheid || {}, alleenLezen: lezen(), bijWijziging: (w) => wijzig({ beschikbaarheid: w }) }));
 
     const budget = kaartMetHint('Budget (optioneel)', 'budget',
       maakSchuif({

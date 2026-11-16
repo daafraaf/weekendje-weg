@@ -44,6 +44,46 @@ export function vrijdagen(van, tot) {
   return lijst;
 }
 
+// De maanden ("JJJJ-MM") met minstens één vrijdag in de periode, in volgorde.
+export function maandenVan(van, tot) {
+  if (!van || !tot) return [];
+  return [...new Set(vrijdagen(van, tot).map((d) => d.slice(0, 7)))];
+}
+
+const MAAND_SLEUTEL = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+// De invulbare maanden van een editie; leeg of ontbrekend betekent alle maanden van de periode.
+export function invulmaandenVan(editie) {
+  const alle = maandenVan(editie.periodeVan, editie.periodeTot);
+  const eigen = Array.isArray(editie.invulmaanden) ? editie.invulmaanden : [];
+  return eigen.length ? alle.filter((m) => eigen.includes(m)) : alle;
+}
+
+// AAN-105: de weekenden (vrijdagen) die deelnemers invullen. Een vrijdag telt bij zijn eigen maand. Antwoorden,
+// overzicht, top, heatmap en weekend vastleggen gebruiken alleen deze lijst, nooit vrijdagen() van de periode los.
+export function invulVrijdagen(editie) {
+  if (!editie || !editie.periodeVan || !editie.periodeTot) return [];
+  const maanden = new Set(invulmaandenVan(editie));
+  return vrijdagen(editie.periodeVan, editie.periodeTot).filter((d) => maanden.has(d.slice(0, 7)));
+}
+
+// Alleen de antwoorden in de invulbare maanden; de rest blijft in de Sheet maar telt nergens (EDI-14).
+export function binnenInvul(beschikbaarheid, editie) {
+  const geldig = new Set(invulVrijdagen(editie));
+  return Object.fromEntries(Object.entries(beschikbaarheid || {}).filter(([d]) => geldig.has(d)));
+}
+
+// EDI-13, EDI-14: minstens één invulbare maand binnen de periode; een voorkeursmaand ligt in een invulbare maand.
+// Geeft de fouttekst of ''.
+export function maandenFout(periode, invulmaanden, voorkeursmaanden = []) {
+  const alle = maandenVan(periode.periodeVan, periode.periodeTot);
+  if (!invulmaanden.length) return 'Kies minstens één maand om in te vullen.';
+  if (invulmaanden.some((m) => !MAAND_SLEUTEL.test(m) || !alle.includes(m))) return 'Een gekozen maand ligt buiten de periode.';
+  const nummers = new Set(invulmaanden.map((m) => +m.slice(5, 7)));
+  if (voorkeursmaanden.some((n) => !nummers.has(n))) return 'Een voorkeursmaand moet ook een maand zijn om in te vullen.';
+  return '';
+}
+
 // AAN-15: het venster van een editie is standaard het kalenderjaar.
 export function standaardPeriode(jaar) {
   return { periodeVan: `${jaar}-01-01`, periodeTot: `${jaar}-12-31` };

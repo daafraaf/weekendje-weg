@@ -133,5 +133,5 @@ test('AAN-84: een Sheet zonder de nieuwe kolommen blijft werken; de kop krijgt z
   store.werkBij('Edities', 'edi0000000000001', { onthuld: true }, 1);
   store.nieuwVerzoek();
   assert.equal(store.vind('Edities', 'edi0000000000001').onthuld, true);
-  assert.equal(ed.cellen[0].length, oudeKop.length + 1);
+  assert.equal(ed.cellen[0].length, oudeKop.length + 2); // onthuld en invulmaanden (fase 43)
 });

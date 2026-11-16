@@ -8,6 +8,8 @@ import { beheerlinkVoorLid } from './opzet.js';
 import { startlijsten, lijstenVan, blokkenVan } from '../../shared/lijsten.js';
 import { maakStartItems } from './items.js';
 import { BLOKKEN_STANDAARD, MAANDEN_STANDAARD } from '../../shared/editie.js';
+import { maandenFout } from '../../shared/datums.js';
+import { invulmaandenSchema, voorkeurSchema } from './stappen.js';
 
 const MAX_DEELNEMERS = 20; // AAN-20: een groep heeft hooguit 20 leden
 
@@ -28,7 +30,8 @@ export const editieAanmaken = {
     jaar: v.getal({ min: 2000, max: 2100 }),
     periodeVan: v.datum(),
     periodeTot: v.datum(),
-    voorkeursmaanden: v.optioneel(v.lijst(v.getal({ min: 1, max: 12 }), { max: 12 })),
+    voorkeursmaanden: v.optioneel(voorkeurSchema),
+    invulmaanden: v.optioneel(invulmaandenSchema),
     deadline: v.isoTijd(),
     blokken: v.optioneel(v.object({
       etenDrinken: v.optioneel(v.bool()), activiteiten: v.optioneel(v.bool()), programma: v.optioneel(v.bool()), samenwerken: v.optioneel(v.bool()),
@@ -61,11 +64,19 @@ export const editieAanmaken = {
       const lid = leden.get(id);
       if (!lid || !lid.actief) throw new ApiFout('ongeldig', 'Een gekozen lid bestaat niet of is inactief.');
     }
-    const maanden = unieke(data.voorkeursmaanden || (bron && bron.voorkeursmaanden) || MAANDEN_STANDAARD).sort((a, b) => a - b);
+    // EDI-13: zonder invulmaanden zijn alle maanden van de periode invulbaar (oude voorkant); met invulmaanden ligt elke
+    // voorkeursmaand erin. Zonder eigen voorkeur valt de standaard buiten de invulbare maanden weg.
+    const invulmaanden = data.invulmaanden ? unieke(data.invulmaanden).sort() : [];
+    let maanden = unieke(data.voorkeursmaanden || (bron && bron.voorkeursmaanden) || MAANDEN_STANDAARD).sort((a, b) => a - b);
+    if (data.invulmaanden) {
+      if (!data.voorkeursmaanden) maanden = maanden.filter((n) => invulmaanden.some((m) => +m.slice(5, 7) === n));
+      const fout = maandenFout(data, invulmaanden, maanden);
+      if (fout) throw new ApiFout('ongeldig', fout);
+    }
     const lijsten = bron ? JSON.parse(JSON.stringify(lijstenVan(bron))) : startlijsten();
     const editie = store.voegToe('Edities', {
       jaar: data.jaar, titel, stap: 'invullen',
-      periodeVan: data.periodeVan, periodeTot: data.periodeTot, voorkeursmaanden: maanden, deadline: data.deadline,
+      periodeVan: data.periodeVan, periodeTot: data.periodeTot, voorkeursmaanden: maanden, invulmaanden, deadline: data.deadline,
       blokken: { ...(bron ? blokkenVan(bron) : BLOKKEN_STANDAARD), ...(data.blokken || {}) }, lijsten,
       vastgelegdWeekend: '', deelvorm: 'samen', geboektAccommodatieId: '', onthuld: false, boodschappenDefinitief: false,
     });

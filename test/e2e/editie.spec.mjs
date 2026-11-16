@@ -32,7 +32,7 @@ const test = basis.extend({
 // Playwright kan verkeer van pagina's onder een service worker in WebKit niet onderscheppen.
 test.use({ serviceWorkers: 'block' });
 
-const vraag = (nep, verzoek) => nep.api.verwerk(JSON.stringify({ apiVersie: 5, ...verzoek }));
+const vraag = (nep, verzoek) => nep.api.verwerk(JSON.stringify({ apiVersie: 6, ...verzoek }));
 
 async function logInAlsOrganisator(page, nep) {
   nep.store.nieuwVerzoek();
@@ -55,8 +55,9 @@ test('EDI-1 EDI-4 EDI-5 TOE-8 TOE-12 TOE-17 TOE-20: editie met zes deelnemers, l
   // EDI-1: een editie maken met zes deelnemers, de standaard voorkeursmaanden en een deadline.
   await beheerNaar(page, 'Nieuwe editie');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nieuwe editie');
-  for (const m of [4, 5, 9, 10]) await expect(page.locator(`#ed-maand-${m}`)).toBeChecked();
-  await expect(page.locator('#ed-maand-6')).not.toBeChecked();
+  // EDI-13: de voorkeursmaanden staan aan als maand om in te vullen en met ster.
+  for (const m of ['April', 'Mei', 'September', 'Oktober']) await expect(page.getByLabel(`${m} voorkeursmaand`)).toBeChecked();
+  await expect(page.getByLabel('Juni', { exact: true })).not.toBeChecked();
   await expect(page.getByLabel('Eva is organisator')).toBeChecked();
   // Het jaar is een keuzelijst met alleen jaartallen, en elk veld heeft een regel uitleg.
   await expect(page.locator('select#ed-jaar option')).toHaveCount(5);

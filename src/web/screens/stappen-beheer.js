@@ -12,6 +12,7 @@ import { datumLang } from '../../shared/datums.js';
 import { deadlineIso } from '../../shared/editie.js';
 import { stapTekst } from '../../shared/whatsapp.js';
 import { editieKeuze, foutMelding } from './voortgang.js';
+import { maakMaandRaster } from '../components/maandraster.js';
 
 const VOORUIT = 'm9.5 6 6 6-6 6';
 const TERUG = 'm14.5 6-6 6 6 6';
@@ -77,9 +78,9 @@ export function maakStappenBeheer({ sessie, params = {}, bijVerlopen, bijStap = 
     await laad();
   }
 
-  async function bijwerken(data, klaar) {
+  async function bijwerken(data, klaar, actie = 'editieBijwerken') {
     melding.toon('');
-    const r = await anroep('editieBijwerken', data, true);
+    const r = await anroep(actie, data, true);
     if (!r) return;
     bericht = klaar;
     bijStap();
@@ -123,6 +124,23 @@ export function maakStappenBeheer({ sessie, params = {}, bijVerlopen, bijStap = 
         onclick: () => { if (veldFout(el, verplicht('Kies een nieuwe deadline.')(el.value), { controle: verplicht('Kies een nieuwe deadline.') })) { el.focus(); return; } bijwerken({ deadline: deadlineIso(el.value) }, 'De deadline is verlengd.'); } }, 'Deadline verlengen')));
   }
 
+  // EDI-14: invulbare maanden en voorkeursmaanden, tot en met Weekendje prikker en zolang er geen weekend vastligt.
+  function maandenBlok(e) {
+    if (!['invullen', 'overzicht'].includes(e.stap) || e.vastgelegdWeekend || !e.periodeVan) return null;
+    const raster = maakMaandRaster({ id: 'st-maand', periodeVan: e.periodeVan, periodeTot: e.periodeTot, invulmaanden: e.invulmaanden, voorkeursmaanden: e.voorkeursmaanden });
+    const fout = h('p', { class: 'hint fout', role: 'alert', hidden: true });
+    return h('section', { class: 'solid panel beheer-blok', 'aria-labelledby': 'st-mnd' },
+      h('h2', { class: 't-h3', id: 'st-mnd' }, 'Maanden om in te vullen'),
+      h('p', { class: 't-small t-sec' }, 'Een maand erbij is voor iedereen leeg. Een maand eraf telt niet meer mee; de antwoorden blijven bewaard en komen terug als je de maand weer aanzet.'),
+      raster.el, fout,
+      h('div', { class: 'dl-knoppen' }, h('button', { class: 'btn btn-primary', type: 'button', 'data-schrijft': true, onclick: () => {
+        const w = raster.waarde();
+        fout.textContent = w.invulmaanden.length ? '' : 'Kies minstens één maand om in te vullen.';
+        fout.hidden = Boolean(w.invulmaanden.length);
+        if (w.invulmaanden.length) bijwerken(w, 'De maanden zijn opgeslagen.', 'invulmaandenZetten');
+      } }, 'Maanden opslaan')));
+  }
+
   function teken() {
     const kop = h('div', { class: 'wz-kop' }, h('p', { class: 't-cap' }, 'Beheren'), h('h1', { class: 't-title' }, 'Stappen'));
     if (!gegevens.edities.length) {
@@ -143,7 +161,8 @@ export function maakStappenBeheer({ sessie, params = {}, bijVerlopen, bijStap = 
       h('section', { class: 'glass card beheer-blok', 'aria-labelledby': 'st-nu' },
         h('h2', { class: 't-h3', id: 'st-nu' }, `Nu: ${STAPNAMEN[e.stap]}`),
         stapKnoppen(e)),
-      deadline(e));
+      deadline(e),
+      maandenBlok(e));
   }
 
   let laden = null; // AFW-11

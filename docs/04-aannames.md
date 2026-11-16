@@ -1,5 +1,6 @@
 # Aannameregister Weekendje weg
 
+Versie 0.41, 16 november 2026: fase 43: AAN-105 gebouwd (status open); AAN-63 in de code aangepast (`invulVrijdagen`).
 Versie 0.40, 16 november 2026: fase 42: AAN-104 gebouwd (status open); AAN-63 en AAN-92 in de code aangepast.
 Versie 0.39, 16 november 2026: AAN-104 en AAN-105 toegevoegd, AAN-15, AAN-63 en AAN-92 aangepast, gepland voor fase 42 en 43 (feedback iPhone, invulbare maanden).
 Versie 0.38, 16 november 2026: AAN-103 gebouwd in fase 41 (status open).
@@ -158,7 +159,7 @@ die test aan en werk je hier de status bij.
 | AAN-102 | Ongedaan maken bij verwijderen | Flow | `src/web/components/melding.js`, `src/web/wachtrij.js` (`maakUitstel`) | kamer, rit, niet-geboekte accommodatie, meeneemitem en boodschap verdwijnen direct; de bestaande verwijderactie gaat pas na 8 s zonder Ongedaan maken naar de server, via de wachtrij met een vertraging; verversen of het scherm verlaten binnen 8 s voert hem meteen uit; de app sluiten binnen 8 s kan de verwijdering laten vervallen, dan staat het item er de volgende keer nog; geen nieuwe actie en geen `API_VERSIE`; wat niet terug kan (geboekte accommodatie, onthullen, beheerlink intrekken, weekend losmaken, afronden) houdt de bevestiging | laag | open |
 | AAN-103 | Editie in de URL | Regel | `src/web/screens/voortgang.js` (`editieKeuze`), `src/web/beheerapi.js` | de editiekeuze zet `?editie=<id>` in de hash met `history.replaceState` (`src/web/editie-url.js`), dus zonder nieuwe stap in de geschiedenis; een onbekende id (of een id van de verkeerde vorm) valt bij het lezen van een scherm eenmalig terug op de bestaande keuze (de nieuwste eigen editie, zie de patronen in CLAUDE.md) zonder foutmelding en zonder uit te loggen, en de parameter verdwijnt uit de URL; een afgeronde editie die de gebruiker koos blijft gekozen (de kiezer houdt de gekozen editie in de lijst); de parameter gaat niet mee naar andere schermen | laag | open |
 | AAN-104 | Vastleggen met een tik | Flow | `src/web/components/weekendkeuze.js` | een tik op een blok van Weekendje prikker roept direct `weekendVastleggen` aan, zonder bevestiging vooraf; de melding biedt 8 s Ongedaan maken, dat `weekendLosmaken` aanroept zonder de bevestiging van ACC-7 (in die 8 s is nog niets op het weekend gebouwd); daarna geldt de gewone losmaakknop met bevestiging; staat er al een weekend vast, dan zijn de blokken geen knop | laag | open |
-| AAN-105 | Invulbare maanden | Regel | `src/shared/datums.js` (`invulVrijdagen`) | `invulmaanden` is een lijst van `"JJJJ-MM"` binnen de periode; leeg of ontbrekend betekent alle maanden van de periode (bestaande edities); een vrijdag telt bij de maand waarin hij valt, ook als het weekend in de volgende maand eindigt; een maand eraf laat antwoorden in de Sheet staan maar telt ze nergens; Voortgang telt een deelnemer als ingevuld zoals voorheen, ook als er een lege maand bij is gekomen; standaard bij Nieuwe editie de voorkeursmaanden | midden | gepland fase 43 |
+| AAN-105 | Invulbare maanden | Regel | `src/shared/datums.js` (`invulVrijdagen`) | `invulmaanden` is een lijst van `"JJJJ-MM"` binnen de periode; leeg of ontbrekend betekent alle maanden van de periode (bestaande edities); een vrijdag telt bij de maand waarin hij valt, ook als het weekend in de volgende maand eindigt; een maand eraf laat antwoorden in de Sheet staan maar telt ze nergens; Voortgang telt een deelnemer als ingevuld zoals voorheen, ook als er een lege maand bij is gekomen; standaard bij Nieuwe editie de voorkeursmaanden | midden | open |
 
 ## Volgorde voor het gesprek
 
@@ -207,3 +208,4 @@ AAN-24, AAN-30. Dan de regel met impact midden: AAN-06.
 - 2026-11-16: fase 41 (plan, restpunten afwerking): AAN-103 toegevoegd.
 - 2026-11-16: fase 41: AAN-103 gebouwd (status open); een afgeronde gekozen editie blijft gekozen, een onbekende id valt stil terug.
 - 2026-11-16: fase 42 en 43 (plan, feedback iPhone en invulbare maanden): AAN-104 en AAN-105 toegevoegd; AAN-15, AAN-63 en AAN-92 aangepast.
+- 2026-11-16: fase 43: AAN-105 gebouwd (status open); de keuzelijst van weekend vastleggen volgt `invulVrijdagen` (AAN-63).

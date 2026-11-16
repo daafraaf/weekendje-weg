@@ -2,7 +2,7 @@
 // Onder 768 pixels staan de bladen in een horizontale scroll-snap-strook (KAL-8, spec 7.3.7); daarboven blijft alles onder elkaar of in een raster.
 import vakantieBestand from '../../../data/vakanties.json' with { type: 'json' };
 import { h, icoon } from '../dom.js';
-import { MAANDNAMEN, WEEKDAGEN, datumKort, datumPlus, dagVan, jaarVan, maandVan, maakIso, vrijdagen, weekdag } from '../../shared/datums.js';
+import { MAANDNAMEN, WEEKDAGEN, datumKort, datumPlus, dagVan, jaarVan, maandVan, maakIso, invulVrijdagen, weekdag } from '../../shared/datums.js';
 import { feestdagTabel } from '../../shared/feestdagen.js';
 import { dagHeeftVakantie, maandNotities, weekendKenmerken } from '../../shared/vakanties.js';
 import { WAARDEN, maandVullen, tel, volgendeWaarde, zetWaarde } from '../../shared/beschikbaarheid.js';
@@ -23,9 +23,9 @@ const hoofdletter = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
 
 const status = (waarde, klasse = '') => h('span', { class: `st ${KLASSE[waarde]} st-sm ${klasse}`.trim(), role: 'img', 'aria-label': LABEL[waarde] }, SYMBOOL[waarde]);
 
-export function maakKalender({ periodeVan, periodeTot, voorkeursmaanden = [], waarden = {}, bijWijziging = () => {}, vakanties = vakantieBestand, alleenLezen = false }) {
+export function maakKalender({ periodeVan, periodeTot, invulmaanden = [], voorkeursmaanden = [], waarden = {}, bijWijziging = () => {}, vakanties = vakantieBestand, alleenLezen = false }) {
   let huidig = { ...waarden };
-  const weekenden = vrijdagen(periodeVan, periodeTot);
+  const weekenden = invulVrijdagen({ periodeVan, periodeTot, invulmaanden }); // KAL-1, KAL-10: alleen de invulbare maanden
   const weekendSet = new Set(weekenden);
   const feest = feestdagTabel(jaarVan(periodeVan), jaarVan(periodeTot) + 1);
   const maanden = [];

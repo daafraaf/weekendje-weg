@@ -14,7 +14,7 @@ const s = 's', n = 'n', b = 'b', j = 'j';
 export const TABS = {
   Groep: { sleutel: null, kolommen: { naam: s, apiVersie: n, opgezet: b, aangemaakt: s } },
   Leden: { kolommen: { id: s, voornaam: s, woonplaats: s, actief: b } },
-  Edities: { kolommen: { id: s, jaar: n, titel: s, stap: s, stapData: j, periodeVan: s, periodeTot: s, voorkeursmaanden: j, deadline: s, blokken: j, lijsten: j, vastgelegdWeekend: s, deelvorm: s, geboektAccommodatieId: s, boodschappenDefinitief: b, versie: n, bijgewerkt: s, onthuld: b } },
+  Edities: { kolommen: { id: s, jaar: n, titel: s, stap: s, stapData: j, periodeVan: s, periodeTot: s, voorkeursmaanden: j, deadline: s, blokken: j, lijsten: j, vastgelegdWeekend: s, deelvorm: s, geboektAccommodatieId: s, boodschappenDefinitief: b, versie: n, bijgewerkt: s, onthuld: b, invulmaanden: j } },
   Deelnemers: { kolommen: { id: s, editieId: s, lidId: s, tokenHash: s, pinHash: s, pinSalt: s, rol: s, afgehaakt: b, ingevuld: b, ingevuldOp: s } },
   Beheerlinks: { kolommen: { id: s, lidId: s, tokenHash: s, wachtwoordHash: s, wachtwoordSalt: s, actief: b, gemaakt: s } },
   Antwoorden: { kolommen: { id: s, editieId: s, deelnemerId: s, data: j, versie: n, bijgewerkt: s } },

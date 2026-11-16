@@ -10,14 +10,14 @@ import { maakNepApi } from '../mock-backend/server.mjs';
 
 // NFR-22: de actielijst zoals ze hoort bij API_VERSIE. Wijzig je ACTIES, verhoog dan API_VERSIE aan beide
 // kanten en werk deze snapshot bij. Uitzondering: fase 33 voegde claimToewijzen toe binnen versie 2, omdat versie 2
-// nog niet was uitgerold en de fasen van feedbackronde 2 samen live gaan. Fase 35 verhoogde naar 3 voor boodschapToevoegen, fase 37 naar 4 voor beheerlinkIntrekken, fase 38 naar 5 voor pincodeKiezen en pincodeResetten.
+// nog niet was uitgerold en de fasen van feedbackronde 2 samen live gaan. Fase 35 verhoogde naar 3 voor boodschapToevoegen, fase 37 naar 4 voor beheerlinkIntrekken, fase 38 naar 5 voor pincodeKiezen en pincodeResetten, fase 43 naar 6 voor invulmaandenZetten.
 const SNAPSHOT = {
-  versie: 5,
+  versie: 6,
   acties: [
     'accommodatieBoeken', 'accommodatieOpslaan', 'accommodatieVerwijderen', 'afhakenMarkeren', 'afvinken',
     'antwoordZetten', 'antwoordenOpslaan', 'beheerlinkIntrekken', 'beheerlinkMaken', 'betalingMarkeren', 'betalingTerugdraaien',
     'boodschapToevoegen', 'boodschappenDefinitief', 'bundel', 'claimIntrekken', 'claimToewijzen', 'claimen', 'deelnemersBeheren', 'deelvormZetten',
-    'editieAanmaken', 'editieBijwerken', 'groepOpzetten', 'inloggenBeheer', 'inloggenDeelnemer', 'itemOpslaan',
+    'editieAanmaken', 'editieBijwerken', 'groepOpzetten', 'inloggenBeheer', 'inloggenDeelnemer', 'invulmaandenZetten', 'itemOpslaan',
     'itemVerwijderen', 'kamerIndelen', 'kamersOpslaan', 'kokStoppen', 'kokWorden', 'ledenBeheren', 'linkVernieuwen',
     'linksMaken', 'maaltijdOpslaan', 'meerijden', 'meerijdenStoppen', 'pincodeKiezen', 'pincodeResetten', 'postOpslaan',
     'postVerwijderen', 'programmaOpslaan', 'programmaVerwijderen', 'ritOpslaan', 'scherm', 'stapZetten', 'status',
@@ -34,8 +34,8 @@ function vergelijk(acties, versie, snapshot) {
   return `API_VERSIE is ${versie}: werk de snapshot in deze test bij.`;
 }
 
-test('NFR-22 §7.17: API_VERSIE is 5 aan beide kanten en de actielijst past bij de snapshot', () => {
-  assert.equal(API_VERSIE, 5);
+test('NFR-22 §7.17: API_VERSIE is 6 aan beide kanten en de actielijst past bij de snapshot', () => {
+  assert.equal(API_VERSIE, 6);
   assert.equal(WEB_VERSIE, API_VERSIE);
   assert.equal(vergelijk(Object.keys(ACTIES), API_VERSIE, SNAPSHOT), '');
 });

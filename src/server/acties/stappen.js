@@ -3,11 +3,16 @@ import { ApiFout } from '../fouten.js';
 import { v } from '../validatie.js';
 import { STAPPEN, stapMogelijk } from '../../shared/stappen.js';
 import { deelvormVan } from '../../shared/accommodatie.js';
+import { maandenFout, invulmaandenVan } from '../../shared/datums.js';
 
 // Velden van `editieBijwerken` die bij de stappen horen; de rest staat in vragen.js.
 export const stapVelden = {
   deadline: v.optioneel(v.isoTijd()),
 };
+
+// EDI-13: een invulbare maand is "JJJJ-MM"; de lijst en de voorkeursmaanden controleert maandenFout.
+export const invulmaandenSchema = v.lijst(v.tekst({ min: 7, max: 7, patroon: /^\d{4}-(0[1-9]|1[0-2])$/ }), { max: 36 });
+export const voorkeurSchema = v.lijst(v.getal({ min: 1, max: 12 }), { max: 12 });
 
 // Wat de stappenschermen van een editie nodig hebben.
 export const editieStappen = (e) => ({ id: e.id, titel: e.titel, jaar: e.jaar, stap: e.stap, deadline: e.deadline, versie: e.versie });
@@ -35,4 +40,21 @@ export const stapZetten = {
   },
 };
 
-export const stappenHandlers = { stapZetten };
+// EDI-14: de organisator wijzigt de invulbare maanden en de voorkeursmaanden tot en met Weekendje prikker en zolang
+// er geen weekend vastligt. Antwoorden blijven staan; wat buiten de maanden valt, telt niet (shared/datums.js).
+export const invulmaandenZetten = {
+  schema: v.object({ invulmaanden: invulmaandenSchema, voorkeursmaanden: voorkeurSchema }),
+  uitvoeren({ store, editie, data }) {
+    if (!['invullen', 'overzicht'].includes(editie.stap) || editie.vastgelegdWeekend) {
+      throw new ApiFout('gesloten', 'De maanden liggen vast zodra het weekend is gekozen.');
+    }
+    const invulmaanden = [...new Set(data.invulmaanden)].sort();
+    const voorkeursmaanden = [...new Set(data.voorkeursmaanden)].sort((a, b) => a - b);
+    const fout = maandenFout(editie, invulmaanden, voorkeursmaanden);
+    if (fout) throw new ApiFout('ongeldig', fout);
+    const rij = store.werkBij('Edities', editie.id, { invulmaanden, voorkeursmaanden }, editie.versie);
+    return { editie: { ...editieStappen(rij), invulmaanden: invulmaandenVan(rij), voorkeursmaanden: rij.voorkeursmaanden } };
+  },
+};
+
+export const stappenHandlers = { stapZetten, invulmaandenZetten };

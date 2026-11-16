@@ -84,6 +84,7 @@ export const REGELS = {
   deelnemersBeheren: alleenOrganisator,
   vragenBeheren: alleenOrganisator,
   stapZetten: alleenOrganisator,
+  invulmaandenZetten: alleenOrganisator, // EDI-14: stap en weekend controleert de actie zelf
   linksMaken: alleenOrganisator,
   linkVernieuwen: alleenOrganisator,
   pincodeResetten: alleenOrganisator,

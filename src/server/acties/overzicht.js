@@ -2,7 +2,7 @@
 // §7.5.6: deelnemers krijgen nooit antwoorden van anderen met naam of deelnemer-ID. Alles wat een
 // deelnemer ziet, is een telling; het detail per persoon zit alleen in het antwoord voor een beheersessie.
 import { ApiFout } from '../fouten.js';
-import { vrijdagen } from '../../shared/datums.js';
+import { invulVrijdagen, invulmaandenVan, binnenInvul } from '../../shared/datums.js';
 import { tellWeekenden, topWeekenden } from '../../shared/rangorde.js';
 import { lijstenVan, blokkenVan, WENSBLOKKEN } from '../../shared/lijsten.js';
 import { vragenVan } from './vragen.js';
@@ -88,6 +88,7 @@ function detail(store, editie, deelnemers, antwoordVan, leden) {
     const lid = leden.get(d.lidId) || {};
     const data = { ...(antwoordVan.get(d.id) || {}) };
     data.eigenVragen = Object.fromEntries(Object.entries(data.eigenVragen || {}).filter(([id]) => bestaand.has(id)));
+    if (data.beschikbaarheid) data.beschikbaarheid = binnenInvul(data.beschikbaarheid, editie); // EDI-14
     return {
       voornaam: lid.voornaam || '', woonplaats: data.woonplaats || lid.woonplaats || '', rol: d.rol,
       ingevuld: Boolean(d.ingevuld), ingevuldOp: d.ingevuld ? d.ingevuldOp || '' : '', afgehaakt: Boolean(d.afgehaakt), data,
@@ -107,10 +108,10 @@ export function overzichtScherm(h) {
   const antwoordVan = new Map(store.lees('Antwoorden').filter((a) => a.editieId === editie.id).map((a) => [a.deelnemerId, a.data || {}]));
   const datas = actief.map((d) => antwoordVan.get(d.id) || {});
   const voorkeursmaanden = editie.voorkeursmaanden || [];
-  const weekenden = tellWeekenden(editie.periodeVan && editie.periodeTot ? vrijdagen(editie.periodeVan, editie.periodeTot) : [], datas.map((d) => d.beschikbaarheid || {}), voorkeursmaanden);
+  const weekenden = tellWeekenden(invulVrijdagen(editie), datas.map((d) => d.beschikbaarheid || {}), voorkeursmaanden); // EDI-14
   const uit = {
     edities,
-    editie: { ...editieStappen(editie), periodeVan: editie.periodeVan, periodeTot: editie.periodeTot, voorkeursmaanden },
+    editie: { ...editieStappen(editie), periodeVan: editie.periodeVan, periodeTot: editie.periodeTot, voorkeursmaanden, invulmaanden: invulmaandenVan(editie) },
     aantal: actief.length,
     ingevuld: actief.filter((d) => d.ingevuld).length,
     weekenden,

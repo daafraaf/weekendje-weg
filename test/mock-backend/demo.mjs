@@ -28,7 +28,8 @@ const idMaker = () => {
 // Wat bij een stap hoort ("vanaf") geldt ook voor alle latere stappen.
 // zonderPin: voornamen die in editie 2027 nog geen pincode hebben en hem zelf kiezen (TOE-17); standaard niemand.
 // groot: de grote demo van AFW-16 (30 deelnemers, een naam van 40 tekens, een accommodatienaam van 80 tekens, 200 items, 150 uitgaven).
-export function maakVolledigeDemo({ stap = 'invullen', zonderPin = [], groot = false } = {}) {
+// invulmaanden: lijst "JJJJ-MM" voor editie 2027 (EDI-13); standaard leeg, dus alle maanden van de periode.
+export function maakVolledigeDemo({ stap = 'invullen', zonderPin = [], groot = false, invulmaanden = [] } = {}) {
   if (!STAPPEN.includes(stap)) throw new Error(`onbekende stap ${stap}`);
   const f = volledig;
   const id = idMaker();
@@ -101,7 +102,7 @@ export function maakVolledigeDemo({ stap = 'invullen', zonderPin = [], groot = f
   const acc = e27.accommodaties;
   const vb = e27.voorbereiding;
   seed.Edities.push(editieRij(e27, 2027, {
-    stap,
+    stap, invulmaanden,
     vastgelegdWeekend: vanaf(e27.vastgelegdWeekend.vanaf) ? e27.vastgelegdWeekend.vrijdag : '',
     deelvorm: acc.deelvorm, onthuld: false,
     geboektAccommodatieId: vanaf(acc.geboektVanaf) ? acc.geboekt : '',

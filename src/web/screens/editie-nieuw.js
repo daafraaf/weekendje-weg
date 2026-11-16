@@ -4,7 +4,8 @@ import { h, icoon, veldFout, verplicht, focusEersteFout } from '../dom.js';
 import { maakBeheerApi } from '../beheerapi.js';
 import { maakSkelet } from '../components/skelet.js';
 import { maakFout } from '../components/fout.js';
-import { BLOKKEN_STANDAARD, BLOKKEN_NAMEN, MAANDEN_STANDAARD, MAANDNAMEN, deadlineIso, nieuweEditieVoorstel } from '../../shared/editie.js';
+import { BLOKKEN_STANDAARD, BLOKKEN_NAMEN, MAANDEN_STANDAARD, deadlineIso, nieuweEditieVoorstel } from '../../shared/editie.js';
+import { maakMaandRaster } from '../components/maandraster.js';
 
 const WAARSCHUWING = ['M12 4 2.8 19.5h18.4z', 'M12 10v4M12 17h.01'];
 const JAREN_VOORUIT = 4;
@@ -72,10 +73,13 @@ export function maakEditieNieuw({ sessie, params = {}, bijVerlopen, bijKlaar, fe
       for (const d of [van.el, tot.el]) if (d.value.startsWith(`${vorigJaar}-`)) d.value = `${jaarVeld.el.value}${d.value.slice(4)}`;
       if (titel.el.value === `Weekendje weg ${vorigJaar}`) titel.el.value = `Weekendje weg ${jaarVeld.el.value}`;
       vorigJaar = jaarVeld.el.value;
+      maanden.zetPeriode(van.el.value, tot.el.value);
     });
+    for (const d of [van.el, tot.el]) d.addEventListener('change', () => maanden.zetPeriode(van.el.value, tot.el.value));
     // EDI-10, DDL-1: de deadline is informatief.
     const deadline = veld('ed-deadline', 'Deadline invullen', { type: 'date' }, '', 'Graag ingevuld vóór deze dag. De deadline sluit niets af: invullen blijft open tot jij naar Weekendje prikker gaat. Twee tot drie weken na het uitnodigen is meestal genoeg.');
-    const maanden = MAANDNAMEN.map((naam, i) => ({ nr: i + 1, ...vink(`ed-maand-${i + 1}`, naam, (bron && bron.voorkeursmaanden.length ? bron.voorkeursmaanden : MAANDEN_STANDAARD).includes(i + 1)) }));
+    // EDI-13: standaard de voorkeursmaanden, als invulbare maand en met ster.
+    const maanden = maakMaandRaster({ id: 'ed-maand', periodeVan: voorstel.periodeVan, periodeTot: voorstel.periodeTot, voorkeursmaanden: bron && bron.voorkeursmaanden.length ? bron.voorkeursmaanden : MAANDEN_STANDAARD });
     const blokken = Object.keys(BLOKKEN_NAMEN).map((sleutel) => ({ sleutel, ...vink(`ed-blok-${sleutel}`, BLOKKEN_NAMEN[sleutel], bron ? Boolean(bron.blokken[sleutel]) : BLOKKEN_STANDAARD[sleutel]) }));
     const leden = g.leden.filter((l) => l.actief).map((l) => {
       const eigen = l.id === g.eigenLidId;
@@ -93,7 +97,7 @@ export function maakEditieNieuw({ sessie, params = {}, bijVerlopen, bijKlaar, fe
       h('section', { class: 'glass card binnen-kaart' }, titel.blok, jaarVeld.blok,
         h('h2', { class: 't-h2' }, 'Wanneer kan het weekend vallen?'), h('div', { class: 'wz-twee' }, van.blok, tot.blok),
         h('h2', { class: 't-h2' }, 'Wanneer graag ingevuld?'), deadline.blok),
-      h('section', { class: 'solid panel wz-nieuw' }, h('h2', { class: 't-h2' }, 'Voorkeursmaanden'), h('p', { class: 't-small t-sec' }, 'De maanden die jullie het liefst hebben. De kalender laat ze als eerste zien; andere maanden in de periode blijven mogelijk.'), h('div', { class: 'ed-raster' }, maanden.map((m) => m.blok))),
+      h('section', { class: 'solid panel wz-nieuw' }, h('h2', { class: 't-h2' }, 'Maanden om in te vullen'), h('p', { class: 't-small t-sec' }, 'Deelnemers vullen alleen deze maanden in. Met de ster maak je een maand voorkeursmaand. Je kunt dit later nog aanpassen onder Deadline en stappen.'), maanden.el),
       h('section', { class: 'solid panel wz-nieuw' }, h('h2', { class: 't-h2' }, 'Onderdelen van het formulier'), h('p', { class: 't-small t-sec' }, ALTIJD_AAN), h('div', { class: 'ed-raster' }, blokken.map((b) => b.blok))),
       h('section', { class: 'solid panel wz-nieuw' }, h('h2', { class: 't-h2' }, 'Wie doen er mee?'), h('p', { class: 't-small t-sec' }, 'Vink aan wie meegaat en wie het weekend regelt. Regelt iemand anders het, zet dan je eigen vinkje bij organisator uit; die persoon heeft een beheerlink nodig.'), h('div', { class: 'list' }, leden.map((r) => h('div', { class: 'row ed-lid' },
         h('span', { class: 'av', 'aria-hidden': 'true' }, r.lid.voornaam.slice(0, 1).toUpperCase()),
@@ -116,11 +120,13 @@ export function maakEditieNieuw({ sessie, params = {}, bijVerlopen, bijKlaar, fe
       if (mee.length < 2) { toonMelding('Kies minstens twee deelnemers.'); return; }
       const organisatoren = leden.filter((x) => x.org.el.checked);
       if (!organisatoren.length) { toonMelding('Kies minstens één organisator.'); return; }
+      const { invulmaanden, voorkeursmaanden } = maanden.waarde();
+      if (!invulmaanden.length) { toonMelding('Kies minstens één maand om in te vullen.'); return; }
       const zelf = organisatoren.some((x) => x.eigen);
       maak.disabled = true;
       const r = await anroep('editieAanmaken', {
         titel: titel.el.value.trim(), jaar: Number(jaarVeld.el.value), periodeVan: van.el.value, periodeTot: tot.el.value,
-        voorkeursmaanden: maanden.filter((m) => m.el.checked).map((m) => m.nr), deadline: deadlineIso(deadline.el.value),
+        invulmaanden, voorkeursmaanden, deadline: deadlineIso(deadline.el.value),
         blokken: Object.fromEntries(blokken.map((b) => [b.sleutel, b.el.checked])),
         deelnemers: mee.map((x) => x.lid.id), organisatoren: organisatoren.map((x) => x.lid.id),
         ...(zelf ? {} : { zonderMaker: true }),

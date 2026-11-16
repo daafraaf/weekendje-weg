@@ -2,7 +2,7 @@
 // (spec §5.1, §7.6, ACC-1, ACC-2, ACC-6 t/m ACC-14). Wie wat mag staat in rechten.js.
 import { ApiFout } from '../fouten.js';
 import { v } from '../validatie.js';
-import { vrijdagen } from '../../shared/datums.js';
+import { invulVrijdagen } from '../../shared/datums.js';
 import { tellWeekenden, topWeekenden } from '../../shared/rangorde.js';
 import { DEELVORMEN, ACC_GRENZEN, prijsPerPersoon, isHttpsLink, deelvormVan, rangVan, telPunten, maxRang, beddenFout } from '../../shared/accommodatie.js';
 import { kiesEditie } from './overzicht.js';
@@ -30,8 +30,8 @@ export const weekendVastleggen = {
   schema: v.object({ vrijdag: v.datum() }),
   uitvoeren({ store, editie, data }) {
     if (editie.vastgelegdWeekend) throw new ApiFout('gesloten', 'Er staat al een weekend vast. Kies eerst een ander weekend.');
-    const toegestaan = editie.periodeVan && editie.periodeTot ? vrijdagen(editie.periodeVan, editie.periodeTot) : [];
-    if (!toegestaan.includes(data.vrijdag)) throw new ApiFout('ongeldig', 'Kies een vrijdag binnen de periode van de editie.');
+    const toegestaan = invulVrijdagen(editie); // ACC-1: alleen weekenden in de invulbare maanden
+    if (!toegestaan.includes(data.vrijdag)) throw new ApiFout('ongeldig', 'Kies een vrijdag binnen de maanden van de editie.');
     store.werkBij('Edities', editie.id, { vastgelegdWeekend: data.vrijdag }, editie.versie);
     const maaltijden = maakStandaardMaaltijden(store, editie.id); // KOK-1
     return { vastgelegdWeekend: data.vrijdag, maaltijden };
@@ -156,7 +156,7 @@ export const top3Opgeven = {
 
 // De top 5 weekenden voor de organisator (ACC-1), op dezelfde manier geteld als het overzicht.
 function weekendKeuze(store, editie) {
-  const alle = editie.periodeVan && editie.periodeTot ? vrijdagen(editie.periodeVan, editie.periodeTot) : [];
+  const alle = invulVrijdagen(editie); // ACC-1: de keuzelijst kent alleen de invulbare maanden
   const antwoordVan = new Map(store.lees('Antwoorden').filter((a) => a.editieId === editie.id).map((a) => [a.deelnemerId, a.data || {}]));
   const datas = deelnemersVan(store, editie.id).filter((d) => !d.afgehaakt).map((d) => (antwoordVan.get(d.id) || {}).beschikbaarheid || {});
   const top = topWeekenden(tellWeekenden(alle, datas, editie.voorkeursmaanden || []));
