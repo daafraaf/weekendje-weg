@@ -1,0 +1,53 @@
+/* Beweging en reactie (AFW-1, AFW-2), overgenomen uit de UI-library van de Werkplaats (docs/ui/tokens.css, v0.2).
+   AAN-101: alleen duur, easing, indrukken, sluier, uit-dekking, focus en het blok voor minder beweging gaan mee.
+   Ruimte, tekstmaten, radius, schaduw en z-index blijven die van het ontwerp in tokens.css.
+   Uitleg per token: docs/ui/beweging.md en docs/ui/interactie.md. */
+
+:root {
+  /* Duur. Kies de kortste die nog leesbaar is. */
+  --ui-dur-1: 100ms;   /* direct: indrukken, focusring */
+  --ui-dur-2: 160ms;   /* klein: hover, kleurwissel, alles wat vertrekt */
+  --ui-dur-3: 240ms;   /* middel: popover, menu, iets wat uitklapt */
+  --ui-dur-4: 320ms;   /* groot: sheet, zijpaneel */
+  --ui-dur-5: 500ms;   /* scherm bouwt op, eenmalig per scherm */
+  --ui-dur-getal: 700ms; /* een groot getal dat optelt, eenmalig */
+
+  /* Easing. */
+  --ui-ease-uit: cubic-bezier(0.2, 0.8, 0.2, 1);   /* standaard: binnenkomen, reageren */
+  --ui-ease-weg: cubic-bezier(0.4, 0, 1, 1);        /* vertrekken, korter dan binnenkomen */
+  --ui-ease-heen: cubic-bezier(0.65, 0, 0.35, 1);   /* verplaatsen binnen het scherm */
+  --ui-veer: linear(0, 0.36 12%, 0.76 28%, 1.02 46%, 1.04 56%, 1.01 74%, 1);
+
+  /* Reactie op aanraking. */
+  --ui-druk-schaal: 0.97;      /* knop tijdens het indrukken */
+  --ui-laag-hover: 8%;         /* sluier van de tekstkleur over het vlak bij hover */
+  --ui-laag-druk: 12%;         /* idem bij indrukken */
+  --ui-uit-dekking: 0.45;      /* uitgeschakeld element */
+
+  /* Focus. De kleur blijft --focus uit tokens.css. */
+  --ui-focus-dikte: 2px;
+  --ui-focus-afstand: 2px;
+
+  /* Sluier over een knop: de tekstkleur van het ontwerp, zodat hij in licht en donker meedraait. */
+  --ui-sluier-hover: color-mix(in srgb, var(--text-primary) var(--ui-laag-hover), transparent);
+  --ui-sluier-druk: color-mix(in srgb, var(--text-primary) var(--ui-laag-druk), transparent);
+
+  /* Eigen aan Weekendje weg: het duwtje van de schuifhint op de kalender (KAL-11, AAN-92). Fase 40 past dit aan. */
+  --ww-duw-duur: 1.1s;
+  --ww-duw-ease: cubic-bezier(.3, .7, .4, 1);
+}
+
+/* Wie minder beweging wil, krijgt alleen vervagen. Geen verschuiving, geen schaal, geen optellen.
+   Functionele voortgang (spinner) blijft. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ui-dur-1: 0ms;
+    --ui-dur-2: 120ms;
+    --ui-dur-3: 120ms;
+    --ui-dur-4: 120ms;
+    --ui-dur-5: 120ms;
+    --ui-dur-getal: 0ms;
+    --ui-druk-schaal: 1;
+    --ui-veer: linear(0, 1);
+  }
+}

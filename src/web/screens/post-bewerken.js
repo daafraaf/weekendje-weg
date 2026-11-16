@@ -1,6 +1,6 @@
 // Uitgave of ontvangst toevoegen, wijzigen of verwijderen (GELD-1 t/m GELD-5).
 // Ontwerp: docs/design/UitgaveToevoegen.dc.html. Alle tekst gaat via textContent (NFR-5).
-import { h, icoon } from '../dom.js';
+import { h, icoon, veldFout, focusEersteFout } from '../dom.js';
 import { maakVerdeelinvoer } from '../components/verdeelinvoer.js';
 import { invoerTekst, leesBedrag, POST_GRENZEN } from '../../shared/geld.js';
 import { standaardVerdeling } from '../../shared/verdeling.js';
@@ -9,6 +9,8 @@ import { foutMelding } from './voortgang.js';
 const SLUITEN = ['M6 6l12 12M18 6 6 18'];
 const POTLOOD = ['M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4'];
 const vandaag = () => new Date().toISOString().slice(0, 10);
+// AFW-6: de fout van het bedragveld, '' als het bedrag klopt.
+const bedragFout = (tekst) => (leesBedrag(tekst) ? '' : 'Vul een bedrag in, bijvoorbeeld 84,60.');
 
 // g: antwoord van scherm `posten`; post: bestaande post of null; anroep(actie, data, schrijft) zoals maakBeheerApi.
 export function maakPostBewerken({ g, post, anroep, bijKlaar, bijSluiten }) {
@@ -35,7 +37,9 @@ export function maakPostBewerken({ g, post, anroep, bijKlaar, bijSluiten }) {
 
   const opslaanKnop = h('button', { class: 'btn btn-primary', type: 'button', 'data-schrijft': true, onclick: () => opslaan() }, 'Opslaan');
   const centen = () => leesBedrag(bedrag.value) || 0;
-  const zetKnop = () => { opslaanKnop.disabled = Boolean(verdeler.fout()) || !omschrijving.value.trim(); };
+  // AFW-6: zonder geldig bedrag blijft Opslaan aan; opslaan zet dan de fout onder het bedragveld. Met een bedrag houdt een
+  // verdeling die niet klopt de knop uit, de status onder de verdeling zegt waarom.
+  const zetKnop = () => { opslaanKnop.disabled = !omschrijving.value.trim() || (Boolean(leesBedrag(bedrag.value)) && Boolean(verdeler.fout())); };
   const verdeler = maakVerdeelinvoer({
     deelnemers: g.deelnemers, verdeling: post ? post.verdeling : standaardVerdeling(g.deelnemers),
     bedrag: centen, betalerId: () => betaler.value, alleenLezen, bijWijzig: () => zetKnop(),
@@ -56,7 +60,7 @@ export function maakPostBewerken({ g, post, anroep, bijKlaar, bijSluiten }) {
   async function opslaan() {
     melding.toon('');
     const c = leesBedrag(bedrag.value);
-    if (!c) { melding.toon('Vul een bedrag in, bijvoorbeeld 84,60.'); return; }
+    if (veldFout(bedrag, bedragFout(bedrag.value), { controle: bedragFout })) { focusEersteFout(bedrag.parentElement); return; }
     const fout = verdeler.fout();
     if (fout) { melding.toon(fout); return; }
     const data = {

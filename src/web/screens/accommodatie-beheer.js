@@ -1,7 +1,7 @@
 // Accommodaties beheren (ACC-1, ACC-2, ACC-6 t/m ACC-14): weekend vastleggen, kiezen tussen Verrassing en Samen
 // kiezen, opties toevoegen, wijzigen en verwijderen, de ranglijst, boeken en onthullen. Deze acties wachten op de
 // Sheet met data-schrijft (SYNC-8). Alle tekst gaat via textContent (NFR-5).
-import { h, icoon } from '../dom.js';
+import { h, icoon, veldFout, focusEersteFout } from '../dom.js';
 import { maakBeheerApi } from '../beheerapi.js';
 import { STAPNAMEN } from '../../shared/stappen.js';
 import { DEELVORMEN, DEELVORM_NAMEN, ACC_GRENZEN, isHttpsLink, heleEuro, beddenTekst, beddenFout } from '../../shared/accommodatie.js';
@@ -95,9 +95,12 @@ export function maakAccommodatieBeheer({ sessie, params = {}, bijVerlopen, fetch
     const opslaan = async () => {
       melding.toon('');
       const totaal = prijs.el.value.trim() ? leesBedrag(prijs.el.value) : 0;
-      if (!naam.el.value.trim()) { melding.toon('Geef de accommodatie een naam.'); return; }
-      if (link.el.value.trim() && !isHttpsLink(link.el.value.trim())) { melding.toon('Een link begint met https://.'); return; }
-      if (totaal === null) { melding.toon('Vul de totaalprijs in als bedrag, bijvoorbeeld 1380.'); return; }
+      // AFW-6: elke fout onder zijn veld, de focus op de eerste.
+      const naamFout = (t) => (t.trim() ? '' : 'Geef de accommodatie een naam.');
+      const linkFout = (t) => (t.trim() && !isHttpsLink(t.trim()) ? 'Een link begint met https://.' : '');
+      const prijsFout = (t) => (t.trim() && leesBedrag(t) === null ? 'Vul de totaalprijs in als bedrag, bijvoorbeeld 1380.' : '');
+      const fouten = [[naam.el, naamFout], [link.el, linkFout], [prijs.el, prijsFout]].map(([el, c]) => veldFout(el, c(el.value), { controle: c }));
+      if (fouten.some(Boolean)) { focusEersteFout(naam.el.closest('section')); return; }
       const b = aantal(bedden.el), k = aantal(kamers.el);
       const fout = beddenFout(Number.isNaN(b) ? -1 : b, Number.isNaN(k) ? -1 : k);
       if (fout) { melding.toon(fout); return; }

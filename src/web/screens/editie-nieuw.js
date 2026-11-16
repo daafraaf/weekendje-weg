@@ -1,6 +1,6 @@
 // Nieuwe editie maken (EDI-1). Ontwerp: docs/design/Uitnodigen.dc.html (stap 1 en 2 van 3).
 // Alle tekst gaat via textContent (NFR-5).
-import { h, icoon } from '../dom.js';
+import { h, icoon, veldFout, verplicht, focusEersteFout } from '../dom.js';
 import { maakBeheerApi } from '../beheerapi.js';
 import { BLOKKEN_STANDAARD, BLOKKEN_NAMEN, MAANDEN_STANDAARD, MAANDNAMEN, deadlineIso, nieuweEditieVoorstel } from '../../shared/editie.js';
 
@@ -101,10 +101,15 @@ export function maakEditieNieuw({ sessie, params = {}, bijVerlopen, bijKlaar, fe
     formulier.addEventListener('submit', async (e) => {
       e.preventDefault();
       toonMelding('');
-      if (!titel.el.value.trim()) { toonMelding('Geef de editie een titel.'); return; }
-      if (!van.el.value || !tot.el.value) { toonMelding('Kies de periode waarin het weekend kan vallen.'); return; }
-      if (tot.el.value < van.el.value) { toonMelding('De periode eindigt voor ze begint.'); return; }
-      if (!deadline.el.value) { toonMelding('Kies een deadline om in te vullen.'); return; }
+      // AFW-6: elke fout onder zijn veld, de focus op de eerste.
+      const totFout = (w) => (!w ? 'Kies de periode waarin het weekend kan vallen.' : w < van.el.value ? 'De periode eindigt voor ze begint.' : '');
+      const fouten = [
+        veldFout(titel.el, verplicht('Geef de editie een titel.')(titel.el.value), { controle: verplicht('Geef de editie een titel.') }),
+        veldFout(van.el, verplicht('Kies de periode waarin het weekend kan vallen.')(van.el.value), { controle: verplicht('Kies de periode waarin het weekend kan vallen.') }),
+        veldFout(tot.el, totFout(tot.el.value), { controle: totFout }),
+        veldFout(deadline.el, verplicht('Kies een deadline om in te vullen.')(deadline.el.value), { controle: verplicht('Kies een deadline om in te vullen.') }),
+      ];
+      if (fouten.some(Boolean)) { focusEersteFout(formulier); return; }
       const mee = leden.filter((r) => r.doet.el.checked);
       if (mee.length < 2) { toonMelding('Kies minstens twee deelnemers.'); return; }
       const organisatoren = leden.filter((x) => x.org.el.checked);

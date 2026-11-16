@@ -1,6 +1,6 @@
 // Kamers (KMR-1): kamers met bewoners en de wens voor een eigen kamer; de organisator maakt kamers en deelt in.
 // Ontwerp: docs/design/KamersCarpool.dc.html. Alle tekst, ook namen, gaat via textContent (NFR-5).
-import { h, icoon } from '../dom.js';
+import { h, icoon, veldFout, verplicht } from '../dom.js';
 import { maakBeheerApi } from '../beheerapi.js';
 import { STAPNAMEN } from '../../shared/stappen.js';
 import { KAMER_GRENZEN as G, eigenKamerLabel } from '../../shared/kamers.js';
@@ -83,7 +83,7 @@ export function maakKamers({ sessie, params = {}, bijVerlopen, fetchFn }) {
       h('h2', { class: 't-h3' }, 'Kamer toevoegen'),
       h('div', { class: 'mee-velden' }, naam, plaatsen),
       h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'data-schrijft': true, style: 'align-self:flex-start',
-        onclick: () => (naam.value.trim() ? schrijf('kamersOpslaan', { naam: naam.value, slaapplaatsen: Number(plaatsen.value) }, 'De kamer is toegevoegd.') : melding.toon('Geef de kamer een naam.')) }, icoon(PLUS, 18), 'Kamer toevoegen'));
+        onclick: () => (naam.value.trim() ? schrijf('kamersOpslaan', { naam: naam.value, slaapplaatsen: Number(plaatsen.value) }, 'De kamer is toegevoegd.') : (veldFout(naam, 'Geef de kamer een naam.', { controle: verplicht('Geef de kamer een naam.') }), naam.focus())) }, icoon(PLUS, 18), 'Kamer toevoegen'));
   }
 
   function teken() {

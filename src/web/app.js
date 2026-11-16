@@ -35,6 +35,7 @@ import { maakRondleiding, rondleidingGezien } from './screens/rondleiding.js';
 import { luisterNaarInstallatie, kanInstalleren, installeer } from './platform.js';
 import { registreer, routelijst, start, ververs } from './router.js';
 import { onderdeelAan } from '../shared/onderdelen.js';
+import { tabTitel } from '../shared/start.js';
 import { maakWachtrij } from './wachtrij.js';
 import { maakSyncIndicator } from './components/sync.js';
 import { maakDemoScherm, maakTestbalk } from './screens/demo.js';
@@ -331,13 +332,21 @@ function knopBezig(knop) {
   const naam = knop.textContent.trim();
   if (!knop.hasAttribute('aria-label') && naam) { knop.setAttribute('aria-label', naam); knop.dataset.bezigNaam = '1'; }
   knopInhoud = [...knop.childNodes];
+  // AFW-2: de knop houdt zijn breedte; past "Opslaan…" niet, dan blijft alleen de spinner zichtbaar (CSSOM, geen style-attribuut).
+  const breedte = knop.getBoundingClientRect().width;
   knop.replaceChildren(h('span', { class: 'knop-bezig' }, 'Opslaan…'));
+  if (breedte) {
+    knop.style.width = `${breedte}px`;
+    if (knop.scrollWidth > breedte + 1) knop.classList.add('bezig-smal');
+  }
 }
 function knopRust(knop) {
   if (knop.getAttribute('aria-busy') !== 'true') return;
   knop.removeAttribute('aria-busy');
   if (knopInhoud) knop.replaceChildren(...knopInhoud);
   knopInhoud = null;
+  knop.style.width = '';
+  knop.classList.remove('bezig-smal');
   if (knop.dataset.bezigNaam) { knop.removeAttribute('aria-label'); delete knop.dataset.bezigNaam; }
 }
 bijBezig(({ alle, schrijft }) => {
@@ -374,9 +383,16 @@ let editieStand = null; // { stap, titel, vastgelegdWeekend } of null
 let standBekend = false; // false: nog niet geladen; true met editieStand null: er is geen editie
 let standVraag = 0; // alleen het antwoord op de laatste vraag telt
 let menuActief = '';
+// AFW-5: de titel van het tabblad volgt het scherm en de editie; zonder sessie alleen de appnaam.
+function zetTabTitel() {
+  if (schil.hidden || !menuActief) { document.title = 'Weekendje weg'; return; }
+  const route = routelijst().find((x) => x.naam === menuActief);
+  document.title = tabTitel(menuActief, route ? route.titel : '', editieStand ? editieStand.titel : '');
+}
 function toonMenu(actief = menuActief) {
   menuActief = actief;
   menu.replaceChildren(...maakMenuItems({ routes: routelijst(soortNu()), actief, stap: editieStand ? editieStand.stap : null }));
+  zetTabTitel();
 }
 
 function toonBalk() {
@@ -467,6 +483,7 @@ function kies() {
     return;
   }
   laatsteSessie = '';
+  zetTabTitel();
   const beheerlink = link && link.soort === 'beheer' ? link : geplakteBeheerlink;
   if (beheerlink) {
     binnen = maakBeheerlogin({ link: beheerlink, bijIngelogd, bijAnder });

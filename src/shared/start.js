@@ -33,6 +33,13 @@ export function menuItems(beschikbaar) {
   return { items, beheer };
 }
 
+// AFW-5: de titel van het tabblad, "Schermnaam · Editietitel · Weekendje weg". Een menuscherm heet zoals in het menu (de
+// stapnamen van STAPNAMEN), een ander scherm (Beheren en de BEHEER_SCHERMEN, Wie betaalt wat) zoals zijn route heet.
+export function tabTitel(naam, routeTitel = '', editieTitel = '') {
+  const item = MENU.find((m) => m.naam === naam);
+  return [item ? item.label : routeTitel, editieTitel, 'Weekendje weg'].filter(Boolean).join(' · ');
+}
+
 // Een scherm staat in het hoofdmenu als het een van de zeven items is of Beheren (de stap doet er niet meer toe).
 export function inMenu(naam) {
   return naam === 'beheren' || MENU.some((m) => m.naam === naam);

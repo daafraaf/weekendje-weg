@@ -71,6 +71,8 @@ Fase 0 legt de scripts vast in `package.json`; vul deze lijst aan als er een bij
   Design en gaan niet mee (strikte CSP, NFR-4). Tokens op `.ww` en `.ww.dark` worden in de app
   `:root` en de media query; fase 2 neemt `docs/design/tokens.css` over. Er staan alleen
   lichte borden; donker volgt uit de tokens. Wijkt een bord af van de spec, dan wint de spec.
+- Gedrag, beweging en reactie volgen de UI-library van de Werkplaats in `docs/ui/` (README, `interactie.md`,
+  `beweging.md`, `controle.md`); niet wijzigen. Kleur, letter, radius en ruimte blijven van het ontwerp (AAN-101).
 - Testoutput en breed zoekwerk via een subagent; alleen de samenvatting komt terug.
 
 ## Patronen
@@ -130,6 +132,8 @@ Houd dit bestand onder de 200 regels; werkwijzen die zelden nodig zijn gaan naar
 - Eigen pincode (fase 38): een link zonder pincode opent "Kies je pincode"; e2e via `kiesPincode(page, voornaam, pin)` in `hulp.mjs`, demo via `maakVolledigeDemo({ zonderPin: ['Sanne'] })`. Het pinscherm peilt elke link met `inloggenDeelnemer` en `pin: ''`; tests die verzoeken tellen, zien die peiling.
 
 - Kalender swipen (fase 34): onder 768 px is `.jaar-m` een scroll-snap-strook van `.blad`-elementen (`components/kalender.js`, regels onderaan het kalenderblok in `app.css`); vlag en startmaand in `web/swipe.js`. Verschuif met `scrollTo`, nooit met een transform; de maand in beeld volgt `scrollLeft`. e2e: `smal(page)` en `veeg(page, el)` in `kalender.spec.mjs` (mobiel WebKit kent geen wiel en geen CDP).
+
+- Afwerking (fase 39): duur en krommen alleen als token uit `css/beweging.css` (`--ui-*`; eigen `--ww-*` mag daar ook); `check-bronregels.mjs` weigert in `app.css` losse `ms`/`s`, `cubic-bezier`, `ease`, `transition: all` en `100vh` zonder `100dvh`. Een nieuwe knopsoort komt in de `:is(...)`-lijst onderaan `app.css` (indrukken, sluier, uit). Een veldfout altijd via `veldFout(veld, tekst, { controle })` met `verplicht(tekst)` en `focusEersteFout(wortel)` uit `web/dom.js`, geen eigen fout-`<p>`. Tabtitel: `tabTitel` in `shared/start.js`, gezet in `toonMenu` (`app.js`).
 
 ## Valkuilen
 

@@ -123,6 +123,4 @@ body {
 
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
-}
+/* Minder beweging staat in beweging.css (AFW-1): vervagen blijft, de spinner draait door. */

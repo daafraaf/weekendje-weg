@@ -1,7 +1,7 @@
 // Stappen van een editie beheren (EDI-7, EDI-10, DDL-1): stap vooruit of terug met daarna de WhatsApp-tekst
 // van de nieuwe stap en de deadline verlengen (de enige datum; die van de stappen zijn vervallen). Alle tekst gaat via textContent (NFR-5).
 // STA-8: de stappenbalk staat in de schil en leest de editie uit de Sheet; na een stapwijziging vraagt bijStap hem opnieuw op.
-import { h, icoon } from '../dom.js';
+import { h, icoon, veldFout, verplicht } from '../dom.js';
 import { maakBeheerApi } from '../beheerapi.js';
 import { deelKnoppen } from '../delen.js';
 import { STAPNAMEN, volgendeStap, vorigeStap, stapWaarschuwingen, stapVraag } from '../../shared/stappen.js';
@@ -117,7 +117,7 @@ export function maakStappenBeheer({ sessie, params = {}, bijVerlopen, bijStap = 
       h('p', { class: 't-small t-sec' }, e.deadline ? `Graag ingevuld vóór ${datumLang(e.deadline.slice(0, 10))}. Invullen blijft open tot je naar ${STAPNAMEN.overzicht} gaat.` : 'Nog geen deadline.'),
       h('div', {}, h('label', { class: 'label', for: el.id }, 'Nieuwe deadline'), el),
       h('div', { class: 'dl-knoppen' }, h('button', { class: 'btn btn-primary', type: 'button', 'data-schrijft': true,
-        onclick: () => { if (!el.value) { melding.toon('Kies een nieuwe deadline.'); return; } bijwerken({ deadline: deadlineIso(el.value) }, 'De deadline is verlengd.'); } }, 'Deadline verlengen')));
+        onclick: () => { if (veldFout(el, verplicht('Kies een nieuwe deadline.')(el.value), { controle: verplicht('Kies een nieuwe deadline.') })) { el.focus(); return; } bijwerken({ deadline: deadlineIso(el.value) }, 'De deadline is verlengd.'); } }, 'Deadline verlengen')));
   }
 
   function teken() {

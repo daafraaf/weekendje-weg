@@ -1,6 +1,6 @@
 // Beheerlogin (TOE-5): bij eerste gebruik een wachtwoord kiezen, daarna elke keer inloggen.
 // Ontwerp: docs/design/Beheerlogin.dc.html. Alle tekst gaat via textContent (NFR-5).
-import { h, icoon } from '../dom.js';
+import { h, icoon, veldFout } from '../dom.js';
 import { maakApi } from '../api.js';
 import { scriptUrl } from '../sessie.js';
 import { tijdTekst } from './pincode.js';
@@ -85,8 +85,11 @@ export function maakBeheerlogin({ link, bijIngelogd, bijAnder, fetchFn }) {
     try {
       let r;
       if (modus === 'instellen') {
-        if (pw1.value.length < MIN_WACHTWOORD) { toonMelding(`Kies een wachtwoord van minimaal ${MIN_WACHTWOORD} tekens.`); return; }
-        if (pw1.value !== pw2.value) { toonMelding('De twee wachtwoorden zijn niet gelijk.'); return; }
+        // AFW-6: de fout onder het veld, de focus erop.
+        const pw1Fout = (w) => (w.length < MIN_WACHTWOORD ? `Kies een wachtwoord van minimaal ${MIN_WACHTWOORD} tekens.` : '');
+        const pw2Fout = (w) => (w !== pw1.value ? 'De twee wachtwoorden zijn niet gelijk.' : '');
+        if (veldFout(pw1, pw1Fout(pw1.value), { controle: pw1Fout })) { pw1.focus(); return; }
+        if (veldFout(pw2, pw2Fout(pw2.value), { controle: pw2Fout })) { pw2.focus(); return; }
         knop.disabled = true;
         r = await api.anroep('wachtwoordInstellen', { token: link.token, nieuw: pw1.value }, { schrijft: true });
       } else {

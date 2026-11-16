@@ -1,6 +1,6 @@
 // Beheerscherm: leden toevoegen, woonplaats wijzigen, inactief maken (GRP-5) en beheerlinks van anderen intrekken (TOE-14). Leden worden nooit verwijderd.
 // Alle tekst gaat via textContent (NFR-5).
-import { h, icoon } from '../dom.js';
+import { h, icoon, veldFout, verplicht } from '../dom.js';
 import { maakApi } from '../api.js';
 import { scriptUrl } from '../sessie.js';
 import { leesbareMelding } from '../foutteksten.js';
@@ -63,7 +63,7 @@ export function maakLeden({ sessie, uitloggen, bijVerlopen, fetchFn }) {
   });
   const voeg = h('button', { class: 'btn btn-ghost', type: 'button', 'data-schrijft': true }, icoon(PLUS, 20), 'Lid toevoegen');
   voeg.addEventListener('click', async () => {
-    if (!naam.value.trim()) { toonMelding('Vul een naam in.'); return; }
+    if (veldFout(naam, verplicht('Vul een naam in.')(naam.value), { controle: verplicht('Vul een naam in.') })) { naam.focus(); return; }
     await wijzig({ soort: 'toevoegen', voornaam: naam.value.trim(), woonplaats: plaats.value.trim() });
     if (melding.hidden) { naam.value = ''; plaats.value = ''; dubbel.hidden = true; naam.focus(); }
   });

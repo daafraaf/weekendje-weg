@@ -1,6 +1,6 @@
 // Wie neemt wat mee (MEE-1 t/m MEE-4): spullen, uit eigen keuken en boodschappen met de namen van wie ze meeneemt.
 // Ontwerp: docs/design/Meenemen.dc.html. Alle tekst, ook de ingevoerde itemnamen, gaat via textContent (NFR-5).
-import { h, icoon } from '../dom.js';
+import { h, icoon, veldFout, verplicht } from '../dom.js';
 import { kopMetHint } from '../components/hint.js';
 import { maakBeheerApi } from '../beheerapi.js';
 import { STAPNAMEN } from '../../shared/stappen.js';
@@ -122,7 +122,7 @@ export function maakMeenemen({ sessie, params = {}, wachtrij, bijVerlopen, fetch
     cat.addEventListener('change', () => { eigenKeuze = true; });
     naam.addEventListener('input', () => { if (!eigenKeuze) cat.value = stelCategorieVoor(naam.value); });
     const voegToe = async () => {
-      if (!naam.value.trim()) { melding.toon('Geef het item een naam.'); return; }
+      if (veldFout(naam, verplicht('Geef het item een naam.')(naam.value), { controle: verplicht('Geef het item een naam.') })) { naam.focus(); return; }
       const tekst = naam.value;
       // SYNC-8: na succes is het veld leeg (nieuw getekend); mislukt het, dan blijft de tekst staan.
       if (!await schrijf('itemOpslaan', { soort: sectie.soort, naam: tekst, categorie: cat.value }, `${tekst.trim()} staat op de lijst.`, sectie.soort)) {

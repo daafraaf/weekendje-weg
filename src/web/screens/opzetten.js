@@ -1,6 +1,6 @@
 // Opzetwizard voor de eigenaar (GRP-2, GRP-4, RON-5). Ontwerp: docs/design/Opzetwizard.dc.html.
 // Alle tekst gaat via textContent (NFR-5). Stappen: 0 rondleiding, 1 verbinden, 2 leden, 3 wachtwoord, 4 klaar.
-import { h, icoon } from '../dom.js';
+import { h, icoon, veldFout, focusEersteFout } from '../dom.js';
 import { maakApi, API_VERSIE, VEROUDERD_TEKST } from '../api.js';
 import { leesScriptUrl, scriptUrl, beheerlinkVan } from '../sessie.js';
 import { scriptUrl as googleUrl } from '../../shared/links.js';
@@ -48,10 +48,13 @@ export function maakOpzetten({ bijIngelogd, appAdres = () => `${location.origin}
     const el = h('input', { id, class: 'field', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', ...attrs });
     el.value = waarde;
     el.addEventListener('input', () => bijInvoer(el.value));
-    const fout = h('p', { class: 'hint fout', role: 'alert', hidden: true });
-    return { el, fout, blok: h('div', {}, h('label', { class: 'label', for: id }, label), el, fout) };
+    return { el, blok: h('div', {}, h('label', { class: 'label', for: id }, label), el) };
   }
-  const toonFout = (v, tekst) => { v.fout.textContent = tekst || ''; v.fout.hidden = !tekst; };
+  // AFW-6: de fout onder het veld; met een controle verdwijnt hij tijdens typen zodra de waarde klopt.
+  const toonFout = (v, tekst, controle) => veldFout(v.el, tekst, { controle });
+  const urlFout = (w) => leesScriptUrl(w).fout || '';
+  const codeFout = (w) => (normaliseer(w).length !== SETUPCODE_LENGTE ? `De setupcode heeft ${SETUPCODE_LENGTE} tekens. Kies in de Sheet Weekendje weg en Groep opzetten.` : '');
+  const naamFout = (w) => (w.trim() ? '' : 'Geef de groep een naam.');
 
   // Stap 0: rondleiding (RON-5).
   function rondleiding() {
@@ -78,7 +81,8 @@ export function maakOpzetten({ bijIngelogd, appAdres = () => `${location.origin}
     const formulier = h('form', { class: 'glass card binnen-kaart', novalidate: true }, url.blok, code.blok, naam.blok, algemeen, verder);
     if (s.focusNaam) { s.focusNaam = false; requestAnimationFrame(() => naam.el.focus()); }
     if (s.fouten) {
-      toonFout(url, s.fouten.url); toonFout(code, s.fouten.code); toonFout(naam, s.fouten.naam);
+      toonFout(url, s.fouten.url, urlFout); toonFout(code, s.fouten.code, codeFout); toonFout(naam, s.fouten.naam, naamFout);
+      if (s.fouten.url || s.fouten.code || s.fouten.naam) requestAnimationFrame(() => focusEersteFout(formulier));
       if (s.fouten.algemeen) { algemeen.hidden = false; algemeen.replaceChildren(meldingBlok(s.fouten.algemeen)); }
     }
     formulier.addEventListener('submit', async (e) => {
@@ -87,8 +91,8 @@ export function maakOpzetten({ bijIngelogd, appAdres = () => `${location.origin}
       const f = {};
       const r = leesScriptUrl(s.url);
       if (r.fout) f.url = r.fout;
-      if (normaliseer(s.code).length !== SETUPCODE_LENGTE) f.code = `De setupcode heeft ${SETUPCODE_LENGTE} tekens. Kies in de Sheet Weekendje weg en Groep opzetten.`;
-      if (!s.naam.trim()) f.naam = 'Geef de groep een naam.';
+      if (codeFout(s.code)) f.code = codeFout(s.code);
+      if (naamFout(s.naam)) f.naam = naamFout(s.naam);
       if (Object.keys(f).length) { s.fouten = f; teken(); return; }
       s.bezig = true;
       verder.disabled = true;
@@ -122,8 +126,8 @@ export function maakOpzetten({ bijIngelogd, appAdres = () => `${location.origin}
     const nw = veld('wz-lid-plaats', 'Woonplaats', { type: 'text', maxlength: '60' }, '', () => {});
     const voeg = () => {
       const voornaam = nn.el.value.trim();
-      if (!voornaam) { toonFout(nn, 'Vul een naam in.'); return; }
-      if (s.leden.length >= MAX_LEDEN) { toonFout(nn, `Een groep heeft hooguit ${MAX_LEDEN} leden.`); return; }
+      if (!voornaam) { toonFout(nn, 'Vul een naam in.', (w) => (w.trim() ? '' : 'Vul een naam in.')); nn.el.focus(); return; }
+      if (s.leden.length >= MAX_LEDEN) { toonFout(nn, `Een groep heeft hooguit ${MAX_LEDEN} leden.`); nn.el.focus(); return; }
       s.leden.push({ voornaam, woonplaats: nw.el.value.trim() });
       teken();
       document.getElementById('wz-lid-naam')?.focus();
@@ -167,8 +171,10 @@ export function maakOpzetten({ bijIngelogd, appAdres = () => `${location.origin}
     formulier.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (s.bezig) return;
-      if (s.pw1.length < MIN_WACHTWOORD) { toonFout(p1, `Kies een wachtwoord van minimaal ${MIN_WACHTWOORD} tekens.`); return; }
-      if (s.pw1 !== s.pw2) { toonFout(p2, 'De twee wachtwoorden zijn niet gelijk.'); return; }
+      const pw1Fout = (w) => (w.length < MIN_WACHTWOORD ? `Kies een wachtwoord van minimaal ${MIN_WACHTWOORD} tekens.` : '');
+      const pw2Fout = (w) => (w !== s.pw1 ? 'De twee wachtwoorden zijn niet gelijk.' : '');
+      if (toonFout(p1, pw1Fout(s.pw1), pw1Fout)) { p1.el.focus(); return; }
+      if (toonFout(p2, pw2Fout(s.pw2), pw2Fout)) { p2.el.focus(); return; }
       s.bezig = true;
       opzetten.disabled = true;
       try {

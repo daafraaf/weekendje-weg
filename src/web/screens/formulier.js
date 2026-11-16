@@ -3,7 +3,7 @@
 // Alle tekst gaat via textContent (NFR-5).
 import { tagsUitTekst } from '../../shared/tags.js';
 import { kopMetHint } from '../components/hint.js';
-import { h, icoon } from '../dom.js';
+import { h, icoon, veldFout } from '../dom.js';
 import { maakApi } from '../api.js';
 import { scriptUrl } from '../sessie.js';
 import { maakStand, pasAntwoordToe } from '../stand.js';
@@ -18,6 +18,8 @@ import { BUDGET_VERBLIJF, BUDGET_WEEKEND, REISTIJD, WOONPLAATS, VERBLIJF_WENSEN,
 
 const WAARSCHUWING = ['M12 4 2.8 19.5h18.4z', 'M12 10v4M12 17h.01'];
 const SLOT = ['M5 10.5h14v10H5z', 'M8 10.5V8a4 4 0 0 1 8 0v2.5'];
+// AFW-6: de fout van het veld Vertrek vanuit, '' als de woonplaats klopt of leeg is.
+const woonplaatsFout = (tekst) => (tekst.trim() && tekst.trim().length < WOONPLAATS.min ? `Vul een woonplaats in van ${WOONPLAATS.min} tot ${WOONPLAATS.max} tekens, of laat hem leeg.` : '');
 const WENS_KLEUR = { ja: ['ja', '✓'], lieverWel: ['mis', '~'], nee: ['nee', '✕'], maaktNietUit: ['neutraal', '·'] };
 
 // sessie: { scriptId, sessie, editieId }. bijVerlopen() sluit de sessie af.
@@ -68,9 +70,8 @@ export function maakFormulier({ sessie, wachtrij, bijVerlopen, fetchFn }) {
     if (k === 'woonplaats' && w !== null) {
       const plaats = w.trim();
       if (!plaats) w = null;
-      else if (plaats.length < WOONPLAATS.min) { toast.textContent = `Vul een woonplaats in van ${WOONPLAATS.min} tot ${WOONPLAATS.max} tekens, of laat hem leeg.`; return; }
+      else if (woonplaatsFout(plaats)) return; // AFW-6: de fout verschijnt bij het verlaten van het veld
     }
-    if (k === 'woonplaats') toast.textContent = '';
     stand.zet('antwoordZetten', { veld: k, waarde: w }, { sleutel: `veld:${k}`, editieId: g.editie.id });
   }
 
@@ -140,6 +141,7 @@ export function maakFormulier({ sessie, wachtrij, bijVerlopen, fetchFn }) {
     const plaats = h('input', { id: 'wp', class: 'field', type: 'text', maxlength: WOONPLAATS.max, autocomplete: 'off', readonly: lezen() });
     plaats.value = huidig.woonplaats || '';
     plaats.addEventListener('input', () => wijzig({ woonplaats: plaats.value }));
+    plaats.addEventListener('blur', () => { if (!lezen()) veldFout(plaats, woonplaatsFout(plaats.value), { controle: woonplaatsFout }); });
     const reistijd = kaart('Reistijd (optioneel)',
       maakSchuif({
         id: 'rt', label: 'Maximaal enkele reis', aantal: REISTIJD.max, tekstVan: (i) => `${i + 1} uur`, onder: `${REISTIJD.min} tot ${REISTIJD.max} uur`,

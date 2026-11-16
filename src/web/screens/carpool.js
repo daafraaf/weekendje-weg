@@ -1,6 +1,6 @@
 // Carpool (CAR-1, CAR-2): ritten met vrije plaatsen, meerijden en wie nog geen rit heeft; de organisator deelt iedereen in.
 // Ontwerp: docs/design/KamersCarpool.dc.html. Alle tekst, ook namen en plaatsen, gaat via textContent (NFR-5).
-import { h } from '../dom.js';
+import { h, veldFout, verplicht } from '../dom.js';
 import { maakBeheerApi } from '../beheerapi.js';
 import { STAPNAMEN } from '../../shared/stappen.js';
 import { RIT_GRENZEN as G } from '../../shared/kamers.js';
@@ -36,7 +36,7 @@ export function maakCarpool({ sessie, params = {}, bijVerlopen, fetchFn }) {
     const plaats = h('input', { class: 'field', type: 'text', maxlength: String(G.plaatsMax), value: rit ? rit.vertrekplaats : g.standaardPlaats, 'aria-label': 'Vertrekplaats', autocomplete: 'off', style: 'min-height:44px' });
     const vrij = h('input', { class: 'field', type: 'number', min: '1', max: String(G.vrijeMax), value: String(rit ? rit.vrijePlaatsen : 3), 'aria-label': 'Vrije plaatsen', style: 'min-height:44px' });
     const opslaan = () => {
-      if (!plaats.value.trim()) { melding.toon('Geef een vertrekplaats op.'); return; }
+      if (veldFout(plaats, verplicht('Geef een vertrekplaats op.')(plaats.value), { controle: verplicht('Geef een vertrekplaats op.') })) { plaats.focus(); return; }
       schrijf('ritOpslaan', { ...(rit ? { id: rit.id } : {}), vertrekplaats: plaats.value, vrijePlaatsen: Number(vrij.value) }, rit ? 'Je rit is aangepast.' : 'Je rit staat erbij.');
     };
     return h('section', { class: 'glass panel kk-nieuwe' },

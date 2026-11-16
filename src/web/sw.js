@@ -1,6 +1,6 @@
 // Service worker (RON-6): cachet alleen de app-schil, nooit gegevens van het script.
 const VERSIE = 'schil-1';
-const SCHIL = ['./', 'index.html', 'app.js', 'css/tokens.css', 'css/app.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const SCHIL = ['./', 'index.html', 'app.js', 'css/tokens.css', 'css/beweging.css', 'css/app.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSIE).then((c) => c.addAll(SCHIL)).then(() => self.skipWaiting()));

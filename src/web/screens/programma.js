@@ -1,6 +1,6 @@
 // Programma (PRG-1 t/m PRG-3): het weekend per dag op tijd, het punt van nu uitgelicht, voor de organisator ook beheren.
 // Ontwerp: docs/design/Programma.dc.html. Alle tekst, ook adressen en notities, gaat via textContent (NFR-5).
-import { h, icoon } from '../dom.js';
+import { h, icoon, veldFout, verplicht, focusEersteFout } from '../dom.js';
 import { maakBeheerApi } from '../beheerapi.js';
 import { STAPNAMEN } from '../../shared/stappen.js';
 import { kaartLink } from '../navigatie.js';
@@ -74,10 +74,16 @@ export function maakProgramma({ sessie, params = {}, bijVerlopen, fetchFn, nu = 
     const link = h('input', { class: 'field', type: 'url', maxlength: String(G.linkMax), value: p ? p.link : '', placeholder: 'https://', autocomplete: 'off', style: 'min-height:44px' });
     const notitie = h('input', { class: 'field', type: 'text', maxlength: String(G.notitieMax), value: p ? p.notitie : '', autocomplete: 'off', style: 'min-height:44px' });
     const opslaan = () => {
-      if (!titel.value.trim()) { melding.toon('Geef het programmapunt een titel.'); return; }
-      if (!begin.value) { melding.toon('Kies een begintijd.'); return; }
-      if (eind.value && eind.value <= begin.value) { melding.toon('Het eind ligt na het begin.'); return; }
-      if (link.value.trim() && !isHttpsLink(link.value.trim())) { melding.toon('Een link begint met https://.'); return; }
+      // AFW-6: elke fout onder zijn veld, de focus op de eerste.
+      const eindFout = (w) => (w && begin.value && w <= begin.value ? 'Het eind ligt na het begin.' : '');
+      const linkFout = (w) => (w.trim() && !isHttpsLink(w.trim()) ? 'Een link begint met https://.' : '');
+      const fouten = [
+        veldFout(titel, verplicht('Geef het programmapunt een titel.')(titel.value), { controle: verplicht('Geef het programmapunt een titel.') }),
+        veldFout(begin, verplicht('Kies een begintijd.')(begin.value), { controle: verplicht('Kies een begintijd.') }),
+        veldFout(eind, eindFout(eind.value), { controle: eindFout }),
+        veldFout(link, linkFout(link.value), { controle: linkFout }),
+      ];
+      if (fouten.some(Boolean)) { focusEersteFout(titel.closest('form')); return; }
       schrijf('programmaOpslaan', { ...(p ? { id: p.id } : {}), dag: dagKeuze.value, begin: begin.value, eind: eind.value, titel: titel.value, adres: adres.value, link: link.value, notitie: notitie.value },
         p ? 'Het programmapunt is aangepast.' : 'Het programmapunt is toegevoegd.');
     };

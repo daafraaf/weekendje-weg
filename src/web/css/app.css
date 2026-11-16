@@ -4,7 +4,7 @@
 html { background: var(--bg-bottom); }
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100vh; min-height: 100dvh; /* AFW-4: dvh volgt de adresbalk, vh is de terugval */
   font-family: var(--font);
   color: var(--text-primary);
   background: linear-gradient(to bottom, var(--bg-top), var(--bg-bottom)) fixed;
@@ -12,8 +12,8 @@ body {
 }
 button { font: inherit; color: inherit; cursor: pointer; }
 a { color: var(--accent); font-weight: 600; text-decoration: none; }
-a:hover { text-decoration: underline; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { a:hover { text-decoration: underline; } }
+:focus-visible { outline: var(--ui-focus-dikte) solid var(--focus); outline-offset: var(--ui-focus-afstand); }
 
 .glass {
   background: var(--glass-fill);
@@ -37,7 +37,7 @@ a:hover { text-decoration: underline; }
 .toast { display: flex; align-items: center; gap: 12px; border-radius: 18px; padding: 12px 14px; }
 
 /* Indeling: mobiel is één kolom met het menu onderaan, desktop heeft het menu links. */
-.schil { display: flex; flex-direction: column; gap: 12px; min-height: 100vh; padding: calc(12px + env(safe-area-inset-top)) 12px calc(104px + env(safe-area-inset-bottom)); }
+.schil { display: flex; flex-direction: column; gap: 12px; min-height: 100vh; min-height: 100dvh; padding: calc(12px + env(safe-area-inset-top)) 12px calc(104px + env(safe-area-inset-bottom)); }
 /* De wrappers voor balk en inhoud blijven onzichtbaar voor de indeling. */
 .balk-plek { display: contents; }
 .inhoud { width: 100%; max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
@@ -60,7 +60,7 @@ a:hover { text-decoration: underline; }
 /* NAV-4, BV-23: een klapicoon bij Afgelopen weekenden; het draait mee als de sectie open is. */
 .afgelopen > summary { list-style: none; gap: 8px; }
 .afgelopen > summary::-webkit-details-marker { display: none; }
-.afgelopen-pijl { display: inline-flex; transition: transform .2s; }
+.afgelopen-pijl { display: inline-flex; transition: transform var(--ui-dur-3) var(--ui-ease-uit); }
 .afgelopen[open] .afgelopen-pijl { transform: rotate(180deg); }
 .route-sluit { width: auto; }
 .sb-lijst { display: none; list-style: none; margin: 0; padding: 0; }
@@ -68,7 +68,7 @@ a:hover { text-decoration: underline; }
 .stappenbalk.open .sb-segmenten, .stappenbalk.open .sb-rij { display: none; }
 .sb-kop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sb-knop { width: var(--tap-min); height: var(--tap-min); flex: 0 0 auto; }
-.sb-knop svg { transition: transform .2s; }
+.sb-knop svg { transition: transform var(--ui-dur-3) var(--ui-ease-uit); }
 .stappenbalk.open .sb-knop svg { transform: rotate(180deg); }
 .sb-segmenten { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; list-style: none; margin: 2px 8px 10px 0; padding: 0; align-items: start; }
 .seg { height: 6px; border-radius: 3px; background: var(--line-strong); }
@@ -113,9 +113,9 @@ a:hover { text-decoration: underline; }
 .offline-melding { position: fixed; left: 12px; right: 12px; bottom: calc(104px + env(safe-area-inset-bottom)); z-index: 7; }
 .offline-melding .titel { display: block; font-weight: 650; }
 .offline-melding .ico { color: var(--nee); display: inline-flex; }
-.is-offline [data-schrijft] { opacity: .5; pointer-events: none; }
+.is-offline [data-schrijft] { opacity: var(--ui-uit-dekking); pointer-events: none; }
 /* Lader: zichtbaar tijdens laden en opslaan; schrijfknoppen zijn dan gedimd. */
-.is-bezig [data-schrijft] { opacity: .5; cursor: progress; }
+.is-bezig [data-schrijft] { opacity: var(--ui-uit-dekking); cursor: progress; }
 .lader { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 9; display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 999px; font-weight: 650; font-size: 15px; }
 .lader[hidden] { display: none; }
 .lader-draai { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid var(--accent-soft); border-top-color: var(--accent); animation: lader-draai .8s linear infinite; }
@@ -124,9 +124,11 @@ a:hover { text-decoration: underline; }
 /* Grote actie bezig: de knop zelf draait (SYNC-8). */
 [data-schrijft][aria-busy="true"] { opacity: 1; position: relative; }
 [data-schrijft][aria-busy="true"]::after { content: ""; display: inline-block; width: 14px; height: 14px; margin-left: 8px; vertical-align: -2px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: lader-draai .8s linear infinite; }
-/* De knop toont "Opslaan…" (BV-13, BV-35); een icoonknop wordt daarvoor even breder. */
-.icon-btn[aria-busy="true"] { width: auto; padding: 0 12px; white-space: nowrap; font-size: 14px; font-weight: 600; }
+/* De knop toont "Opslaan…" (BV-13, BV-35) en houdt zijn breedte (AFW-2): past de tekst niet, dan blijft alleen de spinner
+   zichtbaar en leest een schermlezer de tekst nog (app.js zet de breedte en de klasse bezig-smal). */
 .knop-bezig { white-space: nowrap; }
+.bezig-smal .knop-bezig { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+[data-schrijft].bezig-smal[aria-busy="true"]::after { margin-left: 0; }
 
 /* Synchronisatie: één rustige indicator in de kopregel (SYNC-4) en de melding na terugdraaien (SYNC-5). */
 .sync { display: inline-flex; align-items: center; gap: 8px; margin: 0 12px 0 0; min-height: var(--tap-min); color: var(--text-secondary); font-weight: 550; }
@@ -150,7 +152,7 @@ a:hover { text-decoration: underline; }
 .profiel-menu[hidden] { display: none; }
 .profiel-rol { padding: 6px 12px 2px; margin: 0; }
 .profiel-item { display: flex; align-items: center; width: 100%; min-height: var(--tap-min); padding: 0 12px; border: 0; border-radius: 14px; background: transparent; color: var(--text-primary); font: inherit; font-size: 15px; font-weight: 550; text-align: left; text-decoration: none; }
-.profiel-item:hover { background: var(--accent-soft); }
+@media (hover: hover) and (pointer: fine) { .profiel-item:hover { background: var(--accent-soft); } }
 
 /* Vraagteken met hint (NAV-7) */
 .hint-kop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -215,7 +217,7 @@ a:hover { text-decoration: underline; }
 .binnen-kop p { max-width: 290px; }
 .binnen-kaart { gap: 16px; }
 .kies-blok { display: flex; flex-direction: column; gap: 6px; }
-.field { width: 100%; min-height: 50px; padding: 0 14px; border-radius: var(--radius-field); border: 1px solid var(--line-strong); background: var(--surface-solid); font: inherit; font-size: 15px; color: var(--text-primary); }
+.field { width: 100%; min-height: 50px; padding: 0 14px; border-radius: var(--radius-field); border: 1px solid var(--line-strong); background: var(--surface-solid); font: inherit; font-size: 16px; color: var(--text-primary); } /* AFW-3: vanaf 16 px zoomt Safari niet in */
 .label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 6px; padding: 0; }
 .hint { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; color: var(--text-secondary); margin: 6px 0 0; min-height: 18px; }
 .hint.herkend { color: var(--ja); font-weight: 600; }
@@ -223,11 +225,10 @@ a:hover { text-decoration: underline; }
 .pin-groep { border: 0; padding: 0; margin: 0; min-width: 0; }
 .pin { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .pin input { width: 100%; height: 58px; border-radius: 14px; border: 1.5px solid var(--line-strong); background: var(--surface-solid); text-align: center; font-size: 24px; font-weight: 700; color: var(--text-primary); }
-.pin-groep:disabled .pin input { opacity: .5; }
+.pin-groep:disabled .pin input { opacity: var(--ui-uit-dekking); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 20px; border-radius: 16px; border: 0; font-weight: 650; font-size: 16px; width: 100%; }
 .btn-primary { background: var(--accent); color: var(--on-accent); }
 .btn-ghost { background: var(--accent-soft); color: var(--accent); }
-.btn[disabled] { opacity: .45; cursor: not-allowed; }
 .melding-fout { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 16px; background: var(--nee-soft); }
 .melding-fout .ico { color: var(--nee); display: inline-flex; flex: 0 0 auto; }
 .melding-fout p { margin: 0; }
@@ -280,8 +281,11 @@ a:hover { text-decoration: underline; }
 .dl-info { display: flex; gap: 12px; align-items: flex-start; }
 .dl-info .ico { color: var(--nee); display: inline-flex; flex: 0 0 auto; }
 
+/* AFW-1: met minder beweging zetten de tokens in beweging.css de duur kort en de drukschaal op 1; vervagen blijft. Wat draait
+   of verschuift staat hier stil. De spinner (lader-draai) draait door, want hij zegt dat er iets gebeurt. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .afgelopen-pijl, .sb-knop svg { transition: none; }
+  .swipe-duw .blad .mcal { animation: none; }
 }
 
 /* Kalender (KAL-1 t/m KAL-4, KAL-7) */
@@ -318,7 +322,7 @@ a:hover { text-decoration: underline; }
 .dc.vak { background: var(--zand); color: var(--text-primary); }
 .dc.fd { box-shadow: inset 0 0 0 1.5px var(--feest); color: var(--text-primary); font-weight: 700; }
 .dc.fd:not(.vak) { background: var(--feest-soft); }
-.band { grid-column: span 3; position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 1px; min-height: 44px; padding: 3px 0 2px; border-radius: 11px; border: 0; font: inherit; cursor: pointer; font-variant-numeric: tabular-nums; transition: background .15s ease; }
+.band { grid-column: span 3; position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 1px; min-height: 44px; padding: 3px 0 2px; border-radius: 11px; border: 0; font: inherit; cursor: pointer; font-variant-numeric: tabular-nums; }
 .band .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 13px; font-weight: 700; line-height: 14px; }
 .band .bd { text-align: center; }
 .band .bd.o { opacity: .6; font-weight: 500; }
@@ -330,7 +334,6 @@ a:hover { text-decoration: underline; }
 .b-nee { background: var(--nee); color: var(--on-nee); }
 .b-leeg { background: transparent; color: var(--text-primary); box-shadow: inset 0 0 0 1.5px var(--leeg); }
 .b-leeg.vak { background: var(--zand); box-shadow: none; }
-.band:hover { filter: brightness(1.06); }
 .mn { margin: 6px 4px 0; font-size: 12px; line-height: 16px; color: var(--text-secondary); }
 .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 4px; align-items: end; }
 .strip .col { display: flex; flex-direction: column; gap: 3px; align-items: stretch; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; border-radius: 9px; }
@@ -356,7 +359,7 @@ a:hover { text-decoration: underline; }
   .strip button.col { min-height: 44px; padding: 4px 2px 2px; cursor: pointer; }
   .strip .col.cur { box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-soft); }
   .strip .col.cur .ml { color: var(--accent); }
-  .swipe-duw .blad .mcal { animation: ww-duw 1.1s cubic-bezier(.3, .7, .4, 1) 1; }
+  .swipe-duw .blad .mcal { animation: ww-duw var(--ww-duw-duur) var(--ww-duw-ease) 1; }
 }
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
   .swipe-nieuw .swipe-tekst { display: block; margin: 0 4px 4px; font-size: 13px; color: var(--text-secondary); }
@@ -373,7 +376,7 @@ a:hover { text-decoration: underline; }
 .drie button[aria-pressed="true"].mis { background: var(--mis); border-color: var(--mis); color: var(--on-mis); }
 .drie button[aria-pressed="true"].nee { background: var(--nee); border-color: var(--nee); color: var(--on-nee); }
 .drie button[aria-pressed="true"].neutraal { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.drie button[disabled] { opacity: .6; cursor: default; }
+.drie button[disabled] { cursor: default; }
 .wens { display: flex; flex-direction: column; gap: 8px; }
 .wens-naam { font-weight: 600; }
 .form-onder { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border-radius: 22px; padding: 12px 14px 12px 16px; }
@@ -514,7 +517,7 @@ textarea.field { min-height: 88px; padding: 12px 14px; resize: vertical; }
 .acc-rang { display: flex; gap: 8px; align-items: center; }
 .acc-rang button { min-width: var(--tap-min); min-height: var(--tap-min); border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface-solid); font: inherit; font-weight: 700; font-size: 16px; color: var(--text-primary); cursor: pointer; }
 .acc-rang button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.acc-rang button:disabled { cursor: default; opacity: .6; }
+.acc-rang button:disabled { cursor: default; }
 .acc-verrassing { align-items: center; text-align: center; }
 .acc-verrassing .acc-cadeau { font-size: 40px; line-height: 48px; margin: 0; }
 .chip-ja { background: var(--ja-soft); color: var(--text-primary); }
@@ -607,3 +610,28 @@ a.btn, a.start-rij { text-decoration: none; }
 .ron-knoppen { display: flex; gap: 10px; margin-top: 8px; }
 .ron-knoppen .btn-ghost { flex: 1 1 0; }
 .ron-knoppen .btn-primary { flex: 2 1 0; }
+
+/* AFW-2: elke knop reageert binnen 100 ms (docs/ui/interactie.md §1). Indrukken schaalt naar --ui-druk-schaal met een sluier
+   van de tekstkleur; hover alleen met een muis, anders blijft de kleur hangen na een tik; uit op --ui-uit-dekking zonder
+   hover of schaal. De sluier ligt als achtergrondbeeld over de eigen kleur, zodat elke knopsoort hem zonder eigen regel krijgt. */
+:is(.btn, .btn-plain, .icon-btn, .segm button, .drie button, .band, .menu a, .tabs .tab, .profiel-knop, .profiel-item, .hint-knop, .tag-x, .acc-rang button) {
+  transition: transform var(--ui-dur-1) var(--ui-ease-uit), background-color var(--ui-dur-2) var(--ui-ease-uit), color var(--ui-dur-2) var(--ui-ease-uit), opacity var(--ui-dur-2) var(--ui-ease-uit);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.btn, .btn-plain, .icon-btn, .segm button, .drie button, .band, .menu a, .tabs .tab, .profiel-knop, .profiel-item, .hint-knop, .tag-x, .acc-rang button):not(:disabled, [aria-disabled="true"]):hover { background-image: linear-gradient(var(--ui-sluier-hover), var(--ui-sluier-hover)); }
+}
+:is(.btn, .btn-plain, .icon-btn, .segm button, .drie button, .band, .menu a, .tabs .tab, .profiel-knop, .profiel-item, .hint-knop, .tag-x, .acc-rang button):not(:disabled, [aria-disabled="true"]):active { transform: scale(var(--ui-druk-schaal)); background-image: linear-gradient(var(--ui-sluier-druk), var(--ui-sluier-druk)); }
+:is(.btn, .btn-plain, .icon-btn, .segm button, .drie button, .band, .menu a, .tabs .tab, .profiel-knop, .profiel-item, .hint-knop, .tag-x, .acc-rang button):is(:disabled, [aria-disabled="true"]) { opacity: var(--ui-uit-dekking); cursor: not-allowed; transform: none; background-image: none; }
+
+/* AFW-3: elk invoerveld minstens 16 px (de pinvakjes hebben 24 px in hun eigen regel). */
+input, select, textarea { font-size: 16px; }
+
+/* AFW-6: de fouttekst onder een veld (veldFout in dom.js). Hij klapt open via grid-template-rows, zodat er geen vaste
+   hoogte nodig is en de rest meeschuift in plaats van te springen. */
+.veld-fout { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--ui-dur-2) var(--ui-ease-weg), opacity var(--ui-dur-2) var(--ui-ease-weg); }
+/* Openen in --ui-dur-3, dichtgaan sneller (beweging.md §2). */
+.veld-fout[data-open] { grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows var(--ui-dur-3) var(--ui-ease-uit), opacity var(--ui-dur-3) var(--ui-ease-uit); }
+.veld-fout > span { min-height: 0; overflow: hidden; }
+.veld-fout p { margin: 6px 0 0; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--nee); }
+.field[aria-invalid="true"] { border-color: var(--nee); }

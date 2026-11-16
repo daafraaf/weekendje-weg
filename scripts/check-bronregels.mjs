@@ -60,11 +60,31 @@ function controleerCode(rel, regels, out) {
   });
 }
 
+// AFW-1, AFW-4: beweging alleen via de tokens van beweging.css. In elke stijl geen `transition: all` en geen 100vh zonder
+// 100dvh erna; in app.css geen losse duur, kromme of easing-woord, behalve de spinner (lader-draai).
+export const BEWEGING_BESTAND = 'src/web/css/app.css';
+export function controleerCss(rel, bron, out) {
+  const zonderCommentaar = bron.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
+  zonderCommentaar.split(/\r?\n/).forEach((tekst, i) => {
+    const meld = (regel) => out.push({ file: rel, line: i + 1, regel, tekst: tekst.trim().slice(0, 80) });
+    if (/\btransition(-property)?\s*:\s*all\b/.test(tekst)) meld('transition: all');
+    const vh = tekst.search(/\b100vh\b/);
+    if (vh >= 0 && !/\b100dvh\b/.test(tekst.slice(vh))) meld('100vh zonder 100dvh erna');
+    if (rel !== BEWEGING_BESTAND || /\blader-draai\b/.test(tekst)) return;
+    if (/(?<![\w.-])\d*\.?\d+m?s\b/.test(tekst)) meld('losse duur buiten de tokens');
+    const kaal = tekst.replace(/var\([^)]*\)/g, '');
+    if (/\bcubic-bezier\s*\(|\blinear\s*\(/.test(kaal)) meld('losse kromme buiten de tokens');
+    else if (/\b(transition|animation)/.test(kaal) && /\b(ease(-in-out|-in|-out)?|linear)\b(?!-)/.test(kaal)) meld('losse kromme buiten de tokens');
+  });
+}
+
 export async function checkBronregels(root) {
   const out = [];
   for (const top of ['src', 'scripts', 'test', 'data']) {
     for await (const { full, rel } of walk(path.join(root, top), root)) {
-      const regels = (await readFile(full, 'utf8')).split(/\r?\n/);
+      const bron = await readFile(full, 'utf8');
+      const regels = bron.split(/\r?\n/);
+      if (rel.startsWith('src/') && rel.endsWith('.css')) controleerCss(rel, bron, out);
       if (rel.startsWith('src/') && !rel.endsWith('.json')) controleerCode(rel, regels, out);
       if (SECRET_SKIP.has(rel)) continue;
       regels.forEach((tekst, i) => {

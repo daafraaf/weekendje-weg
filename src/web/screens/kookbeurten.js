@@ -1,6 +1,6 @@
 // Kookbeurten (KOK-1 t/m KOK-4): maaltijden met koks, ingrediënten en de eetwensen voor de koks.
 // Ontwerp: docs/design/Kookbeurten.dc.html. Alle tekst, ook de ingevoerde namen, gaat via textContent (NFR-5).
-import { h, icoon } from '../dom.js';
+import { h, icoon, veldFout, verplicht } from '../dom.js';
 import { kopMetHint } from '../components/hint.js';
 import { maakBeheerApi } from '../beheerapi.js';
 import { STAPNAMEN } from '../../shared/stappen.js';
@@ -45,7 +45,7 @@ export function maakKookbeurten({ sessie, params = {}, bijVerlopen, fetchFn }) {
   function ingredient(m) {
     const naam = h('input', { class: 'field', type: 'text', 'aria-label': `Ingrediënt voor ${m.naam.toLowerCase()}`, placeholder: 'Bijvoorbeeld champignons, 500 gram', maxlength: '60', autocomplete: 'off', style: 'min-height:44px' });
     const voegToe = async () => {
-      if (!naam.value.trim()) { melding.toon('Geef het ingrediënt een naam.'); return; }
+      if (veldFout(naam, verplicht('Geef het ingrediënt een naam.')(naam.value), { controle: verplicht('Geef het ingrediënt een naam.') })) { naam.focus(); return; }
       await schrijf('itemOpslaan', { soort: 'boodschap', naam: naam.value, maaltijdId: m.id }, `${naam.value.trim()} staat op de boodschappenlijst.`);
     };
     naam.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); voegToe(); } });
