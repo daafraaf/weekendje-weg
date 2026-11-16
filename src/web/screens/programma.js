@@ -8,6 +8,8 @@ import { isHttpsLink } from '../../shared/accommodatie.js';
 import { datumLang, dagVan } from '../../shared/datums.js';
 import { DAGEN, DAGNAMEN, DAGEN_KORT, PROGRAMMA_GRENZEN as G, dagDatum, dagVanDatum, puntenVanDag, uitgelicht } from '../../shared/maaltijden.js';
 import { editieKeuze, foutMelding } from './voortgang.js';
+import { maakSkelet } from '../components/skelet.js';
+import { maakFout } from '../components/fout.js';
 
 const PLUS = ['M12 5v14M5 12h14'];
 const EXTERN = ['M14 4h6v6', 'M20 4 11 13', 'M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'];
@@ -143,15 +145,17 @@ export function maakProgramma({ sessie, params = {}, bijVerlopen, fetchFn, nu = 
 
   async function laad() {
     const r = await anroep('scherm', { naam: 'programma' }, false);
-    if (!r) { if (!g) zet(kop(), melding.el); return; }
+    await laden.klaar();
+    if (!r) { if (!g) zet(kop(), maakFout({ fout: melding.tekst(), opnieuw: begin })); return; } // AFW-14
     g = r;
     if (r.editie) editieId = r.editie.id;
     if (!dag) dag = kiesDag();
     teken();
   }
 
-  zet(h('p', { class: 't-body t-sec' }, 'Laden…'), melding.el);
-  laad();
+  let laden = null; // AFW-11
+  function begin() { melding.toon(''); laden = maakSkelet('lijst'); zet(laden.el, melding.el); laad(); }
+  begin();
   return wortel;
 }
 

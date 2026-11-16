@@ -3,6 +3,8 @@
 // Sheet met data-schrijft (SYNC-8). Alle tekst gaat via textContent (NFR-5).
 import { h, icoon, veldFout, focusEersteFout } from '../dom.js';
 import { maakBeheerApi } from '../beheerapi.js';
+import { maakSkelet } from '../components/skelet.js';
+import { maakFout } from '../components/fout.js';
 import { STAPNAMEN } from '../../shared/stappen.js';
 import { DEELVORMEN, DEELVORM_NAMEN, ACC_GRENZEN, isHttpsLink, heleEuro, beddenTekst, beddenFout } from '../../shared/accommodatie.js';
 import { invoerTekst, leesBedrag } from '../../shared/geld.js';
@@ -190,7 +192,8 @@ export function maakAccommodatieBeheer({ sessie, params = {}, bijVerlopen, fetch
 
   async function laad() {
     const r = await anroep('scherm', { naam: 'accommodaties' }, false);
-    if (!r) { if (!g) zet(h('p', { class: 't-body t-sec' }, 'Laden mislukt.'), melding.el); return; }
+    await laden.klaar();
+    if (!r) { if (!g) zet(maakFout({ fout: melding.tekst(), opnieuw: begin })); return; } // AFW-14
     g = r;
     if (r.editie) editieId = r.editie.id;
     teken();
@@ -198,7 +201,8 @@ export function maakAccommodatieBeheer({ sessie, params = {}, bijVerlopen, fetch
 
   if (uitstel) { const af = uitstel.bij((e) => { if (!wortel.isConnected && g) { af(); return; } if (e.soort === 'uitgevoerd' || e.soort === 'mislukt') laad(); }); }
 
-  zet(h('p', { class: 't-body t-sec' }, 'Laden…'), melding.el);
-  laad();
+  let laden = null; // AFW-11
+  function begin() { melding.toon(''); laden = maakSkelet('lijst'); zet(laden.el, melding.el); laad(); }
+  begin();
   return wortel;
 }

@@ -306,6 +306,10 @@ a { color: var(--accent); font-weight: 600; text-decoration: none; }
 .st-nee { background: var(--nee); color: var(--on-nee); }
 .st-leeg { border: 1.5px dashed var(--leeg); color: var(--text-secondary); background: transparent; }
 .st-sm { width: 24px; height: 24px; border-radius: 8px; font-size: 13px; }
+/* AFW-16: lange tekst breekt nooit uit zijn vak; koppen breken gebalanceerd; een naam zonder opmaak kapt na twee regels af (de volledige tekst staat in title). */
+.inhoud { overflow-wrap: anywhere; }
+h1, h2, h3, .t-title, .t-h2, .t-h3 { text-wrap: balance; }
+.rij-naam:not(:has(> *)) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-width: 0; }
 .t-h3 { font-size: 17px; line-height: 22px; font-weight: 650; margin: 0; }
 .t-num { font-variant-numeric: tabular-nums; }
 .kal { display: flex; flex-direction: column; gap: 14px; min-width: 0; max-width: 100%; }
@@ -473,7 +477,7 @@ textarea.field { min-height: 88px; padding: 12px 14px; resize: vertical; }
 
 /* Posten en verdeling (GELD-1 t/m GELD-7) */
 .segm { display: flex; padding: 4px; border-radius: 15px; gap: 4px; background: var(--line); }
-.segm button { flex: 1 1 0; min-height: 42px; border: 0; border-radius: 11px; background: transparent; font: inherit; font-weight: 600; font-size: 15px; color: var(--text-primary); cursor: pointer; }
+.segm button { flex: 1 1 0; min-height: var(--tap-min); border: 0; border-radius: 11px; background: transparent; font: inherit; font-weight: 600; font-size: 15px; color: var(--text-primary); cursor: pointer; }
 .segm button[aria-pressed="true"] { background: var(--surface-solid); box-shadow: 0 1px 3px rgba(19, 32, 45, .12); color: var(--accent); }
 .segm button:disabled { cursor: default; }
 .verdeelinvoer, .verdeel-rijen { display: flex; flex-direction: column; gap: 10px; }
@@ -542,8 +546,13 @@ textarea.field { min-height: 88px; padding: 12px 14px; resize: vertical; }
 .mee-tekst { flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .mee-chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .mee-claim { display: inline-flex; align-items: center; }
-.mee-weg { min-height: 28px; padding: 0 6px; }
-.mee-knoppen { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.mee-weg { min-width: var(--tap-min); min-height: var(--tap-min); padding: 0; margin: -8px -10px; } /* AFW-12: 44 px tikdoel, de rij blijft 28 px hoog door de negatieve marge */
+.veld-label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.kk-nieuw { flex-wrap: wrap; }
+.kk-nieuw .veld-label { flex: 1 1 120px; }
+.mee-knoppen .veld-label { flex: 0 1 auto; max-width: 100%; }
+.mee-knoppen select { max-width: 100%; text-overflow: ellipsis; } /* AFW-16: een naam van 40 tekens in de keuzelijst */
+.mee-knoppen { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; min-width: 0; max-width: 100%; }
 .mee-toewijzen { width: auto; max-width: 100%; min-width: 0; flex: 0 1 auto; }
 .mee-leeg { padding: 14px; }
 .mee-nieuw { gap: 8px; }
@@ -556,7 +565,7 @@ textarea.field { min-height: 88px; padding: 12px 14px; resize: vertical; }
 .bd-invoer { display: flex; flex-direction: column; gap: 12px; }
 .bd-invoer .btn { align-self: flex-start; }
 .bd-rij { padding-right: 6px; }
-.bd-vink { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; min-width: 0; cursor: pointer; }
+.bd-vink { flex: 1 1 auto; min-height: var(--tap-min); display: flex; align-items: center; gap: 12px; min-width: 0; cursor: pointer; }
 .bd-tekst { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .bd-labels { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .bd-labels:empty { display: none; }
@@ -636,6 +645,13 @@ a.btn, a.start-rij { text-decoration: none; }
 :is(.btn, .btn-plain, .icon-btn, .segm button, .drie button, .band, .menu a, .tabs .tab, .profiel-knop, .profiel-item, .hint-knop, .tag-x, .acc-rang button):not(:disabled, [aria-disabled="true"]):active { transform: scale(var(--ui-druk-schaal)); background-image: linear-gradient(var(--ui-sluier-druk), var(--ui-sluier-druk)); }
 :is(.btn, .btn-plain, .icon-btn, .segm button, .drie button, .band, .menu a, .tabs .tab, .profiel-knop, .profiel-item, .hint-knop, .tag-x, .acc-rang button):is(:disabled, [aria-disabled="true"]) { opacity: var(--ui-uit-dekking); cursor: not-allowed; transform: none; background-image: none; }
 
+/* AFW-12: rijen die openen reageren zoals knoppen, maar alleen met de sluier en zonder schaal (interactie.md §6). */
+:is(.post-rij, .detail-knop, .strip button.col) { transition: background-color var(--ui-dur-2) var(--ui-ease-uit); -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) and (pointer: fine) {
+  :is(.post-rij, .detail-knop, .strip button.col):hover { background-image: linear-gradient(var(--ui-sluier-hover), var(--ui-sluier-hover)); }
+}
+:is(.post-rij, .detail-knop, .strip button.col):active { background-image: linear-gradient(var(--ui-sluier-druk), var(--ui-sluier-druk)); }
+
 /* AFW-3: elk invoerveld minstens 16 px (de pinvakjes hebben 24 px in hun eigen regel). */
 input, select, textarea { font-size: 16px; }
 
@@ -687,3 +703,6 @@ input, select, textarea { font-size: 16px; }
 .klap { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--ui-dur-3) var(--ui-ease-uit), opacity var(--ui-dur-2) var(--ui-ease-uit); }
 .klap > * { overflow: hidden; min-height: 0; }
 .klap[data-dicht] { grid-template-rows: 0fr; opacity: 0; }
+
+/* Fouttoestand van een scherm (AFW-14) */
+.laad-fout { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }

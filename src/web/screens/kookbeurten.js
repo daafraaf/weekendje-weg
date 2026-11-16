@@ -1,12 +1,14 @@
 // Kookbeurten (KOK-1 t/m KOK-4): maaltijden met koks, ingrediënten en de eetwensen voor de koks.
 // Ontwerp: docs/design/Kookbeurten.dc.html. Alle tekst, ook de ingevoerde namen, gaat via textContent (NFR-5).
-import { h, icoon, veldFout, verplicht } from '../dom.js';
+import { h, icoon, veldFout, verplicht, metLabel } from '../dom.js';
 import { kopMetHint } from '../components/hint.js';
 import { maakBeheerApi } from '../beheerapi.js';
 import { STAPNAMEN } from '../../shared/stappen.js';
 import { datumLang } from '../../shared/datums.js';
 import { DAGEN, DAGNAMEN, SOORTEN, SOORT_NAMEN, MAALTIJD_GRENZEN } from '../../shared/maaltijden.js';
 import { editieKeuze, foutMelding } from './voortgang.js';
+import { maakSkelet } from '../components/skelet.js';
+import { maakFout } from '../components/fout.js';
 
 const PLUS = ['M12 5v14M5 12h14'];
 const SLOT = ['M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2', 'M8 10.5V8a4 4 0 0 1 8 0v2.5'];
@@ -51,14 +53,14 @@ export function maakKookbeurten({ sessie, params = {}, bijVerlopen, fetchFn }) {
     naam.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); voegToe(); } });
     return h('div', { class: 'kk-ingredient' },
       m.ingredienten.length ? h('div', { class: 'kk-tags', 'aria-label': `Ingrediënten voor ${m.naam.toLowerCase()}` }, m.ingredienten.map((i) => h('span', { class: 'tag', 'data-ingredient': i.id }, i.naam))) : null,
-      g.definitief || g.alleenLezen ? null : h('div', { class: 'row kk-nieuw' }, naam,
+      g.definitief || g.alleenLezen ? null : h('div', { class: 'row kk-nieuw' }, metLabel('Ingrediënt', naam),
         h('button', { class: 'icon-btn mee-plus', type: 'button', 'data-schrijft': true, 'aria-label': `Ingrediënt voor ${m.naam.toLowerCase()} toevoegen`, onclick: voegToe }, icoon(PLUS, 20))));
   }
 
   // KOK-1: de organisator past de omschrijving aan.
   function beheer(m) {
     const veld = h('input', { class: 'field', type: 'text', 'aria-label': `Omschrijving ${m.naam.toLowerCase()}`, maxlength: String(MAALTIJD_GRENZEN.omschrijvingMax), value: m.omschrijving, placeholder: 'Wat wordt het?', style: 'min-height:44px' });
-    return h('div', { class: 'row kk-nieuw' }, veld,
+    return h('div', { class: 'row kk-nieuw' }, metLabel('Omschrijving', veld),
       h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'data-schrijft': true, 'aria-label': `Omschrijving ${m.naam.toLowerCase()} opslaan`,
         onclick: () => schrijf('maaltijdOpslaan', { id: m.id, dag: m.dag, soort: m.soort, omschrijving: veld.value }, `${m.naam} is aangepast.`) }, 'Opslaan'));
   }
@@ -97,7 +99,7 @@ export function maakKookbeurten({ sessie, params = {}, bijVerlopen, fetchFn }) {
     const omschrijving = h('input', { class: 'field', type: 'text', 'aria-label': 'Omschrijving van de nieuwe maaltijd', maxlength: String(MAALTIJD_GRENZEN.omschrijvingMax), placeholder: 'Wat wordt het?', style: 'min-height:44px' });
     return h('section', { class: 'glass panel kk-nieuwe' },
       h('h2', { class: 't-h3' }, 'Maaltijd toevoegen'),
-      h('div', { class: 'mee-velden' }, dagKeuze, soortKeuze, omschrijving),
+      h('div', { class: 'mee-velden' }, metLabel('Dag', dagKeuze), metLabel('Soort', soortKeuze), metLabel('Omschrijving', omschrijving)),
       h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'data-schrijft': true, style: 'align-self:flex-start',
         onclick: () => schrijf('maaltijdOpslaan', { dag: dagKeuze.value, soort: soortKeuze.value, omschrijving: omschrijving.value }, 'De maaltijd is toegevoegd.') }, icoon(PLUS, 18), 'Maaltijd toevoegen'));
   }
@@ -118,13 +120,15 @@ export function maakKookbeurten({ sessie, params = {}, bijVerlopen, fetchFn }) {
 
   async function laad() {
     const r = await anroep('scherm', { naam: 'kookbeurten' }, false);
-    if (!r) { if (!g) zet(kop(), melding.el); return; }
+    await laden.klaar();
+    if (!r) { if (!g) zet(kop(), maakFout({ fout: melding.tekst(), opnieuw: begin })); return; } // AFW-14
     g = r;
     if (r.editie) editieId = r.editie.id;
     teken();
   }
 
-  zet(h('p', { class: 't-body t-sec' }, 'Laden…'), melding.el);
-  laad();
+  let laden = null; // AFW-11
+  function begin() { melding.toon(''); laden = maakSkelet('lijst'); zet(laden.el, melding.el); laad(); }
+  begin();
   return wortel;
 }

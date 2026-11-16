@@ -7,6 +7,7 @@ import { deelKnoppen } from '../delen.js';
 import { STAPNAMEN } from '../../shared/stappen.js';
 import { datumKort, datumLang } from '../../shared/datums.js';
 import { herinneringTekst } from '../../shared/whatsapp.js';
+import { zetEditieInUrl } from '../editie-url.js';
 
 const WAARSCHUWING = ['M12 4 2.8 19.5h18.4z', 'M12 10v4M12 17h.01'];
 
@@ -17,14 +18,14 @@ export function editieKeuze(edities, editieId, bijKeuze, id = 'ed-keuze') {
   if (lijst.length < 2) return null;
   const s = h('select', { id, class: 'field' }, lijst.map((e) => h('option', { value: e.id }, e.titel)));
   s.value = editieId;
-  s.addEventListener('change', () => bijKeuze(s.value));
+  s.addEventListener('change', () => { zetEditieInUrl(s.value); bijKeuze(s.value); }); // AFW-15, AAN-103
   return h('div', {}, h('label', { class: 'label', for: id }, 'Editie'), s);
 }
 
 export function foutMelding() {
   const tekst = h('p', { class: 't-small' });
   const el = h('div', { class: 'melding-fout', role: 'alert', hidden: true }, h('span', { class: 'ico' }, icoon(WAARSCHUWING, 22)), tekst);
-  return { el, toon: (t) => { tekst.textContent = t || ''; el.hidden = !t; } };
+  return { el, toon: (t) => { tekst.textContent = t || ''; el.hidden = !t; }, tekst: () => tekst.textContent };
 }
 
 export function maakVoortgang({ sessie, params = {}, bijVerlopen, fetchFn }) {

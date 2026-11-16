@@ -67,7 +67,7 @@ export function maakBinnenkomen({ link: beginLink = null, startTekst = '', bijIn
   const bijwerkenLater = () => bijwerken();
   const pin = maakPinVelden({ legenda: 'Je pincode, zes cijfers', label: (n) => `Cijfer ${n}`, eersteAutocomplete: 'one-time-code', bijWijziging: bijwerkenLater });
   const herhaling = maakPinVelden({ legenda: 'Herhaal je pincode', label: (n) => `Herhaling ${n}`, eersteAutocomplete: 'off', bijWijziging: bijwerkenLater });
-  const voornaam = h('input', { id: 'kies-voornaam', class: 'field', type: 'text', autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false', maxlength: '80', 'aria-describedby': 'kies-voornaam-uitleg', ...NEGEER });
+  const voornaam = h('input', { id: 'kies-voornaam', class: 'field', type: 'text', autocomplete: 'given-name', autocapitalize: 'words', spellcheck: 'false', maxlength: '80', 'aria-describedby': 'kies-voornaam-uitleg', ...NEGEER });
   voornaam.addEventListener('input', bijwerkenLater);
   const kiesBlok = h('div', { class: 'kies-blok' },
     h('h2', { class: 't-h2' }, 'Kies je pincode'),

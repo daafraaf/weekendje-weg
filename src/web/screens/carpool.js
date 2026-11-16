@@ -1,10 +1,12 @@
 // Carpool (CAR-1, CAR-2): ritten met vrije plaatsen, meerijden en wie nog geen rit heeft; de organisator deelt iedereen in.
 // Ontwerp: docs/design/KamersCarpool.dc.html. Alle tekst, ook namen en plaatsen, gaat via textContent (NFR-5).
-import { h, veldFout, verplicht } from '../dom.js';
+import { h, veldFout, verplicht, metLabel } from '../dom.js';
 import { maakBeheerApi } from '../beheerapi.js';
 import { STAPNAMEN } from '../../shared/stappen.js';
 import { RIT_GRENZEN as G } from '../../shared/kamers.js';
 import { editieKeuze, foutMelding } from './voortgang.js';
+import { maakSkelet } from '../components/skelet.js';
+import { maakFout } from '../components/fout.js';
 import { verwijderMetOngedaan } from '../components/melding.js';
 
 const plekken = (n) => `${n} ${n === 1 ? 'plek' : 'plekken'}`;
@@ -42,7 +44,7 @@ export function maakCarpool({ sessie, params = {}, bijVerlopen, fetchFn, uitstel
     };
     return h('section', { class: 'glass panel kk-nieuwe' },
       h('h2', { class: 't-h3' }, rit ? 'Rit aanpassen' : 'Rit aanbieden'),
-      h('div', { class: 'mee-velden' }, plaats, vrij),
+      h('div', { class: 'mee-velden' }, metLabel('Vertrekplaats', plaats), metLabel('Vrije plaatsen', vrij)),
       h('div', { class: 'prg-acties' },
         h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'data-schrijft': true, onclick: opslaan }, rit ? 'Opslaan' : 'Rit aanbieden'),
         rit ? h('button', { class: 'btn btn-plain btn-sm', type: 'button', onclick: () => { wijzig = ''; teken(); } }, 'Annuleren') : null));
@@ -87,7 +89,7 @@ export function maakCarpool({ sessie, params = {}, bijVerlopen, fetchFn, uitstel
   function indeler(p) {
     const open = g.ritten.filter((r) => r.vrij > 0);
     const keuze = h('select', { class: 'field', 'aria-label': `Rit voor ${p.naam}`, style: 'min-height:44px' }, open.map((r) => h('option', { value: r.id }, `${r.bestuurder.naam} (${r.vrij} vrij)`)));
-    return h('span', { class: 'mee-knoppen' }, keuze,
+    return h('span', { class: 'mee-knoppen' }, metLabel('Rit', keuze),
       h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'data-schrijft': true, disabled: open.length ? false : true, 'aria-label': `${p.naam} indelen`,
         onclick: () => schrijf('meerijden', { ritId: keuze.value, deelnemerId: p.deelnemerId }, `${p.naam} is ingedeeld.`) }, 'Indelen'));
   }
@@ -119,7 +121,8 @@ export function maakCarpool({ sessie, params = {}, bijVerlopen, fetchFn, uitstel
 
   async function laad() {
     const r = await anroep('scherm', { naam: 'carpool' }, false);
-    if (!r) { if (!g) zet(kop(), melding.el); return; }
+    await laden.klaar();
+    if (!r) { if (!g) zet(kop(), maakFout({ fout: melding.tekst(), opnieuw: begin })); return; } // AFW-14
     g = r;
     if (r.editie) editieId = r.editie.id;
     teken();
@@ -127,7 +130,8 @@ export function maakCarpool({ sessie, params = {}, bijVerlopen, fetchFn, uitstel
 
   if (uitstel) { const af = uitstel.bij((e) => { if (!wortel.isConnected && g) { af(); return; } if (e.soort === 'uitgevoerd' || e.soort === 'mislukt') laad(); }); }
 
-  zet(h('p', { class: 't-body t-sec' }, 'Laden…'), melding.el);
-  laad();
+  let laden = null; // AFW-11
+  function begin() { melding.toon(''); laden = maakSkelet('lijst'); zet(laden.el, melding.el); laad(); }
+  begin();
   return wortel;
 }

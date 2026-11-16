@@ -140,7 +140,7 @@ export function maakFormulier({ sessie, wachtrij, bijVerlopen, fetchFn }) {
         waarde: index(BUDGET_WEEKEND, huidig.budgetWeekend), alleenLezen: lezen(), bijWijziging: (i) => wijzig({ budgetWeekend: bovengrens(BUDGET_WEEKEND, i) }),
       }));
 
-    const plaats = h('input', { id: 'wp', class: 'field', type: 'text', maxlength: WOONPLAATS.max, autocomplete: 'off', readonly: lezen() });
+    const plaats = h('input', { id: 'wp', class: 'field', type: 'text', maxlength: WOONPLAATS.max, autocomplete: 'address-level2', readonly: lezen() });
     plaats.value = huidig.woonplaats || '';
     plaats.addEventListener('input', () => wijzig({ woonplaats: plaats.value }));
     plaats.addEventListener('blur', () => { if (!lezen()) veldFout(plaats, woonplaatsFout(plaats.value), { controle: woonplaatsFout }); });

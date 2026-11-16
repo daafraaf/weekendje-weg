@@ -2,6 +2,8 @@
 // Alle tekst gaat via textContent (NFR-5).
 import { h, icoon } from '../dom.js';
 import { maakBeheerApi } from '../beheerapi.js';
+import { maakSkelet } from '../components/skelet.js';
+import { maakFout } from '../components/fout.js';
 import { BLOKKEN_NAMEN } from '../../shared/editie.js';
 import { LIJSTEN_NAMEN, LIJST_MAX, LABEL_MAX } from '../../shared/lijsten.js';
 
@@ -31,7 +33,8 @@ export function maakLijstenBeheer({ sessie, params = {}, bijVerlopen, fetchFn })
 
   async function laad() {
     const r = await anroep('scherm', { naam: 'beheer' }, false);
-    if (!r) return false;
+    await laden.klaar();
+    if (!r) { if (!gegevens) wortel.replaceChildren(maakFout({ fout: meldingTekst.textContent, opnieuw: begin })); return false; } // AFW-14
     gegevens = r;
     if (!gegevens.edities.some((e) => e.id === editieId)) editieId = gegevens.edities.length ? gegevens.edities[gegevens.edities.length - 1].id : '';
     neemOver();
@@ -105,7 +108,8 @@ export function maakLijstenBeheer({ sessie, params = {}, bijVerlopen, fetchFn })
   }
 
   const zet = (...k) => wortel.replaceChildren(...k.flat().filter((x) => x != null && x !== false));
-  wortel.append(h('p', { class: 't-body t-sec' }, 'Laden…'), melding);
-  laad();
+  let laden = null; // AFW-11
+  function begin() { toonMelding(''); laden = maakSkelet('lijst'); wortel.replaceChildren(laden.el, melding); laad(); }
+  begin();
   return wortel;
 }

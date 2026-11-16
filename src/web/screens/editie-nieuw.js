@@ -2,6 +2,8 @@
 // Alle tekst gaat via textContent (NFR-5).
 import { h, icoon, veldFout, verplicht, focusEersteFout } from '../dom.js';
 import { maakBeheerApi } from '../beheerapi.js';
+import { maakSkelet } from '../components/skelet.js';
+import { maakFout } from '../components/fout.js';
 import { BLOKKEN_STANDAARD, BLOKKEN_NAMEN, MAANDEN_STANDAARD, MAANDNAMEN, deadlineIso, nieuweEditieVoorstel } from '../../shared/editie.js';
 
 const WAARSCHUWING = ['M12 4 2.8 19.5h18.4z', 'M12 10v4M12 17h.01'];
@@ -136,7 +138,13 @@ export function maakEditieNieuw({ sessie, params = {}, bijVerlopen, bijKlaar, fe
       formulier);
   }
 
-  wortel.append(h('p', { class: 't-body t-sec' }, 'Laden…'), melding);
-  anroep('scherm', { naam: 'beheer' }, false).then((g) => { if (g) teken(g); });
+  async function laad() {
+    const g = await anroep('scherm', { naam: 'beheer' }, false);
+    await laden.klaar();
+    if (g) teken(g); else wortel.replaceChildren(maakFout({ fout: meldingTekst.textContent, opnieuw: begin })); // AFW-14
+  }
+  let laden = null; // AFW-11
+  function begin() { toonMelding(''); laden = maakSkelet('lijst'); wortel.replaceChildren(laden.el, melding); laad(); }
+  begin();
   return wortel;
 }

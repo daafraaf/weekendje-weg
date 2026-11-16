@@ -9,6 +9,8 @@ import { euro } from '../../shared/geld.js';
 import { betaalverzoekTekst } from '../../shared/whatsapp.js';
 import { editieKeuze, foutMelding } from './voortgang.js';
 import { maakAfrekenTabs } from '../components/tabs.js';
+import { maakSkelet } from '../components/skelet.js';
+import { maakFout } from '../components/fout.js';
 
 const VINK = ['m5 12.5 4.5 4.5L19 7.5'];
 const SLOT = ['M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2', 'M8 10.5V8a4 4 0 0 1 8 0v2.5'];
@@ -130,13 +132,15 @@ export function maakAfrekening({ sessie, params = {}, bijVerlopen, fetchFn }) {
 
   async function laad() {
     const r = await anroep('scherm', { naam: 'afrekening' }, false);
-    if (!r) { teken(); return; }
+    await laden.klaar();
+    if (!r) { if (!g) zet(maakFout({ fout: melding.tekst(), opnieuw: begin })); return; } // AFW-14
     g = r;
     if (r.editie) editieId = r.editie.id;
     teken();
   }
 
-  zet(h('p', { class: 't-body t-sec' }, 'Laden…'), melding.el);
-  laad();
+  let laden = null; // AFW-11
+  function begin() { melding.toon(''); laden = maakSkelet('lijst'); zet(laden.el, melding.el); laad(); }
+  begin();
   return wortel;
 }

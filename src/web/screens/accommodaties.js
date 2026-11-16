@@ -8,6 +8,8 @@ import { heleEuro, isHttpsLink, beddenTekst, maxRang, tikRang } from '../../shar
 import { maakStand, pasTop3Toe } from '../stand.js';
 import { namenLijst } from '../../shared/whatsapp.js';
 import { editieKeuze, foutMelding } from './voortgang.js';
+import { maakSkelet } from '../components/skelet.js';
+import { maakFout } from '../components/fout.js';
 import { maakKomtIn } from '../components/komtin.js';
 import { weekendLang } from './overzicht.js';
 
@@ -170,8 +172,9 @@ export function maakAccommodaties({ sessie, params = {}, wachtrij, bijVerlopen, 
   async function laad() {
     let dicht = false;
     const r = await anroep('scherm', { naam: 'accommodaties' }, false, { bijGesloten: () => { dicht = true; } });
+    await laden.klaar();
     if (dicht) { zet(kop(), maakKomtIn('accommodatie', 'De accommodaties verschijnen als de organisator deze stap opent.')); return; } // NAV-10
-    if (!r) { if (!g) zet(kop(), melding.el); return; }
+    if (!r) { if (!g) zet(kop(), maakFout({ fout: melding.tekst(), opnieuw: begin })); return; } // AFW-14
     if (r.editie) editieId = r.editie.id;
     g = stand ? stand.zetBevestigd(r) : r;
     teken();
@@ -181,7 +184,8 @@ export function maakAccommodaties({ sessie, params = {}, wachtrij, bijVerlopen, 
   const bijZicht = () => { if (!wortel.isConnected && g) { document.removeEventListener('visibilitychange', bijZicht); return; } if (document.visibilityState === 'visible' && g) laad(); };
   document.addEventListener('visibilitychange', bijZicht);
 
-  zet(h('p', { class: 't-body t-sec' }, 'Laden…'), melding.el);
-  laad();
+  let laden = null; // AFW-11
+  function begin() { melding.toon(''); laden = maakSkelet('lijst'); zet(laden.el, melding.el); laad(); }
+  begin();
   return wortel;
 }

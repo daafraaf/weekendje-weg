@@ -1,10 +1,12 @@
 // Kamers (KMR-1): kamers met bewoners en de wens voor een eigen kamer; de organisator maakt kamers en deelt in.
 // Ontwerp: docs/design/KamersCarpool.dc.html. Alle tekst, ook namen, gaat via textContent (NFR-5).
-import { h, icoon, veldFout, verplicht } from '../dom.js';
+import { h, icoon, veldFout, verplicht, metLabel } from '../dom.js';
 import { maakBeheerApi } from '../beheerapi.js';
 import { STAPNAMEN } from '../../shared/stappen.js';
 import { KAMER_GRENZEN as G, eigenKamerLabel } from '../../shared/kamers.js';
 import { editieKeuze, foutMelding } from './voortgang.js';
+import { maakSkelet } from '../components/skelet.js';
+import { maakFout } from '../components/fout.js';
 import { verwijderMetOngedaan } from '../components/melding.js';
 
 const PLUS = ['M12 5v14M5 12h14'];
@@ -41,7 +43,7 @@ export function maakKamers({ sessie, params = {}, bijVerlopen, fetchFn, uitstel 
   function kamerBeheer(k) {
     const naam = h('input', { class: 'field', type: 'text', value: k.naam, maxlength: String(G.naamMax), 'aria-label': `Naam van ${k.naam}`, style: 'min-height:44px' });
     const plaatsen = h('input', { class: 'field', type: 'number', min: '1', max: String(G.slaapplaatsenMax), value: String(k.slaapplaatsen), 'aria-label': `Slaapplaatsen van ${k.naam}`, style: 'min-height:44px' });
-    return h('div', { class: 'row kk-nieuw' }, naam, plaatsen,
+    return h('div', { class: 'row kk-nieuw' }, metLabel('Naam', naam), metLabel('Plaatsen', plaatsen),
       h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'data-schrijft': true, 'aria-label': `${k.naam} opslaan`,
         onclick: () => schrijf('kamersOpslaan', { id: k.id, naam: naam.value, slaapplaatsen: Number(plaatsen.value) }, `${naam.value.trim() || k.naam} is aangepast.`) }, 'Opslaan'),
       h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'aria-label': `${k.naam} verwijderen`, onclick: (e) => verwijder(k, e.currentTarget) }, 'Verwijderen'));
@@ -66,7 +68,7 @@ export function maakKamers({ sessie, params = {}, bijVerlopen, fetchFn, uitstel 
   function indeler(p) {
     const open = g.kamers.filter((k) => k.vrij > 0);
     const keuze = h('select', { class: 'field', 'aria-label': `Kamer voor ${p.naam}`, style: 'min-height:44px' }, open.map((k) => h('option', { value: k.id }, `${k.naam} (${k.vrij} vrij)`)));
-    return h('span', { class: 'mee-knoppen' }, keuze,
+    return h('span', { class: 'mee-knoppen' }, metLabel('Kamer', keuze),
       h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'data-schrijft': true, disabled: open.length ? false : true, 'aria-label': `${p.naam} indelen`,
         onclick: () => schrijf('kamerIndelen', { deelnemerId: p.deelnemerId, kamerId: keuze.value }, `${p.naam} is ingedeeld.`) }, 'Indelen'));
   }
@@ -86,7 +88,7 @@ export function maakKamers({ sessie, params = {}, bijVerlopen, fetchFn, uitstel 
     const plaatsen = h('input', { class: 'field', type: 'number', min: '1', max: String(G.slaapplaatsenMax), value: '2', 'aria-label': 'Slaapplaatsen van de nieuwe kamer', style: 'min-height:44px' });
     return h('section', { class: 'glass panel kk-nieuwe' },
       h('h2', { class: 't-h3' }, 'Kamer toevoegen'),
-      h('div', { class: 'mee-velden' }, naam, plaatsen),
+      h('div', { class: 'mee-velden' }, metLabel('Naam van de kamer', naam), metLabel('Slaapplaatsen', plaatsen)),
       h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'data-schrijft': true, style: 'align-self:flex-start',
         onclick: () => (naam.value.trim() ? schrijf('kamersOpslaan', { naam: naam.value, slaapplaatsen: Number(plaatsen.value) }, 'De kamer is toegevoegd.') : (veldFout(naam, 'Geef de kamer een naam.', { controle: verplicht('Geef de kamer een naam.') }), naam.focus())) }, icoon(PLUS, 18), 'Kamer toevoegen'));
   }
@@ -108,7 +110,8 @@ export function maakKamers({ sessie, params = {}, bijVerlopen, fetchFn, uitstel 
 
   async function laad() {
     const r = await anroep('scherm', { naam: 'kamers' }, false);
-    if (!r) { if (!g) zet(kop(), melding.el); return; }
+    await laden.klaar();
+    if (!r) { if (!g) zet(kop(), maakFout({ fout: melding.tekst(), opnieuw: begin })); return; } // AFW-14
     g = r;
     if (r.editie) editieId = r.editie.id;
     teken();
@@ -117,7 +120,8 @@ export function maakKamers({ sessie, params = {}, bijVerlopen, fetchFn, uitstel 
   // Na het uitvoeren (of mislukken) van een verwijdering staat de indeling opnieuw uit de Sheet in beeld.
   if (uitstel) { const af = uitstel.bij((e) => { if (!wortel.isConnected && g) { af(); return; } if (e.soort === 'uitgevoerd' || e.soort === 'mislukt') laad(); }); }
 
-  zet(h('p', { class: 't-body t-sec' }, 'Laden…'), melding.el);
-  laad();
+  let laden = null; // AFW-11
+  function begin() { melding.toon(''); laden = maakSkelet('lijst'); zet(laden.el, melding.el); laad(); }
+  begin();
   return wortel;
 }

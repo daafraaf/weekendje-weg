@@ -9,8 +9,25 @@ export function h(tag, attrs = {}, ...kinderen) {
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
     else el.setAttribute(k, v === true ? '' : String(v));
   }
+  if (tag === 'input' || tag === 'textarea') veldStandaard(el, attrs);
   el.append(...kinderen.flat().filter((k) => k != null && k !== false));
   return el;
+}
+
+// AFW-13: elk tekstveld zegt wat erin hoort. Zonder eigen keuze geldt autocomplete="off" (vrije tekst) en krijgt een
+// getalveld inputmode="numeric"; datum, tijd, keuzevakjes en schuiven hebben hun eigen toetsenbord of kiezer.
+const ZONDER_STANDAARD = new Set(['checkbox', 'radio', 'range', 'hidden', 'button', 'submit', 'file']);
+function veldStandaard(el, attrs) {
+  const type = (attrs.type || 'text').toLowerCase();
+  if (ZONDER_STANDAARD.has(type)) return;
+  if (!('autocomplete' in attrs)) el.setAttribute('autocomplete', 'off');
+  if (type === 'number' && !('inputmode' in attrs)) el.setAttribute('inputmode', 'numeric');
+}
+
+// AFW-12: een veld met een zichtbaar label; in een dichte rij een klein label boven het veld (t-small). De aria-label van
+// het veld blijft, zodat een lijst met herhaalde velden per rij een eigen naam houdt voor de schermlezer.
+export function metLabel(tekst, veld) {
+  return h('label', { class: 'veld-label' }, h('span', { class: 't-small t-sec' }, tekst), veld);
 }
 
 // BV-02, STA-9: replaceChildren zet null, undefined en false om in tekst; vervang laat ze weg, net als h().

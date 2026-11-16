@@ -3,6 +3,8 @@
 // Alle tekst gaat via textContent (NFR-5).
 import { h, icoon } from '../dom.js';
 import { maakBeheerApi } from '../beheerapi.js';
+import { maakSkelet } from '../components/skelet.js';
+import { maakFout } from '../components/fout.js';
 import { datumKort } from '../../shared/datums.js';
 import { BUDGET_VERBLIJF, BUDGET_WEEKEND, VERBLIJF_WENSEN, indexVanBovengrens, schijfTekst } from '../../shared/antwoorden.js';
 import { WENSBLOKKEN } from '../../shared/lijsten.js';
@@ -122,10 +124,13 @@ export function maakDetail({ sessie, params = {}, bijVerlopen, fetchFn }) {
 
   async function laad() {
     const r = await anroep('scherm', { naam: 'overzicht' }, false);
-    if (r) teken(r);
+    await laden.klaar();
+    if (r) { getekend = true; teken(r); } else if (!getekend) zet(maakFout({ fout: melding.tekst(), opnieuw: begin })); // AFW-14
   }
 
-  zet(h('p', { class: 't-body t-sec' }, 'Laden…'), melding.el);
-  laad();
+  let laden = null; // AFW-11
+  let getekend = false;
+  function begin() { melding.toon(''); laden = maakSkelet('lijst'); zet(laden.el, melding.el); laad(); }
+  begin();
   return wortel;
 }

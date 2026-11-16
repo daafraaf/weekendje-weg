@@ -3,6 +3,8 @@
 // STA-8: de stappenbalk staat in de schil en leest de editie uit de Sheet; na een stapwijziging vraagt bijStap hem opnieuw op.
 import { h, icoon, veldFout, verplicht } from '../dom.js';
 import { maakBeheerApi } from '../beheerapi.js';
+import { maakSkelet } from '../components/skelet.js';
+import { maakFout } from '../components/fout.js';
 import { deelKnoppen } from '../delen.js';
 import { STAPNAMEN, volgendeStap, vorigeStap, stapWaarschuwingen, stapVraag } from '../../shared/stappen.js';
 import { lokaalNu } from './programma.js';
@@ -32,13 +34,14 @@ export function maakStappenBeheer({ sessie, params = {}, bijVerlopen, bijStap = 
 
   async function laad() {
     const r = await anroep('scherm', { naam: 'beheer' }, false);
-    if (!r) return;
+    if (!r) { await laden.klaar(); if (!gegevens) zet(maakFout({ fout: melding.tekst(), opnieuw: begin })); return; } // AFW-14
     gegevens = r;
     if (!gegevens.edities.some((e) => e.id === editieId)) editieId = gegevens.edities.length ? gegevens.edities[gegevens.edities.length - 1].id : '';
     stand = editieId ? await anroep('scherm', { naam: 'start' }, false) : null;
     // §7.12.4 (BV-28): rond de stap Accommodatie telt het aantal opties mee voor bericht en bevestiging.
     const e = editie();
     acc = e && ['overzicht', 'voorbereiding'].includes(e.stap) ? await anroep('scherm', { naam: 'accommodaties' }, false) : null;
+    await laden.klaar();
     teken();
   }
 
@@ -143,7 +146,8 @@ export function maakStappenBeheer({ sessie, params = {}, bijVerlopen, bijStap = 
       deadline(e));
   }
 
-  zet(h('p', { class: 't-body t-sec' }, 'Laden…'), melding.el);
-  laad();
+  let laden = null; // AFW-11
+  function begin() { melding.toon(''); laden = maakSkelet('lijst'); zet(laden.el, melding.el); laad(); }
+  begin();
   return wortel;
 }

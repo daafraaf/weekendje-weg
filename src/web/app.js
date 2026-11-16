@@ -391,6 +391,28 @@ function houdTegen(e) {
 document.addEventListener('click', houdTegen, true);
 document.addEventListener('submit', houdTegen, true);
 
+// AFW-16: een naam die langer is dan zijn vak (of dertig tekens telt) krijgt de volledige tekst als title, ook als hij
+// pas later in beeld komt. Eén rondgang per beeldscherm-update; het zetten van title is geen wijziging van de inhoud.
+let titelPlan = 0;
+function zetTitels() {
+  titelPlan = 0;
+  for (const el of document.querySelectorAll('.inhoud .rij-naam')) {
+    if (el.hasAttribute('title') || el.children.length) continue;
+    const tekst = (el.textContent || '').trim();
+    if (tekst.length >= 30 || el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) el.setAttribute('title', tekst);
+  }
+}
+new MutationObserver(() => { if (!titelPlan) titelPlan = requestAnimationFrame(zetTitels); }).observe(document.body, { childList: true, subtree: true });
+
+// AFW-13: het schermtoetsenbord dekt het onderste deel van het scherm. Op een aanraakscherm schuift het veld met focus
+// (en dus de knop eronder) naar het midden, nadat het toetsenbord is opgekomen. Zonder animatie.
+const VELD_MET_TOETSENBORD = 'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]), textarea';
+document.addEventListener('focusin', (e) => {
+  const veld = e.target;
+  if (!(veld instanceof Element) || !veld.matches(VELD_MET_TOETSENBORD) || !matchMedia('(pointer: coarse)').matches) return;
+  setTimeout(() => { if (veld.isConnected && document.activeElement === veld) veld.scrollIntoView({ block: 'center', behavior: 'instant' }); }, 300);
+});
+
 const soortNu = () => { const s = leesSessie(localStorage); return s ? s.soort : undefined; };
 
 // STA-8: de stap heeft één bron, de editie in de Sheet. De schil houdt één stand (stap, titel,

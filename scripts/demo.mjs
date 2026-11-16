@@ -18,8 +18,9 @@ const MAX_BODY = 4096;
 // Eén demo-omgeving: de nepbackend met de seed van de gekozen stap, of leeg voor de opzetwizard.
 // zonderPin: Sanne heeft in editie 2027 nog geen pincode en kiest hem zelf via haar link (TOE-17).
 export const KIEST_ZELF = 'Sanne';
-function maakOmgeving({ stap = 'invullen', leeg = false, zonderPin = false } = {}) {
-  const demo = maakVolledigeDemo({ stap, zonderPin: zonderPin ? [KIEST_ZELF] : [] });
+// groot: de grote demo van AFW-16 (30 deelnemers, lange namen, 200 items, 150 uitgaven).
+function maakOmgeving({ stap = 'invullen', leeg = false, zonderPin = false, groot = false } = {}) {
+  const demo = maakVolledigeDemo({ stap, zonderPin: zonderPin ? [KIEST_ZELF] : [], groot });
   const nep = maakNepApi({ seed: leeg ? {} : demo.seed });
   const personen = [];
   if (!leeg) {
@@ -32,8 +33,8 @@ function maakOmgeving({ stap = 'invullen', leeg = false, zonderPin = false } = {
   return { demo, nep, personen, stap, zonderPin };
 }
 
-export function startDemo({ port = 0, host = '127.0.0.1', dir = path.join(root, 'dist', 'demo') } = {}) {
-  let omgeving = maakOmgeving();
+export function startDemo({ port = 0, host = '127.0.0.1', dir = path.join(root, 'dist', 'demo'), groot = false } = {}) {
+  let omgeving = maakOmgeving({ groot });
   const statisch = maakStatisch(dir);
   const json = (res, antwoord) => { res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(antwoord)); };
   const stand = () => ({ scriptId: omgeving.demo.scriptId, stap: omgeving.stap, personen: omgeving.personen });
@@ -53,15 +54,15 @@ export function startDemo({ port = 0, host = '127.0.0.1', dir = path.join(root, 
       let keuze = {};
       try { keuze = JSON.parse(body); } catch { /* onbekend: terugzetten */ }
       if (keuze.leeg === true) {
-        omgeving = maakOmgeving({ leeg: true });
+        omgeving = maakOmgeving({ leeg: true, groot });
         return json(res, { scriptId: omgeving.demo.scriptId, code: omgeving.nep.setupcode() });
       }
-      omgeving = maakOmgeving({ stap: STAPPEN.includes(keuze.stap) ? keuze.stap : 'invullen', zonderPin: keuze.zonderPin === true });
+      omgeving = maakOmgeving({ stap: STAPPEN.includes(keuze.stap) ? keuze.stap : 'invullen', zonderPin: keuze.zonderPin === true, groot });
       json(res, stand());
     });
   });
   return new Promise((resolve) => {
-    server.listen(port, host, () => resolve({ server, url: `http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${server.address().port}`, port: server.address().port, zet: (o) => { omgeving = maakOmgeving(o); }, nep: () => omgeving.nep }));
+    server.listen(port, host, () => resolve({ server, url: `http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${server.address().port}`, port: server.address().port, zet: (o) => { omgeving = maakOmgeving({ groot, ...o }); }, nep: () => omgeving.nep }));
   });
 }
 
@@ -72,8 +73,10 @@ export function netwerkAdressen() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const lan = process.argv.includes('--lan');
+  const groot = process.argv.includes('--groot'); // AFW-16
   await build();
-  const { port } = await startDemo({ port: Number(process.env.DEMO_PORT) || 4180, host: lan ? '0.0.0.0' : '127.0.0.1' });
+  const { port } = await startDemo({ port: Number(process.env.DEMO_PORT) || 4180, host: lan ? '0.0.0.0' : '127.0.0.1', groot });
+  if (groot) console.log('Grote demo: 30 deelnemers, lange namen, 200 items en 150 uitgaven.');
   console.log(`Testmodus: http://127.0.0.1:${port}/#/demo`);
   if (lan) {
     for (const ip of netwerkAdressen()) console.log(`Op je telefoon (zelfde wifi): http://${ip}:${port}/#/demo`);

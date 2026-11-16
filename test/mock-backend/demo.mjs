@@ -27,7 +27,8 @@ const idMaker = () => {
 // Spec §11: groep Studievrienden, zes leden, editie 2026 (afgerond) en editie 2027 in de gekozen `stap`.
 // Wat bij een stap hoort ("vanaf") geldt ook voor alle latere stappen.
 // zonderPin: voornamen die in editie 2027 nog geen pincode hebben en hem zelf kiezen (TOE-17); standaard niemand.
-export function maakVolledigeDemo({ stap = 'invullen', zonderPin = [] } = {}) {
+// groot: de grote demo van AFW-16 (30 deelnemers, een naam van 40 tekens, een accommodatienaam van 80 tekens, 200 items, 150 uitgaven).
+export function maakVolledigeDemo({ stap = 'invullen', zonderPin = [], groot = false } = {}) {
   if (!STAPPEN.includes(stap)) throw new Error(`onbekende stap ${stap}`);
   const f = volledig;
   const id = idMaker();
@@ -158,11 +159,61 @@ export function maakVolledigeDemo({ stap = 'invullen', zonderPin = [] } = {}) {
     // Open en betaalde betalingen: de eerste voorgestelde betalingen zijn al gedaan.
     for (let i = 0; i < af.betaaldAantal; i += 1) betaal(e27, voorstel(e27, ids)[0], `2027-05-2${5 + i}T09:00:00Z`);
   }
+  if (groot) vulGroot({ seed, e27, ids, id, f, links, aangemaakt });
   for (const tab of Object.keys(seed)) if (!seed[tab].length) delete seed[tab];
   return {
     seed, scriptId: f.scriptId, pin: f.pin, namen: DEMO_NAMEN, links, deelnemerIds: { 2026: ids26, 2027: ids },
     tokens: { 2026: e26.tokens, 2027: e27.tokens }, ledenIds: Object.fromEntries(lidVan),
   };
+}
+
+// AFW-16: maakt van editie 2027 een editie met veel en lange gegevens, om te zien dat geen scherm breekt. De extra deelnemers
+// krijgen de pincode van de demo en een token 'groot-<n>'; hun links staan achteraan in links[2027].
+export const GROOT = {
+  deelnemers: 30, items: 200, uitgaven: 150,
+  langeNaam: 'Maximiliaan-Alexander van der Heijden-Sm', // 40 tekens
+  langeAccommodatie: 'Landgoed De Oude Hooizolder aan het Water met de Zeven Slaapkamers, Sauna en Grote Tuin, Dwingeloo', // opgevuld tot 80 tekens hieronder
+};
+function vulGroot({ seed, e27, ids, id, f, links, aangemaakt }) {
+  const editie = seed.Edities.find((e) => e.id === e27.id);
+  const alle = Object.values(ids);
+  const extra = GROOT.deelnemers - alle.length;
+  for (let i = 0; i < extra; i += 1) {
+    const voornaam = i === 0 ? GROOT.langeNaam : `Gast ${String(i + 1).padStart(2, '0')}`;
+    const lidId = `lidGroot${String(i + 1).padStart(8, '0')}`;
+    const dId = `dlnGroot${String(i + 1).padStart(8, '0')}`;
+    const token = `groot-${i + 1}-${'x'.repeat(24)}`;
+    const pinSalt = maakSalt(nodeRandom);
+    seed.Leden.push({ id: lidId, voornaam, woonplaats: i % 3 ? 'Groningen' : 'Sint Nicolaasga-aan-de-Friese-Meren', actief: true });
+    seed.Deelnemers.push({ id: dId, editieId: e27.id, lidId, rol: 'deelnemer', tokenHash: hashToken(nodeSha256, token), pinSalt, pinHash: hashGeheim(nodeSha256, f.pin, pinSalt), afgehaakt: false, ingevuld: false, ingevuldOp: '' });
+    ids[voornaam] = dId;
+    links[2027].push({ naam: voornaam, fragment: `#b=${f.scriptId}&t=${token}` });
+  }
+  const iedereen = Object.values(ids);
+  seed.Accommodaties = seed.Accommodaties || [];
+  seed.Accommodaties.push({ id: 'accGroot00000001', editieId: e27.id, naam: GROOT.langeAccommodatie.slice(0, 80).padEnd(80, '.'), plaats: 'Dwingeloo', link: 'https://voorbeeld.nl/groot', prijsTotaal: 1380000, notitie: 'Een heel lange omschrijving '.repeat(8).trim(), versie: 1, bedden: 30, eigenKamers: 4 });
+  const categorieen = [...new Set((e27.voorbereiding.boodschappen || []).map((b) => b.categorie))];
+  const soorten = ['spullen', 'keuken', 'boodschap'];
+  seed.Items = seed.Items || [];
+  for (let i = 0; i < GROOT.items; i += 1) {
+    const soort = soorten[i % 3];
+    seed.Items.push({
+      id: `itmGroot${String(i + 1).padStart(8, '0')}`, editieId: e27.id, maaltijdId: '', soort,
+      naam: i % 17 === 0 ? `Een item met een heel lange naam om af te kappen, nummer ${i + 1}` : `Item ${i + 1}`,
+      categorie: soort === 'boodschap' ? categorieen[i % categorieen.length] || 'Overig' : '', toegevoegdDoor: iedereen[i % iedereen.length], afgevinkt: false, versie: 1,
+    });
+  }
+  seed.Posten = seed.Posten || [];
+  for (let i = 0; i < GROOT.uitgaven; i += 1) {
+    const betaler = iedereen[(i * 7) % iedereen.length];
+    seed.Posten.push({
+      id: `pstGroot${String(i + 1).padStart(8, '0')}`, editieId: e27.id, soort: 'uitgave',
+      omschrijving: i % 11 === 0 ? `Een uitgave met een omschrijving die veel te lang is voor één regel, nummer ${i + 1}` : `Uitgave ${i + 1}`,
+      bedrag: 1000 + ((i * 3717) % 250000), betalerId: betaler, datum: `2027-05-${String(20 + (i % 3)).padStart(2, '0')}`, categorie: 'overig',
+      verdeling: { wijze: 'gelijk', deelnemers: iedereen }, aangemaaktDoor: betaler, aangepastDoorOrganisator: false, versie: 1, bijgewerkt: aangemaakt,
+    });
+  }
+  editie.versie = 1;
 }
 
 // opties.blokkades: aantal blokkades dat de organisator (eerste deelnemer) al heeft gehad.

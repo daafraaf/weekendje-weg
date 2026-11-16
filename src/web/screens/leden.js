@@ -2,6 +2,8 @@
 // Alle tekst gaat via textContent (NFR-5).
 import { h, icoon, veldFout, verplicht } from '../dom.js';
 import { maakApi } from '../api.js';
+import { maakSkelet } from '../components/skelet.js';
+import { maakFout } from '../components/fout.js';
 import { scriptUrl } from '../sessie.js';
 import { leesbareMelding } from '../foutteksten.js';
 import { zelfdeNaam } from '../../shared/leden.js';
@@ -34,7 +36,8 @@ export function maakLeden({ sessie, uitloggen, bijVerlopen, fetchFn }) {
 
   async function laad() {
     const r = await anroep('scherm', { naam: 'beheer' }, false);
-    if (r) { gegevens = r; toonMelding(''); teken(); }
+    await laden.klaar();
+    if (r) { gegevens = r; toonMelding(''); teken(); } else if (!gegevens) wortel.replaceChildren(maakFout({ fout: meldingTekst.textContent, opnieuw: begin })); // AFW-14
   }
 
   async function wijzig(data) {
@@ -115,7 +118,8 @@ export function maakLeden({ sessie, uitloggen, bijVerlopen, fetchFn }) {
       h('div', { class: 'start-acties' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: uitloggen }, 'Uitloggen')));
   }
 
-  wortel.append(h('p', { class: 't-body t-sec' }, 'Laden…'), melding);
-  laad();
+  let laden = null; // AFW-11
+  function begin() { toonMelding(''); laden = maakSkelet('lijst'); wortel.replaceChildren(laden.el, melding); laad(); }
+  begin();
   return wortel;
 }

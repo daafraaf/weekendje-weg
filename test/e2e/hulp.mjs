@@ -86,8 +86,8 @@ export async function naarLeden(page) {
   await page.waitForFunction(() => document.querySelector('main h1')?.textContent === 'Leden');
 }
 
-export async function startDemo(context, { stap = 'weekend', als = 'Bas', beheer = false, aanpassen, onderdelen, routeGezien = true } = {}) {
-  const demo = maakVolledigeDemo({ stap });
+export async function startDemo(context, { stap = 'weekend', als = 'Bas', beheer = false, aanpassen, onderdelen, routeGezien = true, groot = false } = {}) {
+  const demo = maakVolledigeDemo({ stap, groot });
   if (aanpassen) aanpassen(demo.seed, demo);
   const nep = await startServer({ port: 0, seed: demo.seed });
   const token = beheer ? 'beheer-lokaal' : 'lokaal';

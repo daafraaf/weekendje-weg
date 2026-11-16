@@ -2,6 +2,8 @@
 // Alle tekst gaat via textContent; de link van een accommodatie alleen als hij met https:// begint (NFR-3).
 import { h, icoon } from '../dom.js';
 import { maakBeheerApi } from '../beheerapi.js';
+import { maakSkelet } from '../components/skelet.js';
+import { maakFout } from '../components/fout.js';
 import { STAPNAMEN } from '../../shared/stappen.js';
 import { weekendLang } from './overzicht.js';
 
@@ -32,9 +34,12 @@ export function maakAfgelopen({ sessie, bijVerlopen, fetchFn, open = false }) {
   let geladen = false;
   async function laad() {
     geladen = true;
-    lijst.replaceChildren(h('p', { class: 't-small t-sec' }, 'Laden…'));
+    fout.hidden = true;
+    const laden = maakSkelet('lijst'); // AFW-11
+    lijst.replaceChildren(laden.el);
     const g = await anroep('scherm', { naam: 'archief' }, false);
-    if (!g) { geladen = false; lijst.replaceChildren(); return; }
+    await laden.klaar();
+    if (!g) { geladen = false; lijst.replaceChildren(maakFout({ fout: fout.textContent, opnieuw: laad })); fout.hidden = true; return; } // AFW-14
     const klaar = g.edities.filter((e) => e.stap === 'afgerond');
     lijst.replaceChildren(...(klaar.length ? klaar.map(editieKaart) : [h('p', { class: 't-body t-sec' }, 'Nog geen afgelopen weekenden.')]));
   }
@@ -49,10 +54,17 @@ export function maakArchief({ sessie, bijVerlopen, fetchFn }) {
   // Zonder editieId: het archief hoort bij de groep, ook voor een organisator.
   const anroep = maakBeheerApi({ sessie, editieId: () => '', bijVerlopen, toonMelding: (t) => { fout.textContent = t || ''; fout.hidden = !t; }, fetchFn });
   const kop = h('header', { class: 'wz-kop' }, h('p', { class: 't-cap' }, 'Groep'), h('h1', { class: 't-title' }, 'Archief'));
-  wortel.append(kop, fout, h('p', { class: 't-body t-sec' }, 'Laden…'));
-  anroep('scherm', { naam: 'archief' }, false).then((g) => {
-    if (!g) { wortel.lastChild.remove(); return; }
+  let laden = null; // AFW-11
+  const laad = () => {
+    fout.hidden = true;
+    laden = maakSkelet('lijst');
+    wortel.replaceChildren(kop, fout, laden.el);
+    return anroep('scherm', { naam: 'archief' }, false).then(async (g) => {
+    await laden.klaar();
+    if (!g) { const t = fout.textContent; wortel.replaceChildren(kop, maakFout({ fout: t, opnieuw: laad })); return; } // AFW-14
     wortel.replaceChildren(kop, fout, ...(g.edities.length ? g.edities.map(editieKaart) : [h('p', { class: 't-body t-sec' }, 'Er zijn nog geen edities.')]));
-  });
+    });
+  };
+  laad();
   return wortel;
 }

@@ -1,7 +1,8 @@
 // Schermfoto's (DEV-5): `npm run schermen` start de demoserver, logt in via de kiezer en maakt van elk scherm uit het menu
 // en de beheerschermen een foto per stap waar het scherm iets laat zien, op 390x844 en 1280x800, licht en donker.
 // Uitvoer in schermen/ (niet in git) met een index.html die de foto's per scherm naast elkaar zet.
-// Gericht: `npm run schermen -- --stap=afrekenen --scherm=afrekening` en `--geen-bouw` als dist/demo al klopt.
+// Gericht: `npm run schermen -- --stap=afrekenen --scherm=afrekening` en `--geen-bouw` als dist/demo al klopt;
+// `--groot` gebruikt de grote demo (AFW-16).
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -76,7 +77,7 @@ async function hoofd() {
   if (!process.argv.includes('--geen-bouw')) await build();
   await rm(UIT, { recursive: true, force: true });
   await mkdir(UIT, { recursive: true });
-  const demo = await startDemo({ port: 0 });
+  const demo = await startDemo({ port: 0, groot: process.argv.includes('--groot') }); // AFW-16
   const browser = await chromium.launch();
   const fotos = [];
   try {

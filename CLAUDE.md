@@ -32,7 +32,7 @@ Fase 0 legt de scripts vast in `package.json`; vul deze lijst aan als er een bij
   toont de demolinks van 2027 en 2026 in de console, pincode `123456`; `-- --stap=overzicht` zet
   editie 2027 in een andere stap
 - `npm run mock -- --leeg`: nepbackend met lege Sheet, een setupcode en een opzetlink in de console, voor de opzetwizard
-- `npm run demo`: bouwt `dist/demo` en start de app met de nepbackend op `http://127.0.0.1:4180/#/demo` (DEV-1, DEV-2); `-- --lan` toont het netwerkadres voor een telefoon (AAN-99)
+- `npm run demo`: bouwt `dist/demo` en start de app met de nepbackend op `http://127.0.0.1:4180/#/demo` (DEV-1, DEV-2); `-- --lan` toont het netwerkadres voor een telefoon (AAN-99); `-- --groot` laadt de grote demo (AFW-16)
 - `npm run schermen`: schermfoto's in `schermen/` met `index.html` (DEV-5); gericht met `-- --stap=afrekenen --scherm=afrekening`, `--geen-bouw` slaat de bouw over; niet in `check`
 - `npm run vakanties`: haalt de schoolvakanties op en schrijft `data/vakanties.json` (AAN-13)
 - `clasp deploy -i <id>`: alleen in fase 20, samen met David. Altijd een nieuwe versie op de
@@ -136,6 +136,10 @@ Houd dit bestand onder de 200 regels; werkwijzen die zelden nodig zijn gaan naar
 - Afwerking (fase 39): duur en krommen alleen als token uit `css/beweging.css` (`--ui-*`; eigen `--ww-*` mag daar ook); `check-bronregels.mjs` weigert in `app.css` losse `ms`/`s`, `cubic-bezier`, `ease`, `transition: all` en `100vh` zonder `100dvh`. Een nieuwe knopsoort komt in de `:is(...)`-lijst onderaan `app.css` (indrukken, sluier, uit). Een veldfout altijd via `veldFout(veld, tekst, { controle })` met `verplicht(tekst)` en `focusEersteFout(wortel)` uit `web/dom.js`, geen eigen fout-`<p>`. Tabtitel: `tabTitel` in `shared/start.js`, gezet in `toonMenu` (`app.js`).
 
 - Laden, meldingen en verwijderen (fase 40): eerste keer laden via `maakSkelet(vorm)` uit `components/skelet.js` en `await laden.klaar()` na de eerste `anroep` (overige schermen nog "Laden…"). Meldingen alleen via `melding()` uit `components/melding.js` en alleen volgens F7; een bevestiging blijft bij de knop. Offline en de syncfout zijn `vasteMelding`. Verwijderen wat terug kan: `verwijderMetOngedaan({ uitstel, rij, tekst, actie, data, editieId, sleutel, teken })`; het scherm krijgt `uitstel` uit `app.js`, filtert met `uitstel.wacht(sleutel)` en laadt opnieuw na `uitgevoerd`/`mislukt`. e2e: `page.clock.install()` en `runFor(8500)` voordat de Store de verwijdering ziet, of `expect.poll` met ruime timeout. Route op Start is een `<details>`; dicht is hij niet weg.
+
+- Laden en fouten (fase 41): een scherm begint met `begin()`: `maakSkelet`, `await laden.klaar()` na de eerste `anroep`, en bij mislukken zonder gegevens `maakFout({ fout, opnieuw: begin })` (`components/fout.js`, de tekst uit `melding.tekst()`); nooit meer een `<p>Laden…</p>`. Velden in een dichte rij krijgen `metLabel(tekst, veld)` uit `dom.js`; `h()` zet zelf `autocomplete="off"` en bij `type: number` `inputmode="numeric"`, geef een eigen waarde mee voor alles anders.
+- Editie in de URL (AAN-103): `editieKeuze` roept `zetEditieInUrl` (`web/editie-url.js`) aan; `maakBeheerApi` valt bij een onbekende editie eenmalig terug zonder editie. Een nieuw scherm met een kiezer hoeft niets te doen, maar leest `params.editie`.
+- Grote demo (AFW-16): `maakVolledigeDemo({ groot: true })`, `startDemo(context, { groot: true })`, `npm run demo -- --groot` en `npm run schermen -- --groot`. Lange namen in rijen: `.rij-naam` zonder kinderen kapt na twee regels af en krijgt `title` (observer in `app.js`); `.inhoud` heeft `overflow-wrap: anywhere`. e2e-schermscan op tikdoelen en labels: `scan` in `afwerking-rest-bediening.spec.mjs`.
 
 ## Valkuilen
 

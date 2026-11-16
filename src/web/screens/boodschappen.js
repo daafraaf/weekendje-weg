@@ -11,6 +11,8 @@ import { CATEGORIEEN, stelCategorieVoor } from '../../shared/categorieen.js';
 import { kopieer } from '../delen.js';
 import { boodschappenLijst, kopieerTekst, personenTekst, tellingenBij, voortgang } from '../../shared/boodschappen.js';
 import { editieKeuze, foutMelding } from './voortgang.js';
+import { maakSkelet } from '../components/skelet.js';
+import { maakFout } from '../components/fout.js';
 import { weekendLang } from './overzicht.js';
 import { maakStand, pasItemsToe, ITEM_ACTIES, NIEUW_ITEM, boodschapSleutel } from '../stand.js';
 import { verwijderMetOngedaan } from '../components/melding.js';
@@ -188,7 +190,8 @@ export function maakBoodschappen({ sessie, params = {}, wachtrij, uitstel, bijVe
 
   async function laad() {
     const r = await anroep('scherm', { naam: 'meenemen' }, false);
-    if (!r) { if (!g) zet(kop(), melding.el); return; }
+    await laden.klaar();
+    if (!r) { if (!g) zet(kop(), maakFout({ fout: melding.tekst(), opnieuw: begin })); return; } // AFW-14
     if (r.editie) editieId = r.editie.id;
     g = stand.zetBevestigd(r);
     teken();
@@ -200,7 +203,8 @@ export function maakBoodschappen({ sessie, params = {}, wachtrij, uitstel, bijVe
 
   if (uitstel) { const af = uitstel.bij((e) => { if (!wortel.isConnected && g) { af(); return; } if (e.soort === 'uitgevoerd' || e.soort === 'mislukt') laad(); }); }
 
-  zet(h('p', { class: 't-body t-sec' }, 'Laden…'), melding.el);
-  laad();
+  let laden = null; // AFW-11
+  function begin() { melding.toon(''); laden = maakSkelet('lijst'); zet(laden.el, melding.el); laad(); }
+  begin();
   return wortel;
 }

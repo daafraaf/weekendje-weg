@@ -18,7 +18,9 @@ function zorgVoorBak() {
   bak = h('div', { class: 'meldingen', role: 'region', 'aria-label': 'Meldingen' }, stapel);
   document.body.append(bak);
   // Boven de stapel of met focus erin staat de klok stil.
-  for (const e of ['mouseenter', 'focusin']) stapel.addEventListener(e, () => lijst.forEach(houdStil));
+  // Met een aanraakscherm blijft de laatste muispositie hangen na een tik (een melding verschijnt dan 'onder de muis'); daar telt alleen focus.
+  const muis = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+  for (const e of ['mouseenter', 'focusin']) stapel.addEventListener(e, () => { if (e === 'focusin' || muis()) lijst.forEach(houdStil); });
   for (const e of ['mouseleave', 'focusout']) stapel.addEventListener(e, (ev) => {
     if (ev.type === 'focusout' && stapel.contains(ev.relatedTarget)) return;
     if (ev.type === 'focusout' && stapel.matches(':hover')) return;
