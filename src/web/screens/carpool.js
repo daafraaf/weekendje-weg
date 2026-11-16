@@ -36,8 +36,8 @@ export function maakCarpool({ sessie, params = {}, bijVerlopen, fetchFn, uitstel
 
   // CAR-1: vertrekplaats en vrije plaatsen, voor een nieuwe rit of om een bestaande aan te passen.
   function ritFormulier(rit) {
-    const plaats = h('input', { class: 'field', type: 'text', maxlength: String(G.plaatsMax), value: rit ? rit.vertrekplaats : g.standaardPlaats, 'aria-label': 'Vertrekplaats', autocomplete: 'off', style: 'min-height:44px' });
-    const vrij = h('input', { class: 'field', type: 'number', min: '1', max: String(G.vrijeMax), value: String(rit ? rit.vrijePlaatsen : 3), 'aria-label': 'Vrije plaatsen', style: 'min-height:44px' });
+    const plaats = h('input', { class: 'field', type: 'text', maxlength: String(G.plaatsMax), value: rit ? rit.vertrekplaats : g.standaardPlaats, 'aria-label': 'Vertrekplaats', autocomplete: 'off' });
+    const vrij = h('input', { class: 'field', type: 'number', min: '1', max: String(G.vrijeMax), value: String(rit ? rit.vrijePlaatsen : 3), 'aria-label': 'Vrije plaatsen' });
     const opslaan = () => {
       if (veldFout(plaats, verplicht('Geef een vertrekplaats op.')(plaats.value), { controle: verplicht('Geef een vertrekplaats op.') })) { plaats.focus(); return; }
       schrijf('ritOpslaan', { ...(rit ? { id: rit.id } : {}), vertrekplaats: plaats.value, vrijePlaatsen: Number(vrij.value) }, rit ? 'Je rit is aangepast.' : 'Je rit staat erbij.');
@@ -88,7 +88,7 @@ export function maakCarpool({ sessie, params = {}, bijVerlopen, fetchFn, uitstel
   // CAR-2: de organisator deelt iemand zonder rit in bij een rit met een vrije plek.
   function indeler(p) {
     const open = g.ritten.filter((r) => r.vrij > 0);
-    const keuze = h('select', { class: 'field', 'aria-label': `Rit voor ${p.naam}`, style: 'min-height:44px' }, open.map((r) => h('option', { value: r.id }, `${r.bestuurder.naam} (${r.vrij} vrij)`)));
+    const keuze = h('select', { class: 'field', 'aria-label': `Rit voor ${p.naam}` }, open.map((r) => h('option', { value: r.id }, `${r.bestuurder.naam} (${r.vrij} vrij)`)));
     return h('span', { class: 'mee-knoppen' }, metLabel('Rit', keuze),
       h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'data-schrijft': true, disabled: open.length ? false : true, 'aria-label': `${p.naam} indelen`,
         onclick: () => schrijf('meerijden', { ritId: keuze.value, deelnemerId: p.deelnemerId }, `${p.naam} is ingedeeld.`) }, 'Indelen'));

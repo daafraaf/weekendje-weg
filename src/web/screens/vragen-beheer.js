@@ -107,7 +107,7 @@ export function maakVragenBeheer({ sessie, params = {}, bijVerlopen, fetchFn }) 
     }
     zet(
       kop(h('p', { class: 't-body t-sec' }, e.titel)), keuze, melding,
-      vast ? h('div', { class: 'glass panel dl-info', role: 'status' }, h('span', { class: 'ico', style: 'color:var(--accent)' }, icoon(SLOT, 22)), h('p', { class: 't-small' }, 'De stap Invullen is voorbij. De vragen staan nu vast.')) : null,
+      vast ? h('div', { class: 'glass panel dl-info', role: 'status' }, h('span', { class: 'ico ico-accent' }, icoon(SLOT, 22)), h('p', { class: 't-small' }, 'De stap Invullen is voorbij. De vragen staan nu vast.')) : null,
       e.vragen.length ? h('div', { class: 'solid list' }, e.vragen.map((q) => rij(q, vast))) : h('p', { class: 't-body t-sec' }, 'Nog geen eigen vragen.'),
       formulier(vast));
   }

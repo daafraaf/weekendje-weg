@@ -45,7 +45,7 @@ export function maakKookbeurten({ sessie, params = {}, bijVerlopen, fetchFn }) {
 
   // KOK-3, §7.10.3: een ingrediënt komt met de maaltijdnaam op de boodschappenlijst.
   function ingredient(m) {
-    const naam = h('input', { class: 'field', type: 'text', 'aria-label': `Ingrediënt voor ${m.naam.toLowerCase()}`, placeholder: 'Bijvoorbeeld champignons, 500 gram', maxlength: '60', autocomplete: 'off', style: 'min-height:44px' });
+    const naam = h('input', { class: 'field', type: 'text', 'aria-label': `Ingrediënt voor ${m.naam.toLowerCase()}`, placeholder: 'Bijvoorbeeld champignons, 500 gram', maxlength: '60', autocomplete: 'off' });
     const voegToe = async () => {
       if (veldFout(naam, verplicht('Geef het ingrediënt een naam.')(naam.value), { controle: verplicht('Geef het ingrediënt een naam.') })) { naam.focus(); return; }
       await schrijf('itemOpslaan', { soort: 'boodschap', naam: naam.value, maaltijdId: m.id }, `${naam.value.trim()} staat op de boodschappenlijst.`);
@@ -59,7 +59,7 @@ export function maakKookbeurten({ sessie, params = {}, bijVerlopen, fetchFn }) {
 
   // KOK-1: de organisator past de omschrijving aan.
   function beheer(m) {
-    const veld = h('input', { class: 'field', type: 'text', 'aria-label': `Omschrijving ${m.naam.toLowerCase()}`, maxlength: String(MAALTIJD_GRENZEN.omschrijvingMax), value: m.omschrijving, placeholder: 'Wat wordt het?', style: 'min-height:44px' });
+    const veld = h('input', { class: 'field', type: 'text', 'aria-label': `Omschrijving ${m.naam.toLowerCase()}`, maxlength: String(MAALTIJD_GRENZEN.omschrijvingMax), value: m.omschrijving, placeholder: 'Wat wordt het?' });
     return h('div', { class: 'row kk-nieuw' }, metLabel('Omschrijving', veld),
       h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'data-schrijft': true, 'aria-label': `Omschrijving ${m.naam.toLowerCase()} opslaan`,
         onclick: () => schrijf('maaltijdOpslaan', { id: m.id, dag: m.dag, soort: m.soort, omschrijving: veld.value }, `${m.naam} is aangepast.`) }, 'Opslaan'));
@@ -67,7 +67,7 @@ export function maakKookbeurten({ sessie, params = {}, bijVerlopen, fetchFn }) {
 
   function maaltijd(m) {
     const koks = m.koks.length
-      ? h('span', { class: 'mee-chips' }, m.koks.map((k) => h('span', { class: k.ik ? 'chip' : 'chip chip-n', style: 'min-height:24px' }, k.ik ? 'jij' : k.naam)))
+      ? h('span', { class: 'mee-chips' }, m.koks.map((k) => h('span', { class: k.ik ? 'chip' : 'chip chip-n' }, k.ik ? 'jij' : k.naam)))
       : h('span', { class: 't-small t-sec' }, 'Nog geen kok');
     const sub = [m.omschrijving, m.ingredienten.length ? `${m.ingredienten.length} ${m.ingredienten.length === 1 ? 'ingrediënt' : 'ingrediënten'}` : ''].filter(Boolean).join(' · ');
     const knop = !g.ikDeelnemer || g.alleenLezen ? null : m.kok
@@ -94,13 +94,13 @@ export function maakKookbeurten({ sessie, params = {}, bijVerlopen, fetchFn }) {
 
   // KOK-1: een extra maaltijd; verwijderen kan niet (AAN-68).
   function nieuw() {
-    const dagKeuze = h('select', { class: 'field', 'aria-label': 'Dag van de nieuwe maaltijd', style: 'min-height:44px' }, DAGEN.map((d) => h('option', { value: d }, DAGNAMEN[d])));
-    const soortKeuze = h('select', { class: 'field', 'aria-label': 'Soort maaltijd', style: 'min-height:44px' }, SOORTEN.map((s) => h('option', { value: s }, SOORT_NAMEN[s])));
-    const omschrijving = h('input', { class: 'field', type: 'text', 'aria-label': 'Omschrijving van de nieuwe maaltijd', maxlength: String(MAALTIJD_GRENZEN.omschrijvingMax), placeholder: 'Wat wordt het?', style: 'min-height:44px' });
+    const dagKeuze = h('select', { class: 'field', 'aria-label': 'Dag van de nieuwe maaltijd' }, DAGEN.map((d) => h('option', { value: d }, DAGNAMEN[d])));
+    const soortKeuze = h('select', { class: 'field', 'aria-label': 'Soort maaltijd' }, SOORTEN.map((s) => h('option', { value: s }, SOORT_NAMEN[s])));
+    const omschrijving = h('input', { class: 'field', type: 'text', 'aria-label': 'Omschrijving van de nieuwe maaltijd', maxlength: String(MAALTIJD_GRENZEN.omschrijvingMax), placeholder: 'Wat wordt het?' });
     return h('section', { class: 'glass panel kk-nieuwe' },
       h('h2', { class: 't-h3' }, 'Maaltijd toevoegen'),
       h('div', { class: 'mee-velden' }, metLabel('Dag', dagKeuze), metLabel('Soort', soortKeuze), metLabel('Omschrijving', omschrijving)),
-      h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'data-schrijft': true, style: 'align-self:flex-start',
+      h('button', { class: 'btn btn-ghost btn-sm zelf-start', type: 'button', 'data-schrijft': true,
         onclick: () => schrijf('maaltijdOpslaan', { dag: dagKeuze.value, soort: soortKeuze.value, omschrijving: omschrijving.value }, 'De maaltijd is toegevoegd.') }, icoon(PLUS, 18), 'Maaltijd toevoegen'));
   }
 

@@ -739,3 +739,7 @@ input, select, textarea { font-size: 16px; }
 
 /* Fouttoestand van een scherm (AFW-14) */
 .laad-fout { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+
+/* NFR-4: een style-attribuut blokkeert de CSP; deze klassen vervangen de oude inline stijlen. */
+.zelf-start { align-self: flex-start; }
+.dl-info .ico.ico-accent { color: var(--accent); }

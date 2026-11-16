@@ -67,14 +67,14 @@ export function maakProgramma({ sessie, params = {}, bijVerlopen, fetchFn, nu = 
   // PRG-1: dag, begin, eind, titel, adres, link en notitie.
   function formulier(p) {
     const veld = (label, el) => h('div', {}, h('label', { class: 'label' }, label, el));
-    const dagKeuze = h('select', { class: 'field', style: 'min-height:44px' }, DAGEN.map((d) => h('option', { value: d }, DAGNAMEN[d])));
+    const dagKeuze = h('select', { class: 'field' }, DAGEN.map((d) => h('option', { value: d }, DAGNAMEN[d])));
     dagKeuze.value = p ? p.dag : dag;
-    const begin = h('input', { class: 'field', type: 'time', required: true, value: p ? p.begin : '', style: 'min-height:44px' });
-    const eind = h('input', { class: 'field', type: 'time', value: p ? p.eind : '', style: 'min-height:44px' });
-    const titel = h('input', { class: 'field', type: 'text', maxlength: String(G.titelMax), value: p ? p.titel : '', autocomplete: 'off', style: 'min-height:44px' });
-    const adres = h('input', { class: 'field', type: 'text', maxlength: String(G.adresMax), value: p ? p.adres : '', autocomplete: 'off', style: 'min-height:44px' });
-    const link = h('input', { class: 'field', type: 'url', maxlength: String(G.linkMax), value: p ? p.link : '', placeholder: 'https://', autocomplete: 'off', style: 'min-height:44px' });
-    const notitie = h('input', { class: 'field', type: 'text', maxlength: String(G.notitieMax), value: p ? p.notitie : '', autocomplete: 'off', style: 'min-height:44px' });
+    const begin = h('input', { class: 'field', type: 'time', required: true, value: p ? p.begin : '' });
+    const eind = h('input', { class: 'field', type: 'time', value: p ? p.eind : '' });
+    const titel = h('input', { class: 'field', type: 'text', maxlength: String(G.titelMax), value: p ? p.titel : '', autocomplete: 'off' });
+    const adres = h('input', { class: 'field', type: 'text', maxlength: String(G.adresMax), value: p ? p.adres : '', autocomplete: 'off' });
+    const link = h('input', { class: 'field', type: 'url', maxlength: String(G.linkMax), value: p ? p.link : '', placeholder: 'https://', autocomplete: 'off' });
+    const notitie = h('input', { class: 'field', type: 'text', maxlength: String(G.notitieMax), value: p ? p.notitie : '', autocomplete: 'off' });
     const opslaan = () => {
       // AFW-6: elke fout onder zijn veld, de focus op de eerste.
       const eindFout = (w) => (w && begin.value && w <= begin.value ? 'Het eind ligt na het begin.' : '');
@@ -134,7 +134,7 @@ export function maakProgramma({ sessie, params = {}, bijVerlopen, fetchFn, nu = 
         }))
         : h('p', { class: 't-small t-sec mee-leeg' }, `Op ${DAGNAMEN[dag].toLowerCase()} staat nog niets gepland.`),
       beheren ? (bewerk === 'nieuw' ? formulier(null)
-        : h('button', { class: 'btn btn-ghost btn-sm', type: 'button', style: 'align-self:flex-start', onclick: () => { bewerk = 'nieuw'; teken(); } }, icoon(PLUS, 18), 'Programmapunt toevoegen')) : null);
+        : h('button', { class: 'btn btn-ghost btn-sm zelf-start', type: 'button', onclick: () => { bewerk = 'nieuw'; teken(); } }, icoon(PLUS, 18), 'Programmapunt toevoegen')) : null);
   }
 
   // Zonder keuze: vandaag als dat in het weekend valt, anders de eerste dag met punten, anders vrijdag.

@@ -29,7 +29,7 @@ export function maakKamers({ sessie, params = {}, bijVerlopen, fetchFn, uitstel 
     await laad();
   }
 
-  const wens = (p) => (eigenKamerLabel(p.eigenKamer) ? h('span', { class: 'chip chip-n', style: 'min-height:24px', 'data-wens': true }, `Eigen kamer: ${eigenKamerLabel(p.eigenKamer).toLowerCase()}`) : null);
+  const wens = (p) => (eigenKamerLabel(p.eigenKamer) ? h('span', { class: 'chip chip-n', 'data-wens': true }, `Eigen kamer: ${eigenKamerLabel(p.eigenKamer).toLowerCase()}`) : null);
   const beheren = () => g.organisator && !g.alleenLezen;
 
   function bewoner(k, p) {
@@ -41,8 +41,8 @@ export function maakKamers({ sessie, params = {}, bijVerlopen, fetchFn, uitstel 
 
   // KMR-1: naam en slaapplaatsen wijzigen of de kamer weghalen; de bewoners komen dan weer bij "Zonder kamer".
   function kamerBeheer(k) {
-    const naam = h('input', { class: 'field', type: 'text', value: k.naam, maxlength: String(G.naamMax), 'aria-label': `Naam van ${k.naam}`, style: 'min-height:44px' });
-    const plaatsen = h('input', { class: 'field', type: 'number', min: '1', max: String(G.slaapplaatsenMax), value: String(k.slaapplaatsen), 'aria-label': `Slaapplaatsen van ${k.naam}`, style: 'min-height:44px' });
+    const naam = h('input', { class: 'field', type: 'text', value: k.naam, maxlength: String(G.naamMax), 'aria-label': `Naam van ${k.naam}` });
+    const plaatsen = h('input', { class: 'field', type: 'number', min: '1', max: String(G.slaapplaatsenMax), value: String(k.slaapplaatsen), 'aria-label': `Slaapplaatsen van ${k.naam}` });
     return h('div', { class: 'row kk-nieuw' }, metLabel('Naam', naam), metLabel('Plaatsen', plaatsen),
       h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'data-schrijft': true, 'aria-label': `${k.naam} opslaan`,
         onclick: () => schrijf('kamersOpslaan', { id: k.id, naam: naam.value, slaapplaatsen: Number(plaatsen.value) }, `${naam.value.trim() || k.naam} is aangepast.`) }, 'Opslaan'),
@@ -67,7 +67,7 @@ export function maakKamers({ sessie, params = {}, bijVerlopen, fetchFn, uitstel 
 
   function indeler(p) {
     const open = g.kamers.filter((k) => k.vrij > 0);
-    const keuze = h('select', { class: 'field', 'aria-label': `Kamer voor ${p.naam}`, style: 'min-height:44px' }, open.map((k) => h('option', { value: k.id }, `${k.naam} (${k.vrij} vrij)`)));
+    const keuze = h('select', { class: 'field', 'aria-label': `Kamer voor ${p.naam}` }, open.map((k) => h('option', { value: k.id }, `${k.naam} (${k.vrij} vrij)`)));
     return h('span', { class: 'mee-knoppen' }, metLabel('Kamer', keuze),
       h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'data-schrijft': true, disabled: open.length ? false : true, 'aria-label': `${p.naam} indelen`,
         onclick: () => schrijf('kamerIndelen', { deelnemerId: p.deelnemerId, kamerId: keuze.value }, `${p.naam} is ingedeeld.`) }, 'Indelen'));
@@ -84,12 +84,12 @@ export function maakKamers({ sessie, params = {}, bijVerlopen, fetchFn, uitstel 
   }
 
   function nieuw() {
-    const naam = h('input', { class: 'field', type: 'text', 'aria-label': 'Naam van de nieuwe kamer', maxlength: String(G.naamMax), placeholder: 'Bijvoorbeeld Zolderkamer', style: 'min-height:44px' });
-    const plaatsen = h('input', { class: 'field', type: 'number', min: '1', max: String(G.slaapplaatsenMax), value: '2', 'aria-label': 'Slaapplaatsen van de nieuwe kamer', style: 'min-height:44px' });
+    const naam = h('input', { class: 'field', type: 'text', 'aria-label': 'Naam van de nieuwe kamer', maxlength: String(G.naamMax), placeholder: 'Bijvoorbeeld Zolderkamer' });
+    const plaatsen = h('input', { class: 'field', type: 'number', min: '1', max: String(G.slaapplaatsenMax), value: '2', 'aria-label': 'Slaapplaatsen van de nieuwe kamer' });
     return h('section', { class: 'glass panel kk-nieuwe' },
       h('h2', { class: 't-h3' }, 'Kamer toevoegen'),
       h('div', { class: 'mee-velden' }, metLabel('Naam van de kamer', naam), metLabel('Slaapplaatsen', plaatsen)),
-      h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'data-schrijft': true, style: 'align-self:flex-start',
+      h('button', { class: 'btn btn-ghost btn-sm zelf-start', type: 'button', 'data-schrijft': true,
         onclick: () => (naam.value.trim() ? schrijf('kamersOpslaan', { naam: naam.value, slaapplaatsen: Number(plaatsen.value) }, 'De kamer is toegevoegd.') : (veldFout(naam, 'Geef de kamer een naam.', { controle: verplicht('Geef de kamer een naam.') }), naam.focus())) }, icoon(PLUS, 18), 'Kamer toevoegen'));
   }
 

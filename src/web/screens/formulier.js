@@ -196,7 +196,7 @@ export function maakFormulier({ sessie, wachtrij, bijVerlopen, fetchFn }) {
     const deadline = g.editie.deadline && !g.alleenLezen ? h('p', { class: 't-small t-sec', 'data-deadline': true }, `Graag ingevuld vóór ${datumLang(g.editie.deadline.slice(0, 10))}`) : null;
     const kop = h('div', { class: 'wz-kop' }, h('p', { class: 't-cap' }, g.editie.titel), h('h1', { class: 't-title' }, 'Wanneer kun je?'), deadline);
     const fout = melding ? h('div', { class: 'melding-fout', role: 'alert' }, h('span', { class: 'ico' }, icoon(WAARSCHUWING, 22)), h('p', { class: 't-small' }, melding)) : null;
-    const slot = g.alleenLezen ? h('div', { class: 'glass panel dl-info', role: 'status' }, h('span', { class: 'ico', style: 'color:var(--accent)' }, icoon(SLOT, 22)), h('p', { class: 't-small' }, redenTekst())) : null;
+    const slot = g.alleenLezen ? h('div', { class: 'glass panel dl-info', role: 'status' }, h('span', { class: 'ico ico-accent' }, icoon(SLOT, 22)), h('p', { class: 't-small' }, redenTekst())) : null;
     zet(kop, slot, fout, ...blokken(),
       g.alleenLezen ? null : h('div', { class: 'glass panel form-onder' }, h('div', { class: 'form-tekst' }, statusTekst, toast)));
     toonStatus();

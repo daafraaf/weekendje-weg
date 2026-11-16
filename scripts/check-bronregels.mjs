@@ -51,6 +51,8 @@ function controleerCode(rel, regels, out) {
     if (/\beval\s*\(/.test(tekst)) meld('eval');
     if (/\bnew\s+Function\b/.test(tekst)) meld('new Function');
     if (/<script\b[^>]*\bsrc\s*=\s*["']?\s*(https?:)?\/\//i.test(tekst)) meld('externe script-src');
+    // NFR-4: de CSP staat geen inline stijl toe; een style-attribuut doet niets. Gebruik een klasse of el.style (CSSOM).
+    if (web && (/\bstyle\s*:\s*['"`]/.test(tekst) || /setAttribute\(\s*['"]style['"]/.test(tekst) || /<[a-z][^>]*\sstyle\s*=/i.test(tekst))) meld('style-attribuut (CSP)');
 
     for (const m of tekst.matchAll(/\bfetch\s*\(\s*(['"`])([^'"`]*)\1/g)) {
       if (rel !== DEMOBESTAND && !m[2].startsWith('https://script.google.com/')) meld('fetch buiten script.google.com');

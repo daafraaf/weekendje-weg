@@ -99,7 +99,7 @@ export function maakLijstenBeheer({ sessie, params = {}, bijVerlopen, fetchFn })
     zet(
       kop(h('p', { class: 't-body t-sec' }, e.titel)),
       keuze, melding,
-      vast ? h('div', { class: 'glass panel dl-info', role: 'status' }, h('span', { class: 'ico', style: 'color:var(--accent)' }, icoon(SLOT, 22)), h('p', { class: 't-small' }, 'De stap Invullen is voorbij. Blokken en lijsten staan nu vast.')) : null,
+      vast ? h('div', { class: 'glass panel dl-info', role: 'status' }, h('span', { class: 'ico ico-accent' }, icoon(SLOT, 22)), h('p', { class: 't-small' }, 'De stap Invullen is voorbij. Blokken en lijsten staan nu vast.')) : null,
       h('section', { class: 'solid panel beheer-blok' }, h('h2', { class: 't-h2' }, 'Onderdelen van het formulier'),
         h('p', { class: 't-small t-sec' }, 'Kalender, Budget, Reistijd en Verblijf staan altijd aan.'), blokVinkjes),
       Object.keys(LIJSTEN_NAMEN).map((k) => lijstKaart(k, vast)),

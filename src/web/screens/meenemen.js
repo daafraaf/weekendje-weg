@@ -94,7 +94,7 @@ export function maakMeenemen({ sessie, params = {}, wachtrij, uitstel, bijVerlop
     if (g.organisator && g.deelnemers && !dicht(i) && !voorlopig) {
       const vrij = g.deelnemers.filter((d) => d.id !== g.ik && !i.claims.some((c) => c.deelnemerId === d.id));
       if (vrij.length) {
-        const keuze = h('select', { class: 'field mee-toewijzen', 'aria-label': `${i.naam} toewijzen aan`, style: 'min-height:44px' },
+        const keuze = h('select', { class: 'field mee-toewijzen', 'aria-label': `${i.naam} toewijzen aan` },
           h('option', { value: '' }, 'Kies een naam'), vrij.map((d) => h('option', { value: d.id }, d.naam)));
         keuze.addEventListener('change', () => {
           const d = vrij.find((x) => x.id === keuze.value);
@@ -121,8 +121,8 @@ export function maakMeenemen({ sessie, params = {}, wachtrij, uitstel, bijVerlop
 
   // MEE-4: naam, soort (de sectie) en categorie; de categorie wordt voorgesteld volgens §7.8.3.
   function toevoeg(sectie) {
-    const naam = h('input', { class: 'field', type: 'text', 'data-nieuw': sectie.soort, 'aria-label': sectie.veld, placeholder: sectie.plaatshouder, maxlength: String(NAAM_MAX), autocomplete: 'off', style: 'min-height:44px' });
-    const cat = h('select', { class: 'field mee-cat', 'aria-label': `Categorie van ${sectie.veld.toLowerCase()}`, style: 'min-height:44px' }, g.categorieen.map((c) => h('option', { value: c }, c)));
+    const naam = h('input', { class: 'field', type: 'text', 'data-nieuw': sectie.soort, 'aria-label': sectie.veld, placeholder: sectie.plaatshouder, maxlength: String(NAAM_MAX), autocomplete: 'off' });
+    const cat = h('select', { class: 'field mee-cat', 'aria-label': `Categorie van ${sectie.veld.toLowerCase()}` }, g.categorieen.map((c) => h('option', { value: c }, c)));
     let eigenKeuze = false;
     cat.value = stelCategorieVoor('');
     cat.addEventListener('change', () => { eigenKeuze = true; });
