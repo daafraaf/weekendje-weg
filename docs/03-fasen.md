@@ -353,6 +353,17 @@ Toegevoegd op 16 november 2026 op verzoek van David na de review tegen de UI-lib
 - **Leest:** spec §8 AFW, UIT, STA-4; `docs/ui/` (flows, interactie §3, beweging §5)
 - **Hangt af van:** fase 39 gecommit
 
+## Fase 41: Afwerking volgens de UI-library, restpunten
+
+Toegevoegd op 16 november 2026 op verzoek van David: wat na fase 39 en 40 nee bleef in `docs/ui/controle.md` (spec 0.16, aannames 0.37).
+
+- **Eisen:** AFW-11 t/m AFW-16
+- **Aannames:** AAN-103
+- **Raakt:** zie `fasen/fase-41.md`
+- **Klaar als:** `npm run check` groen. Elk scherm laadt met een skelet, heeft tikdoelen van 44 px, zichtbare labels, het juiste toetsenbord en een fouttoestand met Opnieuw proberen; de editie staat in de URL en de grote demo breekt niets.
+- **Leest:** spec §8 AFW; `docs/ui/` (controle, flows F5, interactie §2 en §7, mobiel, data)
+- **Hangt af van:** fase 40 gecommit
+
 ## Opdracht voor de hele run
 
 Plak dit in een nieuwe Claude Code-sessie (Sonnet) die in de repo is geopend. De hoofdsessie

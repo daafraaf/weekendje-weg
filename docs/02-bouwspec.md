@@ -1,5 +1,6 @@
 # Bouwspecificatie Weekendje weg
 
+Versie 0.16, 16 november 2026: restpunten van de afwerking na fase 39 en 40, op verzoek van David (§8 AFW-11 t/m AFW-16, AAN-103).
 Versie 0.15, 16 november 2026: afwerking volgens de UI-library van de Werkplaats na de review van 16 november, op verzoek van David (§8 AFW-1 t/m AFW-10, UIT-1, UIT-3, §9, AAN-85, AAN-92, AAN-101, AAN-102).
 Versie 0.14, 15 november 2026 (aangevuld na fase 38: §7.12.2 en §7.12.3 zonder pincodetekst; na fase 34: op mobiel de maand boven jaarstrook en legenda, schuifhint na 5 seconden stilte (§7.3.1, §7.3.7, KAL-11, AAN-92), en een eigen melding als het script niet antwoordt (NFR-12, AAN-100)): beheerlinks intrekken na de beveiligingscheck, eigen pincode kiezen met voornaam en een testmodus zonder Sheet, op verzoek van David (§7.1.3, §7.1.5, §7.1.7, §7.1.10, TOE-1, TOE-4, TOE-8, TOE-14 t/m TOE-20, GRP-1, GRP-5, GRP-9, EDI-4, EDI-5, DEV-1 t/m DEV-5, AAN-36 vervallen, AAN-94 t/m AAN-99).
 Versie 0.13, 13 november 2026: Boodschappen weer aan als wensenlijst onder Meenemen, open vanaf een vastgelegd weekend tot definitief, op verzoek van David (§7.8.9 t/m §7.8.11, OND-1, MEE-11 t/m MEE-13, AAN-80, AAN-93).
@@ -919,6 +920,12 @@ Bron: de UI-library van de Werkplaats (v0.2), als kopie in `docs/ui/`. Kleur, le
 - **AFW-8** Meldingen stapelen: rechtsonder op desktop, onderaan boven het menu op mobiel, nieuwste voorop, hooguit drie zichtbaar, 4 s of 8 s met een actie, pauze bij hover of focus. Alleen voor resultaten buiten beeld, Ongedaan maken, sync en offline; een bevestiging van wat je net deed staat bij de knop.
 - **AFW-9** Verwijderen van wat terug kan (kamer, rit, niet-geboekte accommodatie, meeneemitem, boodschap) gebeurt direct met 8 s Ongedaan maken (AAN-102). Wat niet terug kan houdt een bevestiging die het bij naam noemt.
 - **AFW-10** Start zet de eerstvolgende actie boven de route (UIT-1). De veeghint van de kalender is het enige opvallende moment op Invullen: 24 px en hooguit 1 s (AAN-92).
+- **AFW-11** Elk scherm toont bij laden het skelet van AFW-7; de tekst "Laden…" komt niet meer voor.
+- **AFW-12** Elk klikdoel is minstens 44 × 44 px, elk invoerveld heeft een zichtbaar label, en ook rijen die openen (uitgaven, detail per persoon, de jaarstrook) reageren op indrukken met een sluier.
+- **AFW-13** Elk veld heeft `inputmode`, `type` en `autocomplete` naar zijn inhoud; het actieve veld en de verzendknop blijven boven het schermtoetsenbord.
+- **AFW-14** Een scherm dat niet kan laden zegt in gewone taal wat er mis is en heeft een knop "Opnieuw proberen"; menu en stappenbalk blijven bruikbaar.
+- **AFW-15** De gekozen editie staat in de URL (`?editie=<id>`, AAN-103), zodat verversen en terug dezelfde editie tonen.
+- **AFW-16** Met lange namen en veel rijen (de grote demo) breekt geen scherm: lange tekst kapt netjes af en is volledig te lezen, getallen onder elkaar hebben gelijke cijferbreedte, koppen breken gebalanceerd en op 360 px scrolt niets horizontaal.
 
 ### Testmodus (DEV)
 Gereedschap voor de bouwer; het komt nooit in `dist/web` of op GitHub Pages.
