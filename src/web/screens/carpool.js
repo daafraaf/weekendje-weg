@@ -5,10 +5,11 @@ import { maakBeheerApi } from '../beheerapi.js';
 import { STAPNAMEN } from '../../shared/stappen.js';
 import { RIT_GRENZEN as G } from '../../shared/kamers.js';
 import { editieKeuze, foutMelding } from './voortgang.js';
+import { verwijderMetOngedaan } from '../components/melding.js';
 
 const plekken = (n) => `${n} ${n === 1 ? 'plek' : 'plekken'}`;
 
-export function maakCarpool({ sessie, params = {}, bijVerlopen, fetchFn }) {
+export function maakCarpool({ sessie, params = {}, bijVerlopen, fetchFn, uitstel }) {
   let editieId = params.editie || sessie.editieId || '';
   let g = null;
   let bericht = '';
@@ -68,11 +69,19 @@ export function maakCarpool({ sessie, params = {}, bijVerlopen, fetchFn }) {
         beheren() ? h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'data-schrijft': true, 'aria-label': `${p.naam} uit de rit van ${rit.bestuurder.naam} halen`,
           onclick: () => schrijf('meerijdenStoppen', { deelnemerId: p.deelnemerId }, `${p.naam} rijdt niet meer mee.`) }, 'Uitdelen') : null)),
       mijnRit && wijzig === rit.id ? ritFormulier(rit) : null,
-      mijnRit && wijzig === rit.id ? h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'data-schrijft': true, 'aria-label': 'Mijn rit annuleren',
-        onclick: () => schrijf('ritOpslaan', { id: rit.id, verwijderen: true }, 'Je rit is geannuleerd.') }, 'Rit annuleren') : null,
-      beheren() && !mijnRit ? h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'data-schrijft': true, 'aria-label': `Rit van ${rit.bestuurder.naam} verwijderen`,
-        onclick: () => schrijf('ritOpslaan', { id: rit.id, verwijderen: true }, `De rit van ${rit.bestuurder.naam} is verwijderd.`) }, 'Rit verwijderen') : null);
+      mijnRit && wijzig === rit.id ? h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'aria-label': 'Mijn rit annuleren',
+        onclick: (e) => verwijder(rit, e.currentTarget, 'Je rit is geannuleerd.') }, 'Rit annuleren') : null,
+      beheren() && !mijnRit ? h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'aria-label': `Rit van ${rit.bestuurder.naam} verwijderen`,
+        onclick: (e) => verwijder(rit, e.currentTarget, `De rit van ${rit.bestuurder.naam} is verwijderd.`) }, 'Rit verwijderen') : null);
   }
+
+  // AFW-9, F3: de rit verdwijnt meteen; 8 s Ongedaan maken, daarna ritOpslaan met verwijderen (uitstel in wachtrij.js).
+  function verwijder(rit, knop, tekst) {
+    if (!uitstel) { schrijf('ritOpslaan', { id: rit.id, verwijderen: true }, tekst); return; }
+    verwijderMetOngedaan({ uitstel, rij: knop.closest('[data-rit]'), tekst, actie: 'ritOpslaan',
+      data: { id: rit.id, verwijderen: true }, editieId, sleutel: `rit:${rit.id}`, teken });
+  }
+  const zichtbaar = () => g.ritten.filter((r) => !(uitstel && uitstel.wacht(`rit:${r.id}`)));
 
   // CAR-2: de organisator deelt iemand zonder rit in bij een rit met een vrije plek.
   function indeler(p) {
@@ -96,7 +105,7 @@ export function maakCarpool({ sessie, params = {}, bijVerlopen, fetchFn }) {
       g.alleenLezen ? h('p', { class: 'hint' }, 'De editie is afgerond. Je kunt de ritten nog lezen.') : null,
       h('section', { class: 'mee-sectie', 'aria-labelledby': 'cp-ritten' },
         h('h2', { class: 't-cap', id: 'cp-ritten' }, 'Ritten'),
-        g.ritten.length ? h('div', { class: 'solid list', role: 'list', 'aria-label': 'Ritten' }, g.ritten.map(ritKaart))
+        zichtbaar().length ? h('div', { class: 'solid list', role: 'list', 'aria-label': 'Ritten' }, zichtbaar().map(ritKaart))
           : h('p', { class: 't-small t-sec mee-leeg' }, 'Nog niemand biedt een rit aan.')),
       aanbieden ? ritFormulier(null) : null,
       h('section', { class: 'mee-sectie', 'aria-labelledby': 'cp-zonder' },
@@ -115,6 +124,8 @@ export function maakCarpool({ sessie, params = {}, bijVerlopen, fetchFn }) {
     if (r.editie) editieId = r.editie.id;
     teken();
   }
+
+  if (uitstel) { const af = uitstel.bij((e) => { if (!wortel.isConnected && g) { af(); return; } if (e.soort === 'uitgevoerd' || e.soort === 'mislukt') laad(); }); }
 
   zet(h('p', { class: 't-body t-sec' }, 'Laden…'), melding.el);
   laad();

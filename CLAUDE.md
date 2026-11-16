@@ -135,6 +135,8 @@ Houd dit bestand onder de 200 regels; werkwijzen die zelden nodig zijn gaan naar
 
 - Afwerking (fase 39): duur en krommen alleen als token uit `css/beweging.css` (`--ui-*`; eigen `--ww-*` mag daar ook); `check-bronregels.mjs` weigert in `app.css` losse `ms`/`s`, `cubic-bezier`, `ease`, `transition: all` en `100vh` zonder `100dvh`. Een nieuwe knopsoort komt in de `:is(...)`-lijst onderaan `app.css` (indrukken, sluier, uit). Een veldfout altijd via `veldFout(veld, tekst, { controle })` met `verplicht(tekst)` en `focusEersteFout(wortel)` uit `web/dom.js`, geen eigen fout-`<p>`. Tabtitel: `tabTitel` in `shared/start.js`, gezet in `toonMenu` (`app.js`).
 
+- Laden, meldingen en verwijderen (fase 40): eerste keer laden via `maakSkelet(vorm)` uit `components/skelet.js` en `await laden.klaar()` na de eerste `anroep` (overige schermen nog "Laden…"). Meldingen alleen via `melding()` uit `components/melding.js` en alleen volgens F7; een bevestiging blijft bij de knop. Offline en de syncfout zijn `vasteMelding`. Verwijderen wat terug kan: `verwijderMetOngedaan({ uitstel, rij, tekst, actie, data, editieId, sleutel, teken })`; het scherm krijgt `uitstel` uit `app.js`, filtert met `uitstel.wacht(sleutel)` en laadt opnieuw na `uitgevoerd`/`mislukt`. e2e: `page.clock.install()` en `runFor(8500)` voordat de Store de verwijdering ziet, of `expect.poll` met ruime timeout. Route op Start is een `<details>`; dicht is hij niet weg.
+
 ## Valkuilen
 
 Leeg bij de start. Elke fout die twee keer gebeurt, komt hier.

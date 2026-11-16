@@ -5,14 +5,14 @@ import { maakBeheerApi } from '../beheerapi.js';
 import { STAPNAMEN } from '../../shared/stappen.js';
 import { KAMER_GRENZEN as G, eigenKamerLabel } from '../../shared/kamers.js';
 import { editieKeuze, foutMelding } from './voortgang.js';
+import { verwijderMetOngedaan } from '../components/melding.js';
 
 const PLUS = ['M12 5v14M5 12h14'];
 
-export function maakKamers({ sessie, params = {}, bijVerlopen, fetchFn }) {
+export function maakKamers({ sessie, params = {}, bijVerlopen, fetchFn, uitstel }) {
   let editieId = params.editie || sessie.editieId || '';
   let g = null;
   let bericht = '';
-  let bevestig = '';
   const wortel = h('section', { class: 'beheer kamers' });
   const melding = foutMelding();
   const anroep = maakBeheerApi({ sessie, editieId: () => editieId, bijVerlopen, toonMelding: melding.toon, fetchFn });
@@ -23,7 +23,7 @@ export function maakKamers({ sessie, params = {}, bijVerlopen, fetchFn }) {
   async function schrijf(actie, data, tekst) {
     melding.toon('');
     const r = await anroep(actie, data, true);
-    if (r) { bericht = tekst; bevestig = ''; }
+    if (r) bericht = tekst;
     await laad();
   }
 
@@ -44,11 +44,16 @@ export function maakKamers({ sessie, params = {}, bijVerlopen, fetchFn }) {
     return h('div', { class: 'row kk-nieuw' }, naam, plaatsen,
       h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'data-schrijft': true, 'aria-label': `${k.naam} opslaan`,
         onclick: () => schrijf('kamersOpslaan', { id: k.id, naam: naam.value, slaapplaatsen: Number(plaatsen.value) }, `${naam.value.trim() || k.naam} is aangepast.`) }, 'Opslaan'),
-      bevestig === k.id
-        ? h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'data-schrijft': true, 'aria-label': `${k.naam} definitief verwijderen`,
-          onclick: () => schrijf('kamersOpslaan', { id: k.id, verwijderen: true }, `${k.naam} is verwijderd.`) }, 'Ja, verwijderen')
-        : h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'aria-label': `${k.naam} verwijderen`, onclick: () => { bevestig = k.id; teken(); } }, 'Verwijderen'));
+      h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'aria-label': `${k.naam} verwijderen`, onclick: (e) => verwijder(k, e.currentTarget) }, 'Verwijderen'));
   }
+
+  // AFW-9, F3: de kamer verdwijnt meteen; 8 s Ongedaan maken, daarna kamersOpslaan met verwijderen (uitstel in wachtrij.js).
+  function verwijder(k, knop) {
+    if (!uitstel) { schrijf('kamersOpslaan', { id: k.id, verwijderen: true }, `${k.naam} is verwijderd.`); return; }
+    verwijderMetOngedaan({ uitstel, rij: knop.closest('[data-kamer]'), tekst: `${k.naam} is verwijderd.`, actie: 'kamersOpslaan',
+      data: { id: k.id, verwijderen: true }, editieId, sleutel: `kamer:${k.id}`, teken });
+  }
+  const zichtbaar = () => g.kamers.filter((k) => !(uitstel && uitstel.wacht(`kamer:${k.id}`)));
 
   function kamer(k) {
     return h('section', { class: 'mee-sectie', 'data-kamer': k.naam, 'aria-labelledby': `km-${k.id}` },
@@ -96,7 +101,7 @@ export function maakKamers({ sessie, params = {}, bijVerlopen, fetchFn }) {
       editieKeuze(g.edities, editieId, (id) => { editieId = id; laad(); }, 'km-editie'),
       melding.el, toast,
       g.alleenLezen ? h('p', { class: 'hint' }, 'De editie is afgerond. Je kunt de indeling nog lezen.') : null,
-      g.kamers.length ? g.kamers.map(kamer) : h('p', { class: 't-small t-sec mee-leeg' }, 'De organisator maakt de kamers zodra de accommodatie bekend is.'),
+      zichtbaar().length ? zichtbaar().map(kamer) : h('p', { class: 't-small t-sec mee-leeg' }, 'De organisator maakt de kamers zodra de accommodatie bekend is.'),
       zonder(),
       beheren() ? nieuw() : null);
   }
@@ -108,6 +113,9 @@ export function maakKamers({ sessie, params = {}, bijVerlopen, fetchFn }) {
     if (r.editie) editieId = r.editie.id;
     teken();
   }
+
+  // Na het uitvoeren (of mislukken) van een verwijdering staat de indeling opnieuw uit de Sheet in beeld.
+  if (uitstel) { const af = uitstel.bij((e) => { if (!wortel.isConnected && g) { af(); return; } if (e.soort === 'uitgevoerd' || e.soort === 'mislukt') laad(); }); }
 
   zet(h('p', { class: 't-body t-sec' }, 'Laden…'), melding.el);
   laad();

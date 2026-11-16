@@ -62,7 +62,18 @@ a { color: var(--accent); font-weight: 600; text-decoration: none; }
 .afgelopen > summary::-webkit-details-marker { display: none; }
 .afgelopen-pijl { display: inline-flex; transition: transform var(--ui-dur-3) var(--ui-ease-uit); }
 .afgelopen[open] .afgelopen-pijl { transform: rotate(180deg); }
-.route-sluit { width: auto; }
+.route-sluit { width: auto; margin-top: 10px; }
+/* UIT-1, AFW-10: de route is één uitklapregel; de inhoud klapt open via grid-template-rows (beweging.md §5). */
+.route { padding-top: 0; padding-bottom: 0; }
+.route-regel > summary { list-style: none; display: flex; align-items: center; gap: 4px; min-height: var(--tap-min); cursor: pointer; border-radius: 12px; }
+.route-regel > summary::-webkit-details-marker { display: none; }
+.route-pijl { margin-left: auto; width: 10px; height: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform var(--ui-dur-3) var(--ui-ease-uit); }
+.route-regel[open] .route-pijl { transform: rotate(-135deg); }
+.route-klap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--ui-dur-3) var(--ui-ease-uit); }
+.route-klap > div { overflow: hidden; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.route-regel[open] .route-klap { grid-template-rows: 1fr; padding-bottom: 16px; }
+@starting-style { .route-regel[open] .route-klap { grid-template-rows: 0fr; } }
+.route-terug[hidden] { display: none; }
 .sb-lijst { display: none; list-style: none; margin: 0; padding: 0; }
 .stappenbalk.open .sb-lijst { display: flex; flex-direction: column; gap: 4px; margin: 4px 8px 0 0; }
 .stappenbalk.open .sb-segmenten, .stappenbalk.open .sb-rij { display: none; }
@@ -343,7 +354,8 @@ a { color: var(--accent); font-weight: 600; text-decoration: none; }
 .mrows { display: flex; flex-direction: column; gap: 3px; }
 
 /* Swipen door de maanden onder 768 pixels (KAL-8 t/m KAL-11): scroll-snap, geen transform op de strook */
-@keyframes ww-duw { 0% { transform: translateX(0); } 30% { transform: translateX(-48px); } 60% { transform: translateX(16px); } 100% { transform: translateX(0); } }
+/* AFW-10, KAL-11: 24 px heen in --ui-dur-5 en terug in --ui-dur-5, samen hooguit 1 s */
+@keyframes ww-duw { 0% { transform: translateX(0); } 50% { transform: translateX(var(--ww-duw-afstand)); } 100% { transform: translateX(0); } }
 /* KAL-8: op mobiel staat de maand bovenaan (DOM-volgorde); vanaf 768 pixels eerst het jaaroverzicht en de legenda */
 @media (min-width: 768px) { .kal > .kal-samen { order: -2; } .kal > .legenda { order: -1; } }
 @media (max-width: 767px) {
@@ -359,7 +371,7 @@ a { color: var(--accent); font-weight: 600; text-decoration: none; }
   .strip button.col { min-height: 44px; padding: 4px 2px 2px; cursor: pointer; }
   .strip .col.cur { box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-soft); }
   .strip .col.cur .ml { color: var(--accent); }
-  .swipe-duw .blad .mcal { animation: ww-duw var(--ww-duw-duur) var(--ww-duw-ease) 1; }
+  .swipe-duw .blad .mcal { animation: ww-duw calc(2 * var(--ui-dur-5)) var(--ui-ease-heen) 1; }
 }
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
   .swipe-nieuw .swipe-tekst { display: block; margin: 0 4px 4px; font-size: 13px; color: var(--text-secondary); }
@@ -635,3 +647,43 @@ input, select, textarea { font-size: 16px; }
 .veld-fout > span { min-height: 0; overflow: hidden; }
 .veld-fout p { margin: 6px 0 0; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--nee); }
 .field[aria-invalid="true"] { border-color: var(--nee); }
+
+/* AFW-7: het skelet (components/skelet.js) heeft de vorm van de inhoud en ademt rustig (beweging.md §5); geen glans. */
+@keyframes ww-adem { 50% { opacity: .5; } }
+.skelet-plek { display: flex; flex-direction: column; gap: 16px; }
+.sk-vorm { display: flex; flex-direction: column; gap: 16px; }
+.sk-kop { display: flex; flex-direction: column; gap: 8px; }
+.sk-blok { display: flex; flex-direction: column; gap: 12px; }
+.skelet { display: block; height: 14px; border-radius: 6px; background: color-mix(in oklab, var(--text-primary) 9%, transparent); animation: ww-adem var(--ww-adem-duur) var(--ui-ease-heen) infinite; }
+.sk-klein { height: 12px; }
+.sk-titel { height: 28px; }
+.sk-h { height: 20px; }
+.sk-knop { height: var(--tap-min); border-radius: 14px; }
+.sk-30 { width: 30%; } .sk-40 { width: 40%; } .sk-50 { width: 50%; } .sk-60 { width: 60%; } .sk-70 { width: 70%; } .sk-90 { width: 90%; }
+.sk-rond { width: 32px; height: 32px; border-radius: 50%; flex: 0 0 auto; }
+.sk-raster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.sk-vak { height: 44px; border-radius: 11px; }
+@media (prefers-reduced-motion: reduce) { .skelet { animation: none; } }
+
+/* AFW-8: meldingen (components/melding.js, naar UI.melding): rechtsonder op desktop, onderaan boven het menu op mobiel.
+   Vaste meldingen (offline, sync terug) staan boven de stapel; in de stapel ligt de nieuwste voorop en zijn er hooguit drie te zien. */
+.meldingen { position: fixed; z-index: 9; left: 12px; right: 12px; bottom: calc(104px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.meldingen > * { pointer-events: auto; }
+.meldingen .offline-melding, .meldingen .sync-terug { position: static; left: auto; right: auto; bottom: auto; max-width: none; }
+.melding-stapel { display: grid; pointer-events: none; }
+.melding-stapel:empty { display: none; }
+.melding { grid-area: 1 / 1; align-self: end; pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px;
+  transform: translateY(calc(var(--i, 0) * -10px)) scale(calc(1 - var(--i, 0) * .05)); opacity: calc(1 - var(--i, 0) * .25);
+  transition: transform var(--ui-dur-4) var(--ui-ease-uit), opacity var(--ui-dur-3) var(--ui-ease-uit); }
+@starting-style { .melding { transform: translateY(100%); opacity: 0; } }
+.melding[data-weg] { opacity: 0; transform: translateY(40%); transition: transform var(--ui-dur-2) var(--ui-ease-weg), opacity var(--ui-dur-2) var(--ui-ease-weg); }
+.melding-stapel:hover .melding, .melding-stapel:focus-within .melding { transform: translateY(calc(var(--i, 0) * (-100% - 8px))); opacity: 1; }
+.melding-tekst { flex: 1 1 auto; margin: 0; }
+.melding-actie { width: auto; flex: 0 0 auto; font-weight: 650; color: var(--accent); }
+@media (min-width: 768px) { .meldingen { left: auto; right: 24px; bottom: 24px; width: min(360px, calc(100vw - 48px)); } }
+@media (prefers-reduced-motion: reduce) { .melding, .melding[data-weg], .melding-stapel:hover .melding, .melding-stapel:focus-within .melding { transform: none; } }
+
+/* AFW-9: een rij die verdwijnt klapt dicht via grid-template-rows in --ui-dur-3 (recepten.css .ui-klap). */
+.klap { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--ui-dur-3) var(--ui-ease-uit), opacity var(--ui-dur-2) var(--ui-ease-uit); }
+.klap > * { overflow: hidden; min-height: 0; }
+.klap[data-dicht] { grid-template-rows: 0fr; opacity: 0; }

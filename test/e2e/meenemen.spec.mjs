@@ -48,8 +48,9 @@ test('MEE-1 MEE-2 MEE-3 MEE-4: drie secties, claimen en intrekken, een tweede cl
   const wijn = page.locator('[data-item]', { hasText: 'Rode wijn' });
   await expect(wijn.getByRole('button', { name: 'Ik neem Rode wijn mee' })).toBeVisible();
   await wijn.getByRole('button', { name: 'Rode wijn verwijderen' }).click();
-  await wijn.getByRole('button', { name: 'Rode wijn definitief verwijderen' }).click();
+  // AFW-9: geen tweede knop; het item verdwijnt meteen en een melding biedt Ongedaan maken.
   await expect(page.getByText('Rode wijn is verwijderd.')).toBeVisible();
+  await expect(wijn).toHaveCount(0);
   // Een startitem is van niemand: Anna ziet er geen verwijderknop bij.
   await expect(page.getByRole('button', { name: 'Olijfolie verwijderen' })).toHaveCount(0);
 });

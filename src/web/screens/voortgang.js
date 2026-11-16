@@ -2,6 +2,7 @@
 // Ontwerp: docs/design/Voortgang.dc.html. Alle tekst gaat via textContent (NFR-5).
 import { h, icoon } from '../dom.js';
 import { maakBeheerApi } from '../beheerapi.js';
+import { maakSkelet } from '../components/skelet.js';
 import { deelKnoppen } from '../delen.js';
 import { STAPNAMEN } from '../../shared/stappen.js';
 import { datumKort, datumLang } from '../../shared/datums.js';
@@ -92,10 +93,12 @@ export function maakVoortgang({ sessie, params = {}, bijVerlopen, fetchFn }) {
 
   async function laad() {
     const r = await anroep('scherm', { naam: 'voortgang' }, false);
+    await laden.klaar();
     if (r) teken(r);
   }
 
-  zet(h('p', { class: 't-body t-sec' }, 'Laden…'), melding.el);
+  const laden = maakSkelet('lijst'); // AFW-7
+  zet(laden.el, melding.el);
   laad();
   return wortel;
 }

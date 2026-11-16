@@ -202,3 +202,81 @@ export function maakWachtrij({
     bij(fn) { luisteraars.add(fn); return () => luisteraars.delete(fn); },
   };
 }
+
+// AAN-102, AFW-9: verwijderen met Ongedaan maken. Het item verdwijnt meteen uit beeld; de bestaande verwijderactie
+// wacht hier tot de melding na 8 s zonder Ongedaan maken sluit (`voer`), of gaat meteen bij verversen of een ander
+// scherm (`nu`). De lijst staat in localStorage, zodat herladen binnen 8 s hem niet kwijtraakt maar alsnog uitvoert
+// (`start`). Geen nieuwe actie: voerUit(item) roept de gewone grote actie aan.
+export const UITSTEL_SLEUTEL = 'ww-uitstel';
+export function maakUitstel({ opslag, eigenaar = () => '', voerUit }) {
+  let lijst = []; // { id, actie, data, editieId, sleutel, hersteld, onderweg }
+  let teller = 0;
+  let sleutel = '';
+  const luisteraars = new Set();
+  const meld = (soort, item, fout) => { for (const f of [...luisteraars]) f({ soort, item, fout }); };
+
+  function bewaar() {
+    if (!sleutel) return;
+    try {
+      if (lijst.length) opslag.setItem(sleutel, JSON.stringify(lijst.map(({ actie, data, editieId, sleutel: s }) => ({ actie, data, editieId, sleutel: s }))));
+      else opslag.removeItem(sleutel);
+    } catch { /* geen opslag: het uitstel werkt alleen in het geheugen */ }
+  }
+
+  async function voer(id) {
+    const item = lijst.find((x) => x.id === id);
+    if (!item || item.onderweg) return;
+    item.onderweg = true;
+    let fout = null;
+    try { await voerUit({ actie: item.actie, data: item.data, editieId: item.editieId }); } catch (f) { fout = f || new Error(''); }
+    lijst = lijst.filter((x) => x.id !== id);
+    bewaar();
+    // Een verwijdering uit een vorige keer die het script weigert (al weg, of gewijzigd), valt stil weg.
+    meld(fout && !item.hersteld ? 'mislukt' : 'uitgevoerd', item, fout);
+  }
+
+  const nu = () => Promise.all(lijst.filter((x) => !x.onderweg).map((x) => voer(x.id)));
+
+  return {
+    // Laadt wat bij een vorige keer bleef staan en voert het meteen uit.
+    start() {
+      const nieuw = eigenaar() ? `${UITSTEL_SLEUTEL}:${eigenaar()}` : '';
+      if (nieuw === sleutel) return Promise.resolve();
+      sleutel = nieuw;
+      lijst = [];
+      if (sleutel) {
+        let ruw = null;
+        try { ruw = JSON.parse(opslag.getItem(sleutel)); } catch { ruw = null; }
+        if (Array.isArray(ruw)) {
+          for (const a of ruw) {
+            if (a && typeof a.actie === 'string' && a.data && typeof a.data === 'object') lijst.push({ id: ++teller, actie: a.actie, data: a.data, editieId: String(a.editieId || ''), sleutel: String(a.sleutel || ''), hersteld: true, onderweg: false });
+          }
+        }
+      }
+      return nu();
+    },
+    // sleutel: waaraan het scherm het item herkent, bijvoorbeeld "kamer:<id>". Geeft het id terug.
+    zet({ actie, data, editieId = '', sleutel: s = '' }) {
+      const id = ++teller;
+      lijst.push({ id, actie, data, editieId, sleutel: s, hersteld: false, onderweg: false });
+      bewaar();
+      meld('gezet', { id, actie, data, editieId, sleutel: s });
+      return id;
+    },
+    // Ongedaan maken: alleen zolang de actie nog niet onderweg is. Geeft true als het lukte.
+    ongedaan(id) {
+      const item = lijst.find((x) => x.id === id);
+      if (!item || item.onderweg) return false;
+      lijst = lijst.filter((x) => x.id !== id);
+      bewaar();
+      meld('ongedaan', item);
+      return true;
+    },
+    voer,
+    nu,
+    // Wat nog wacht of onderweg is; een scherm laat die items weg.
+    open: () => lijst.map(({ id, actie, data, editieId, sleutel: s }) => ({ id, actie, data, editieId, sleutel: s })),
+    wacht: (s) => lijst.some((x) => x.sleutel === s),
+    bij(fn) { luisteraars.add(fn); return () => luisteraars.delete(fn); },
+  };
+}

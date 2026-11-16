@@ -10,6 +10,7 @@ import { lokaalNu, maakProgrammaVandaag } from './programma.js';
 import { startOrganisator } from './start-organisator.js';
 import { maakAfgelopen } from './archief.js';
 import { maakRoute } from '../components/route.js';
+import { maakSkelet } from '../components/skelet.js';
 import { routeGezien, zetRouteGezien } from '../uitleg.js';
 import { knop, kaart, tekst, klein, rij, lijst, aftelBlok, accommodatieRegel, weekendRegel, voorbereidingRijen, betalingRijen, samenvatting } from '../components/startblokken.js';
 
@@ -68,31 +69,35 @@ export function maakStart({ sessie, params = {}, bijVerlopen, bijStand = () => {
     const e = g.editie;
     const ctx = { sessie: { ...sessie, editieId: e.id }, bijVerlopen, fetchFn, nu };
     const boven = g.organisator ? startOrganisator(g, ctx) : startDeelnemer(g, ctx);
-    const opnieuw = () => teken(g);
-    const sluitRoute = () => { zetRouteGezien(window.localStorage); routeOpen = false; opnieuw(); };
-    const toonRoute = () => { routeOpen = true; opnieuw(); };
-    // BV-02: vervang laat null weg (route dicht, geen editiekeuze, geen aftelteller); replaceChildren zou "null" tonen.
+    // STA-9, BV-21: een kleine tekstlink, geen brede knop boven de eerstvolgende actie; UIT-3: hij opent de route en zet hem in beeld.
+    const hoe = h('button', { class: 'btn-plain route-terug', type: 'button', hidden: routeOpen, onclick: () => route.open() }, 'Hoe werkt het?');
+    const route = maakRoute({ organisator: Boolean(g.organisator), open: routeOpen,
+      bijDicht: () => zetRouteGezien(window.localStorage),
+      bijWissel: (open) => { routeOpen = open; hoe.hidden = open; } });
+    // BV-02: vervang laat null weg (geen editiekeuze, geen aftelteller); replaceChildren zou "null" tonen.
+    // AFW-10, UIT-1: de eerstvolgende actie en de voortgang staan boven de route, zodat ze in het eerste scherm vallen.
     vervang(inhoud,
       h('header', { class: 'wz-kop' }, h('p', { class: 't-cap' }, STAPNAMEN[e.stap]), h('h1', { class: 't-title' }, e.titel),
-        e.deadline && e.stap === 'invullen' ? klein(`Deadline ${datumLang(e.deadline.slice(0, 10))}.`) : null,
-        // STA-9, BV-21: een kleine tekstlink, geen brede knop boven de eerstvolgende actie.
-        routeOpen ? null : h('button', { class: 'btn-plain route-terug', type: 'button', onclick: toonRoute }, 'Hoe werkt het?')),
-      routeOpen ? maakRoute({ organisator: Boolean(g.organisator), bijSluiten: sluitRoute }) : null,
+        e.deadline && e.stap === 'invullen' ? klein(`Deadline ${datumLang(e.deadline.slice(0, 10))}.`) : null, hoe),
       editieKeuze(g.edities, e.id, (id) => { editieId = id; gekozen = true; laad(); }, 'start-editie'),
       e.stap === 'afgerond' ? null : aftelBlok(g, nu().datum), // STA-9, BV-33: geen aftelteller na Afgerond
       h('div', { class: 'beheer', 'data-boven': e.stap }, boven),
+      route.el,
       maakAfgelopen({ sessie, bijVerlopen, fetchFn, open: e.stap === 'afgerond' })); // NAV-4
   }
 
   async function laad() {
     const g = await anroep('scherm', { naam: 'start' }, false);
+    await laden.klaar();
     if (!g) return;
     if (g.editie) editieId = g.editie.id;
     if (!gekozen) bijStand(g.editie, g.ikNaam);
     teken(g);
   }
 
-  inhoud.append(klein('Laden…'));
+  // AFW-7: tot 300 ms niets, daarna een skelet in de vorm van een kaart.
+  const laden = maakSkelet('kaart');
+  inhoud.append(laden.el);
   laad();
   return wortel;
 }

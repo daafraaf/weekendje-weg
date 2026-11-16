@@ -238,6 +238,43 @@ test('KAL-11 AAN-92: de kalender beweegt bij openen en na 5 seconden stilte opni
   await expect(kal).not.toHaveClass(/swipe-duw/);
 });
 
+// AFW-10: de hint verschuift hooguit 24 px en duurt hooguit 1 s; met minder beweging geen verschuiving.
+const meetDuw = (page) => page.evaluate(() => {
+  const mcal = document.querySelector('.blad .mcal');
+  const anim = mcal.getAnimations().find((a) => a.animationName === 'ww-duw');
+  if (!anim) return { duur: 0, max: Math.abs(new DOMMatrix(getComputedStyle(mcal).transform).m41) };
+  anim.pause();
+  const duur = anim.effect.getComputedTiming().duration;
+  let max = 0;
+  for (let i = 0; i <= 40; i++) {
+    anim.currentTime = (duur * i) / 40;
+    max = Math.max(max, Math.abs(new DOMMatrix(getComputedStyle(mcal).transform).m41));
+  }
+  anim.cancel();
+  return { duur, max };
+});
+
+test('AAN-92 AFW-10: de veeghint verschuift hooguit 24 px in hooguit 1 s, met minder beweging niet', async ({ page }) => {
+  await page.clock.install();
+  await smal(page);
+  await page.clock.runFor(600);
+  await expect(page.locator('.kal')).toHaveClass(/swipe-duw/);
+  const { duur, max } = await meetDuw(page);
+  expect(duur).toBeGreaterThan(0);
+  expect(duur).toBeLessThanOrEqual(1000);
+  expect(max).toBeGreaterThan(20);
+  expect(max).toBeLessThanOrEqual(24.5);
+});
+
+test('AAN-92: met minder beweging verschuift het maandblad niet', async ({ page }) => {
+  await page.clock.install();
+  await smal(page, { rustig: true });
+  await page.clock.runFor(6000);
+  const { duur, max } = await meetDuw(page);
+  expect(duur).toBe(0);
+  expect(max).toBe(0);
+});
+
 test('KAL-11 AAN-92: na een wissel komt de beweging niet terug, ook niet na een herlaad', async ({ page }) => {
   await page.clock.install();
   await smal(page);

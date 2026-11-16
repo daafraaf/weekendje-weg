@@ -32,9 +32,10 @@
   --ui-sluier-hover: color-mix(in srgb, var(--text-primary) var(--ui-laag-hover), transparent);
   --ui-sluier-druk: color-mix(in srgb, var(--text-primary) var(--ui-laag-druk), transparent);
 
-  /* Eigen aan Weekendje weg: het duwtje van de schuifhint op de kalender (KAL-11, AAN-92). Fase 40 past dit aan. */
-  --ww-duw-duur: 1.1s;
-  --ww-duw-ease: cubic-bezier(.3, .7, .4, 1);
+  /* Eigen aan Weekendje weg: hoe ver de schuifhint op de kalender duwt (KAL-11, AFW-10). Duur en easing: --ui-dur-5 en --ui-ease-heen. */
+  --ww-duw-afstand: -24px;
+  /* Het skelet ademt in 1,6 s naar dekking 0,5 en terug (docs/ui/beweging.md §5, AFW-7). */
+  --ww-adem-duur: 1.6s;
 }
 
 /* Wie minder beweging wil, krijgt alleen vervagen. Geen verschuiving, geen schaal, geen optellen.

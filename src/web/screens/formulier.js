@@ -3,6 +3,7 @@
 // Alle tekst gaat via textContent (NFR-5).
 import { tagsUitTekst } from '../../shared/tags.js';
 import { kopMetHint } from '../components/hint.js';
+import { maakSkelet } from '../components/skelet.js';
 import { h, icoon, veldFout } from '../dom.js';
 import { maakApi } from '../api.js';
 import { scriptUrl } from '../sessie.js';
@@ -101,7 +102,8 @@ export function maakFormulier({ sessie, wachtrij, bijVerlopen, fetchFn }) {
 
   async function laad(nieuweMelding = '') {
     let r;
-    try { r = await anroep('scherm', { naam: 'formulier' }, false); } catch (f) { melding = f.message; meldingSoort = 'fout'; teken(); return; }
+    try { r = await anroep('scherm', { naam: 'formulier' }, false); } catch (f) { await laden.klaar(); melding = f.message; meldingSoort = 'fout'; teken(); return; }
+    await laden.klaar();
     if (!r) return;
     g = stand.zetBevestigd(r);
     neemOver(g);
@@ -205,7 +207,8 @@ export function maakFormulier({ sessie, wachtrij, bijVerlopen, fetchFn }) {
   const bijZicht = () => { if (!wortel.isConnected && g) { document.removeEventListener('visibilitychange', bijZicht); return; } if (document.visibilityState === 'visible' && g) laad(); };
   document.addEventListener('visibilitychange', bijZicht);
 
-  wortel.append(h('p', { class: 't-body t-sec' }, 'Laden…'));
+  const laden = maakSkelet('kalender'); // AFW-7
+  wortel.append(laden.el);
   laad();
   return wortel;
 }

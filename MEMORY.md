@@ -1,6 +1,6 @@
 # MEMORY.md — Weekendje weg
 
-Laatst bijgewerkt: 2026-11-16 (fase 39 afwerking UI-library, basis)
+Laatst bijgewerkt: 2026-11-16 (fase 40 afwerking UI-library, laden, ongedaan maken en Start)
 
 ## Status
 
@@ -24,6 +24,7 @@ zodra fase 0 `package.json` heeft neergezet.
 Nieuwste bovenaan. Houd hier de laatste drie fasen; oudere regels naar
 `docs/sessielog-archief.md`.
 
+- 2026-11-16 fase 40: afwerking UI-library: skelet na 300 ms en minstens 400 ms op zes schermen, stapelende meldingen met offline en syncfout als vaste melding, verwijderen van kamer, rit, niet-geboekte accommodatie, meeneemitem en boodschap met 8 s Ongedaan maken via het uitstel (AAN-102), route op Start als uitklapregel onder de eerstvolgende actie, veeghint 24 px (AFW-7 t/m AFW-10, UIT-1, UIT-3, AAN-85, AAN-92); check groen; niet gepusht, niet op een echte iPhone getest; zie `docs/overdracht/fase-40.md`.
 - 2026-11-16 fase 39: afwerking UI-library, basis: `beweging.css` met `--ui-*` (AAN-101), knoppen drukken in naar 0,97 met sluier, hover alleen met muis, uit op 0,45, bezig houdt de breedte, velden 16 px, `100dvh`, tabtitel per scherm, `veldFout` op alle formulieren, bronregel voor beweging (AFW-1 t/m AFW-6); check groen; niet gepusht, niet op een echte iPhone getest; zie `docs/overdracht/fase-39.md`.
 - 2026-11-15 fase 34: swipen door de maanden: onder 768 px een scroll-snap-strook met één maandblad per scherm, pijlen, tikbare jaarstrook met rand, aria-live-regel, startmaand (AAN-91), hint met vlag `ww-swipe-gezien` of tekst bij minder beweging (AAN-92), zes weekrijen per blad, focus schuift de maand in beeld (KAL-8 t/m KAL-12); e2e ook in WebKit iPhone 13, check groen; niet gepusht, niet op een echte iPhone getest; zie `docs/overdracht/fase-34.md`.
 - 2026-11-15 fase 38: eigen pincode kiezen: `pincodeKiezen` met voornaam (AAN-96), zwakke pincodes geweigerd (AAN-97), `pincodeResetten` maakt leeg (AAN-98), links zonder pincode, "Pincode gekozen" op Uitnodigen en Voortgang, demoknop "Sanne, kiest zelf pincode", API_VERSIE 5 (TOE-17 t/m TOE-20); check groen; niet gepusht, uitrol vraagt voorkant en scripts samen; zie `docs/overdracht/fase-38.md`.

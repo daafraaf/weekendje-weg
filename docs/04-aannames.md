@@ -1,5 +1,6 @@
 # Aannameregister Weekendje weg
 
+Versie 0.36, 16 november 2026: fase 40: AAN-102 gebouwd (status open); AAN-85 en AAN-92 in de code aangepast.
 Versie 0.35, 16 november 2026: fase 39: AAN-101 gebouwd (status open).
 Versie 0.34, 16 november 2026: review tegen de UI-library: AAN-101 en AAN-102 toegevoegd, AAN-85 en AAN-92 aangepast, gepland voor fase 39 en 40.
 Versie 0.33, 15 november 2026: AAN-92 aangepast (schuifhint ook na 5 seconden stilte, tot de eerste wissel); AAN-100 toegevoegd (script antwoordt niet).
@@ -151,7 +152,7 @@ die test aan en werk je hier de status bij.
 | AAN-99 | Testmodus op de telefoon | Flow | `scripts/demo.mjs` (`netwerkAdressen`) | `--lan` toont alleen het netwerkadres in de console en op `#/demo`, geen QR-code (vraagt een extra pakket); zonder `--lan` luistert de demo alleen op `127.0.0.1` | laag | open |
 | AAN-100 | Script antwoordt niet | Tekst | `src/web/api.js` (`ONBEREIKBAAR_TEKST`) | een script dat niet bestaat (404) stuurt geen CORS-kop, dus de browser kan het niet onderscheiden van geen netwerk; is `navigator.onLine` waar, dan zegt de melding "Geen antwoord van het script van deze groep. Klopt de link? Probeer het later opnieuw of vraag je organisator om een nieuwe link." in plaats van "Geen verbinding"; de foutcode blijft `offline`, zodat de wachtrij het later opnieuw probeert | laag | open |
 | AAN-101 | Tokens van de UI-library | Regel | `src/web/css/beweging.css` | uit de UI-library van de Werkplaats (v0.2, `docs/ui/tokens.css`) gaan alleen duur, easing, indrukken, sluier, uit-dekking, focus en het blok voor minder beweging mee (`--ui-*`); ruimte, tekstmaten, radius, schaduw en z-index blijven die van het ontwerp (`tokens.css`), omdat die uit Claude Design komen en omzetten de lay-out overal verschuift; met minder beweging blijft alleen vervagen | laag | open |
-| AAN-102 | Ongedaan maken bij verwijderen | Flow | `src/web/components/melding.js`, `src/web/wachtrij.js` | kamer, rit, niet-geboekte accommodatie, meeneemitem en boodschap verdwijnen direct; de bestaande verwijderactie gaat pas na 8 s zonder Ongedaan maken naar de server, via de wachtrij met een vertraging; verversen of het scherm verlaten binnen 8 s voert hem meteen uit; de app sluiten binnen 8 s kan de verwijdering laten vervallen, dan staat het item er de volgende keer nog; geen nieuwe actie en geen `API_VERSIE`; wat niet terug kan (geboekte accommodatie, onthullen, beheerlink intrekken, weekend losmaken, afronden) houdt de bevestiging | laag | gepland fase 40 |
+| AAN-102 | Ongedaan maken bij verwijderen | Flow | `src/web/components/melding.js`, `src/web/wachtrij.js` (`maakUitstel`) | kamer, rit, niet-geboekte accommodatie, meeneemitem en boodschap verdwijnen direct; de bestaande verwijderactie gaat pas na 8 s zonder Ongedaan maken naar de server, via de wachtrij met een vertraging; verversen of het scherm verlaten binnen 8 s voert hem meteen uit; de app sluiten binnen 8 s kan de verwijdering laten vervallen, dan staat het item er de volgende keer nog; geen nieuwe actie en geen `API_VERSIE`; wat niet terug kan (geboekte accommodatie, onthullen, beheerlink intrekken, weekend losmaken, afronden) houdt de bevestiging | laag | open |
 
 ## Volgorde voor het gesprek
 
@@ -196,3 +197,4 @@ AAN-24, AAN-30. Dan de regel met impact midden: AAN-06.
 - 2026-11-15: fase 36 t/m 38 (plan): AAN-36 vervallen; AAN-94 t/m AAN-99 toegevoegd.
 - 2026-11-15: fase 38 (eigen pincode kiezen): AAN-96 t/m AAN-98 gebouwd (status open); `maakPincode` (AAN-36) is uit de code.
 - 2026-11-16: fase 39 en 40 (plan, review tegen de UI-library): AAN-101 en AAN-102 toegevoegd; AAN-85 en AAN-92 aangepast.
+- 2026-11-16: fase 40: AAN-102 gebouwd (status open); route als uitklapregel (AAN-85), veeghint 24 px (AAN-92).

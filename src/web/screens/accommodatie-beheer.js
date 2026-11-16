@@ -9,10 +9,11 @@ import { invoerTekst, leesBedrag } from '../../shared/geld.js';
 import { editieKeuze, foutMelding } from './voortgang.js';
 import { siteLink, geboektPil, puntenBalk, gavenPil, opPunten } from './accommodaties.js';
 import { maakWeekendKeuze } from '../components/weekendkeuze.js';
+import { verwijderMetOngedaan } from '../components/melding.js';
 
 const PLUS = ['M12 5v14M5 12h14'];
 
-export function maakAccommodatieBeheer({ sessie, params = {}, bijVerlopen, fetchFn }) {
+export function maakAccommodatieBeheer({ sessie, params = {}, bijVerlopen, fetchFn, uitstel }) {
   let editieId = params.editie || '';
   let g = null;
   let bericht = '';
@@ -128,7 +129,9 @@ export function maakAccommodatieBeheer({ sessie, params = {}, bijVerlopen, fetch
       if (!geboekt) knoppen.push(h('button', { class: `btn ${plek === 1 && samen && !g.geboekt ? 'btn-primary' : 'btn-ghost'} btn-sm`, type: 'button', 'data-schrijft': true, 'aria-label': `Boek ${a.naam}`,
         onclick: () => schrijf('accommodatieBoeken', { accommodatieId: a.id }, `✓ ${a.naam} is geboekt.`) }, 'Boeken'));
       knoppen.push(h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'aria-label': `${a.naam} wijzigen`, onclick: () => { bewerk = a; bevestig = ''; teken(); } }, 'Wijzigen'));
-      knoppen.push(bevestig === a.id
+      // AFW-9: de geboekte kan niet terug en vraagt een bevestiging; een andere optie verdwijnt met 8 s Ongedaan maken (F3).
+      if (!geboekt && uitstel) knoppen.push(h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'aria-label': `${a.naam} verwijderen`, onclick: (e) => verwijder(a, e.currentTarget) }, 'Verwijderen'));
+      else knoppen.push(bevestig === a.id
         ? h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'data-schrijft': true, 'aria-label': `${a.naam} definitief verwijderen`,
           onclick: () => schrijf('accommodatieVerwijderen', { id: a.id, versie: a.versie }, geboekt ? `${a.naam} is verwijderd. Er is nog geen accommodatie gekozen.` : `${a.naam} is verwijderd.`) }, 'Ja, verwijderen')
         : h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'aria-label': `${a.naam} verwijderen`, onclick: () => { bevestig = a.id; teken(); } }, 'Verwijderen'));
@@ -147,9 +150,15 @@ export function maakAccommodatieBeheer({ sessie, params = {}, bijVerlopen, fetch
       h('div', { class: 'af-knoppen' }, knoppen));
   }
 
+  function verwijder(a, knop) {
+    verwijderMetOngedaan({ uitstel, rij: knop.closest('[data-accommodatie]'), tekst: `${a.naam} is verwijderd.`, actie: 'accommodatieVerwijderen',
+      data: { id: a.id, versie: a.versie }, editieId, sleutel: `accommodatie:${a.id}`, teken });
+  }
+
   function lijstBlok() {
     const samen = g.deelvorm === 'samen';
-    const lijst = samen ? opPunten(g.accommodaties) : g.accommodaties;
+    const over = g.accommodaties.filter((a) => !(uitstel && uitstel.wacht(`accommodatie:${a.id}`)));
+    const lijst = samen ? opPunten(over) : over;
     const max = Math.max(0, ...lijst.map((a) => a.punten));
     return h('section', { class: 'beheer-blok', 'aria-labelledby': 'acc-lijst-kop' },
       h('div', { class: 'acc-kop' }, h('h2', { class: 't-h3 acc-lijstkop', id: 'acc-lijst-kop' }, samen ? 'Ranglijst' : 'Jouw opties'), samen && lijst.length ? gavenPil(g) : null),
@@ -186,6 +195,8 @@ export function maakAccommodatieBeheer({ sessie, params = {}, bijVerlopen, fetch
     if (r.editie) editieId = r.editie.id;
     teken();
   }
+
+  if (uitstel) { const af = uitstel.bij((e) => { if (!wortel.isConnected && g) { af(); return; } if (e.soort === 'uitgevoerd' || e.soort === 'mislukt') laad(); }); }
 
   zet(h('p', { class: 't-body t-sec' }, 'Laden…'), melding.el);
   laad();

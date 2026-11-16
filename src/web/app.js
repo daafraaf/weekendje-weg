@@ -36,7 +36,8 @@ import { luisterNaarInstallatie, kanInstalleren, installeer } from './platform.j
 import { registreer, routelijst, start, ververs } from './router.js';
 import { onderdeelAan } from '../shared/onderdelen.js';
 import { tabTitel } from '../shared/start.js';
-import { maakWachtrij } from './wachtrij.js';
+import { maakWachtrij, maakUitstel } from './wachtrij.js';
+import { melding as toonMelding, vasteMelding } from './components/melding.js';
 import { maakSyncIndicator } from './components/sync.js';
 import { maakDemoScherm, maakTestbalk } from './screens/demo.js';
 
@@ -57,6 +58,20 @@ const wachtrij = maakWachtrij({
     }
   },
 });
+
+// AFW-9: verwijderen met Ongedaan maken wacht in het uitstel; daarna gaat de gewone verwijderactie naar het script.
+const uitstel = maakUitstel({
+  opslag: localStorage,
+  eigenaar: () => { const s = leesSessie(localStorage); return s ? `${s.scriptId}:${s.soort}:${s.editieId || ''}` : ''; },
+  async voerUit({ actie, data, editieId }) {
+    const s = leesSessie(localStorage);
+    if (!s) throw Object.assign(new Error(''), { code: 'verlopen' });
+    const api = maakApi({ basisUrl: scriptUrl(s.scriptId), sessie: () => s.sessie, editieId: () => editieId || s.editieId || '' });
+    return api.anroep(actie, data, { schrijft: true, stil: true });
+  },
+});
+uitstel.bij((e) => { if (e.soort === 'mislukt') toonMelding(`Niet verwijderd. ${e.fout && e.fout.message ? e.fout.message : 'Probeer het opnieuw.'}`, { fout: true }); });
+addEventListener('pagehide', () => { uitstel.nu(); });
 
 // OND-1, OND-2: een onderdeel dat uitstaat wordt niet geregistreerd, dus geen route, geen menu-item en geen scherm op zijn adres.
 const registreerOnderdeel = (naam, def) => { if (onderdeelAan(naam)) registreer(naam, def); };
@@ -219,7 +234,7 @@ registreer('accommodatie-beheer', {
   soort: 'beheer',
   icoon: ['M3.5 20V9l8.5-5.5L20.5 9v11', 'M9 20v-6h6v6M3 20h18'],
   render(params) {
-    return maakAccommodatieBeheer({ sessie: leesSessie(localStorage), params, bijVerlopen: bijVerlopenBeheer });
+    return maakAccommodatieBeheer({ sessie: leesSessie(localStorage), params, uitstel, bijVerlopen: bijVerlopenBeheer });
   },
 });
 
@@ -228,7 +243,7 @@ registreer('meenemen', {
   titel: 'Meenemen',
   icoon: ['M5 8h14l-1.2 11a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z', 'M9 8V6.5a3 3 0 0 1 6 0V8'],
   render(params) {
-    return maakMeenemen({ sessie: leesSessie(localStorage), params, wachtrij, bijVerlopen: bijVerlopenSessie });
+    return maakMeenemen({ sessie: leesSessie(localStorage), params, wachtrij, uitstel, bijVerlopen: bijVerlopenSessie });
   },
 });
 
@@ -237,7 +252,7 @@ registreerOnderdeel('boodschappen', {
   titel: 'Boodschappen',
   icoon: ['M4 5h2l2 10h9l2-7H7', 'M10 19.5h.01M17 19.5h.01'],
   render(params) {
-    return maakBoodschappen({ sessie: leesSessie(localStorage), params, wachtrij, bijVerlopen: bijVerlopenSessie });
+    return maakBoodschappen({ sessie: leesSessie(localStorage), params, wachtrij, uitstel, bijVerlopen: bijVerlopenSessie });
   },
 });
 
@@ -264,7 +279,7 @@ registreerOnderdeel('kamers', {
   titel: 'Kamers',
   icoon: ['M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7', 'M3 15h18', 'M6 9V6.5A1.5 1.5 0 0 1 7.5 5h9A1.5 1.5 0 0 1 18 6.5V9'],
   render(params) {
-    return maakKamers({ sessie: leesSessie(localStorage), params, bijVerlopen: bijVerlopenSessie });
+    return maakKamers({ sessie: leesSessie(localStorage), params, uitstel, bijVerlopen: bijVerlopenSessie });
   },
 });
 
@@ -273,7 +288,7 @@ registreerOnderdeel('carpool', {
   titel: 'Carpool',
   icoon: ['M5 16V11l1.7-4h10.6L19 11v5', 'M5 16h14v2.5H5z', 'M8 13h.01M16 13h.01'],
   render(params) {
-    return maakCarpool({ sessie: leesSessie(localStorage), params, bijVerlopen: bijVerlopenSessie });
+    return maakCarpool({ sessie: leesSessie(localStorage), params, uitstel, bijVerlopen: bijVerlopenSessie });
   },
 });
 
@@ -309,7 +324,10 @@ let laatsteSessie = '';
 let onthoudenLink = null;
 let geplakteBeheerlink = null; // TOE-11: een beheerlink uit het plakveld leidt naar de beheerlogin
 const sync = maakSyncIndicator(wachtrij); // SYNC-4: vaste plek in de kopregel, naast het profielmenu
-root.append(schil, melding, sync.terugmelding);
+root.append(schil);
+// AFW-8: offline en de syncfout staan als vaste meldingen in de hoek van de meldingen; ze verliezen geen invoer.
+vasteMelding(melding);
+vasteMelding(sync.terugmelding);
 
 // Lader: het script antwoordt soms pas na een paar seconden. Dit geldt alleen voor laden en grote acties (SYNC-8);
 // kleine handelingen staan direct in beeld en gaan via de wachtrij. Tijdens een grote actie staat er meteen "Opslaan…" en doen
@@ -475,10 +493,11 @@ function kies() {
   if (sessie) {
     const sleutel = sessie.sessie;
     if (sleutel !== laatsteSessie) { profiel = maakProfielmenu({ soort: sessie.soort, kanInstalleren, installeer, uitloggen }); kopregel.replaceChildren(kopTitel, sync.indicator, profiel); }
+    uitstel.start(); // AFW-9: een verwijdering die bij herladen nog wachtte, gaat nu
     wachtrij.start(); // SYNC-3: wat bij een vorige keer bleef staan, gaat alsnog
     // RON-1, AAN-73: een deelnemer zonder gezien-vlag op dit apparaat begint met de rondleiding.
     if (sessie.soort === 'deelnemer' && !rondleidingGezien(localStorage) && !location.hash.startsWith('#/uitleg')) history.replaceState(null, '', `${location.pathname}${location.search}#/uitleg`);
-    if (!schilGestart) { schilGestart = true; toonBalk(); start(inhoud, (naam, params) => { toonMenu(naam); balkPlek.toggleAttribute('data-titel-dubbel', TITEL_OP_SCHERM.has(naam)); kopregel.toggleAttribute('data-titel-dubbel', TITEL_OP_SCHERM.has(naam)); if (naam !== 'start' || params.editie) haalStand(); }, soortNu); } else if (sleutel !== laatsteSessie) { toonBalk(); ververs(); }
+    if (!schilGestart) { schilGestart = true; toonBalk(); start(inhoud, (naam, params) => { uitstel.nu(); toonMenu(naam); balkPlek.toggleAttribute('data-titel-dubbel', TITEL_OP_SCHERM.has(naam)); kopregel.toggleAttribute('data-titel-dubbel', TITEL_OP_SCHERM.has(naam)); if (naam !== 'start' || params.editie) haalStand(); }, soortNu); } else if (sleutel !== laatsteSessie) { toonBalk(); ververs(); }
     laatsteSessie = sleutel;
     return;
   }

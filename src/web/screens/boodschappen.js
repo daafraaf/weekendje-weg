@@ -13,6 +13,7 @@ import { boodschappenLijst, kopieerTekst, personenTekst, tellingenBij, voortgang
 import { editieKeuze, foutMelding } from './voortgang.js';
 import { weekendLang } from './overzicht.js';
 import { maakStand, pasItemsToe, ITEM_ACTIES, NIEUW_ITEM, boodschapSleutel } from '../stand.js';
+import { verwijderMetOngedaan } from '../components/melding.js';
 
 const SLOT = ['M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2', 'M8 10.5V8a4 4 0 0 1 8 0v2.5'];
 const KOPIE = ['M9 9h10v11H9z', 'M5 15V4h10'];
@@ -21,7 +22,7 @@ const PLUS = ['M12 5v14M5 12h14'];
 const WEG = ['M6 6l12 12M18 6 6 18'];
 const NAAM_MAX = 60;
 
-export function maakBoodschappen({ sessie, params = {}, wachtrij, bijVerlopen, fetchFn }) {
+export function maakBoodschappen({ sessie, params = {}, wachtrij, uitstel, bijVerlopen, fetchFn }) {
   let editieId = params.editie || sessie.editieId || '';
   let g = null;
   let bericht = '';
@@ -101,8 +102,8 @@ export function maakBoodschappen({ sessie, params = {}, wachtrij, bijVerlopen, f
         : i.door ? h('span', { class: 't-small t-sec', 'data-door': true }, i.door) : null;
     // §7.8.4, AAN-26: je eigen boodschap haal je weg zolang de lijst open is; de organisator elke boodschap.
     const weg = i.soort === 'boodschap' && (i.eigen || g.organisator) && !g.definitief && !g.alleenLezen && !voorlopig
-      ? h('button', { class: 'icon-btn', type: 'button', 'data-schrijft': true, 'aria-label': `${i.naam} weghalen`,
-        onclick: () => schrijf('itemVerwijderen', { id: i.id, versie: i.versie }, `${i.naam} is van de lijst.`) }, icoon(WEG, 18))
+      ? h('button', { class: 'icon-btn', type: 'button', 'aria-label': `${i.naam} weghalen`,
+        onclick: (e) => weghalen(i, e.currentTarget) }, icoon(WEG, 18))
       : null;
     return h('div', { class: 'vink bd-rij', 'data-item': i.id },
       h('label', { class: 'bd-vink' },
@@ -122,7 +123,15 @@ export function maakBoodschappen({ sessie, params = {}, wachtrij, bijVerlopen, f
       h('div', { class: 'solid list', role: 'list', 'aria-label': groep.categorie }, groep.items.map(rij)));
   }
 
+  // AFW-9: een boodschap verdwijnt meteen met 8 s Ongedaan maken (F3); daarna itemVerwijderen (uitstel in wachtrij.js).
+  function weghalen(i, knop) {
+    if (!uitstel) { schrijf('itemVerwijderen', { id: i.id, versie: i.versie }, `${i.naam} is van de lijst.`); return; }
+    verwijderMetOngedaan({ uitstel, rij: knop.closest('[data-item]'), tekst: `${i.naam} is van de lijst.`, actie: 'itemVerwijderen',
+      data: { id: i.id, versie: i.versie }, editieId, sleutel: `item:${i.id}`, teken, bijOngedaan: laad });
+  }
+
   function teken() {
+    if (g && uitstel && Array.isArray(g.items)) g.items = g.items.filter((i) => !uitstel.wacht(`item:${i.id}`));
     if (!g) return;
     const tabs = maakMeeTabs('boodschappen', params.editie ? editieId : '');
     if (!g.editie) { zet(kop('Je hebt nog geen editie.'), tabs); return; }
@@ -188,6 +197,8 @@ export function maakBoodschappen({ sessie, params = {}, wachtrij, bijVerlopen, f
   // §7.16.4: terug op het tabblad haalt het scherm de lijst opnieuw op.
   const bijZicht = () => { if (!wortel.isConnected && g) { document.removeEventListener('visibilitychange', bijZicht); return; } if (document.visibilityState === 'visible' && g) laad(); };
   document.addEventListener('visibilitychange', bijZicht);
+
+  if (uitstel) { const af = uitstel.bij((e) => { if (!wortel.isConnected && g) { af(); return; } if (e.soort === 'uitgevoerd' || e.soort === 'mislukt') laad(); }); }
 
   zet(h('p', { class: 't-body t-sec' }, 'Laden…'), melding.el);
   laad();

@@ -84,8 +84,9 @@ for (const breedte of [390, 1280]) {
       await expect(main(page).getByRole('button', { name: 'La Chouffe, 6 flesjes weghalen' })).toHaveCount(0);
       await main(page).getByRole('button', { name: 'Tripel Karmeliet, 4 flesjes weghalen' }).click();
       await expect(rij(page, 'Tripel Karmeliet')).toHaveCount(0);
-      nep.store.nieuwVerzoek();
-      expect(nep.store.lees('Items').some((i) => i.naam === 'Tripel Karmeliet, 4 flesjes')).toBe(false);
+      // AFW-9, AAN-102: de verwijderactie gaat pas na 8 s zonder Ongedaan maken naar het script; de muis boven de melding houdt de klok stil.
+      await page.mouse.move(1, 1);
+      await expect.poll(() => { nep.store.nieuwVerzoek(); return nep.store.lees('Items').some((i) => i.naam === 'Tripel Karmeliet, 4 flesjes'); }, { timeout: 15000 }).toBe(false);
     });
 
     test('MEE-6 AAN-93: na Lijst definitief maken kan niemand meer toevoegen en afvinken werkt nog', async ({ page, nep }) => {

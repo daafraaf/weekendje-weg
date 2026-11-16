@@ -14,13 +14,13 @@ test('UIT-1 UIT-2 UIT-3 AAN-85: nieuwe gebruiker ziet de route, sluit hem, ziet 
     await expect(route(page).getByRole('heading', { level: 3 })).toHaveText(['Invullen', 'Weekendje prikker', 'Accommodatie', 'Meenemen', 'Weekend', 'Afrekening']);
     await expect(route(page)).toContainText('Jij: Vul het formulier in');
     await route(page).getByRole('button', { name: 'Sluiten' }).click();
-    await expect(route(page)).toHaveCount(0);
+    await expect(route(page).getByText('Jij: Vul het formulier in')).toBeHidden(); // UIT-1: een dichte regel
     expect(await page.evaluate(() => localStorage.getItem('ww-route-gezien'))).toBe('1');
     await page.reload();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(route(page)).toHaveCount(0);
+    await expect(route(page).getByText('Jij: Vul het formulier in')).toBeHidden();
     await page.getByRole('button', { name: 'Hoe werkt het?' }).click();
-    await expect(route(page)).toBeVisible();
+    await expect(route(page).getByText('Jij: Vul het formulier in')).toBeVisible();
   } finally { nep.server.close(); }
 });
 
@@ -37,7 +37,7 @@ test('UIT-4 UIT-2: het info-icoon bij de stappenbalk toont de uitleg van de huid
   const { nep } = await startDemo(context, { stap: 'accommodatie', als: 'Bas' });
   try {
     await page.goto('/');
-    await expect(route(page)).toHaveCount(0);
+    await expect(route(page).locator('details')).not.toHaveAttribute('open', '');
     const balk = page.getByRole('navigation', { name: 'Stappen van de editie' });
     const knop = balk.getByRole('button', { name: 'Uitleg bij de huidige stap' });
     await expect(knop).toHaveCount(1); // de andere variant is verborgen

@@ -3,6 +3,7 @@
 import { h, icoon } from '../dom.js';
 import { kopMetHint } from '../components/hint.js';
 import { maakBeheerApi } from '../beheerapi.js';
+import { maakSkelet } from '../components/skelet.js';
 import { STAPNAMEN } from '../../shared/stappen.js';
 import { euro, categorieLabel } from '../../shared/geld.js';
 import { datumKort } from '../../shared/datums.js';
@@ -88,13 +89,15 @@ export function maakPosten({ sessie, params = {}, bijVerlopen, fetchFn }) {
 
   async function laad() {
     const r = await anroep('scherm', { naam: 'posten' }, false);
+    await laden.klaar();
     if (!r) { teken(); return; }
     g = r;
     if (r.editie) editieId = r.editie.id;
     teken();
   }
 
-  zet(h('p', { class: 't-body t-sec' }, 'Laden…'), melding.el);
+  const laden = maakSkelet('lijst'); // AFW-7
+  zet(laden.el, melding.el);
   laad();
   return wortel;
 }

@@ -3,12 +3,14 @@
 import { h, icoon, veldFout, verplicht } from '../dom.js';
 import { kopMetHint } from '../components/hint.js';
 import { maakBeheerApi } from '../beheerapi.js';
+import { maakSkelet } from '../components/skelet.js';
 import { STAPNAMEN } from '../../shared/stappen.js';
 import { stelCategorieVoor } from '../../shared/categorieen.js';
 import { onderdeelAan } from '../../shared/onderdelen.js';
 import { editieKeuze, foutMelding } from './voortgang.js';
 import { maakStand, pasItemsToe, ITEM_ACTIES, NIEUW_ITEM } from '../stand.js';
 import { maakMeeTabs } from '../components/tabs.js';
+import { verwijderMetOngedaan } from '../components/melding.js';
 
 const PLUS = ['M12 5v14M5 12h14'];
 const SLOT = ['M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2', 'M8 10.5V8a4 4 0 0 1 8 0v2.5'];
@@ -26,7 +28,7 @@ const sectiesVan = (vlaggen) => (onderdeelAan('boodschappen', vlaggen) ? [
 ]);
 const SECTIES = sectiesVan();
 
-export function maakMeenemen({ sessie, params = {}, wachtrij, bijVerlopen, fetchFn }) {
+export function maakMeenemen({ sessie, params = {}, wachtrij, uitstel, bijVerlopen, fetchFn }) {
   let editieId = params.editie || sessie.editieId || '';
   let g = null;
   let bericht = null; // { soort, tekst }: de bevestiging staat in de sectie van het veld (SYNC-8, BV-35)
@@ -103,7 +105,11 @@ export function maakMeenemen({ sessie, params = {}, wachtrij, bijVerlopen, fetch
     }
     // AAN-26: een eigen item tot definitief, de organisator elk item.
     if ((i.eigen || g.organisator) && !g.definitief && !g.alleenLezen && !voorlopig) {
-      knoppen.push(bevestig === i.id
+      // AFW-9: een meeneemitem verdwijnt meteen met 8 s Ongedaan maken (F3); zonder uitstel de oude bevestiging.
+      if (uitstel) knoppen.push(h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'aria-label': `${i.naam} verwijderen`,
+        onclick: (e) => verwijderMetOngedaan({ uitstel, rij: e.currentTarget.closest('[data-item]'), tekst: `${i.naam} is verwijderd.`, actie: 'itemVerwijderen',
+          data: { id: i.id, versie: i.versie }, editieId, sleutel: `item:${i.id}`, teken, bijOngedaan: laad }) }, 'Verwijderen'));
+      else knoppen.push(bevestig === i.id
         ? h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'data-schrijft': true, 'aria-label': `${i.naam} definitief verwijderen`,
           onclick: () => schrijf('itemVerwijderen', { id: i.id, versie: i.versie }, `${i.naam} is verwijderd.`, i.soort) }, 'Ja, verwijderen')
         : h('button', { class: 'btn btn-plain btn-sm', type: 'button', 'aria-label': `${i.naam} verwijderen`, onclick: () => { bevestig = i.id; teken(); } }, 'Verwijderen'));
@@ -154,6 +160,7 @@ export function maakMeenemen({ sessie, params = {}, wachtrij, bijVerlopen, fetch
   }
 
   function teken() {
+    if (g && uitstel) g.items = g.items.filter((i) => !uitstel.wacht(`item:${i.id}`)); // AFW-9: wat op Ongedaan maken wacht, staat niet in beeld
     if (!g) return;
     if (!g.editie) { zet(kop('Je hebt nog geen editie.')); return; }
     // Na opnieuw tekenen blijft de focus in dezelfde rij, zodat het toetsenbord niet terug naar boven springt.
@@ -178,6 +185,7 @@ export function maakMeenemen({ sessie, params = {}, wachtrij, bijVerlopen, fetch
 
   async function laad() {
     const r = await anroep('scherm', { naam: 'meenemen' }, false);
+    await laden.klaar();
     if (!r) { if (!g) zet(kop(), melding.el); return; }
     if (r.editie) editieId = r.editie.id;
     g = stand.zetBevestigd(r);
@@ -188,7 +196,10 @@ export function maakMeenemen({ sessie, params = {}, wachtrij, bijVerlopen, fetch
   const bijZicht = () => { if (!wortel.isConnected && g) { document.removeEventListener('visibilitychange', bijZicht); return; } if (document.visibilityState === 'visible' && g) laad(); };
   document.addEventListener('visibilitychange', bijZicht);
 
-  zet(h('p', { class: 't-body t-sec' }, 'Laden…'), melding.el);
+  if (uitstel) { const af = uitstel.bij((e) => { if (!wortel.isConnected && g) { af(); return; } if (e.soort === 'uitgevoerd' || e.soort === 'mislukt') laad(); }); }
+
+  const laden = maakSkelet('lijst'); // AFW-7
+  zet(laden.el, melding.el);
   laad();
   return wortel;
 }

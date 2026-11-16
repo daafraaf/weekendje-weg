@@ -4,6 +4,7 @@
 import vakantieBestand from '../../../data/vakanties.json' with { type: 'json' };
 import { h, icoon } from '../dom.js';
 import { maakApi } from '../api.js';
+import { maakSkelet } from '../components/skelet.js';
 import { scriptUrl } from '../sessie.js';
 import { MAANDNAMEN, datumPlus, dagVan, jaarVan, maandVan } from '../../shared/datums.js';
 import { feestdagTabel } from '../../shared/feestdagen.js';
@@ -203,8 +204,10 @@ export function maakOverzicht({ sessie, params = {}, bijVerlopen, fetchFn }) {
         editieId = g.editie.id;
         weekendData = await api.anroep('scherm', { naam: 'accommodaties' }).catch(() => null);
       }
+      await laden.klaar();
       teken(g);
     } catch (f) {
+      await laden.klaar();
       if (f.code === 'verlopen' || f.code === 'geen_toegang') { bijVerlopen(); return; }
       if (f.code === 'gesloten') { zet(kop(), maakKomtIn('overzicht', `${NOG_NIET_VRIJ}.`)); return; } // OVZ-3, NAV-10
       zet(kop(), melding.el);
@@ -212,7 +215,8 @@ export function maakOverzicht({ sessie, params = {}, bijVerlopen, fetchFn }) {
     }
   }
 
-  zet(h('p', { class: 't-body t-sec' }, 'Laden…'));
+  const laden = maakSkelet('kalender'); // AFW-7
+  zet(laden.el);
   laad();
   return wortel;
 }
