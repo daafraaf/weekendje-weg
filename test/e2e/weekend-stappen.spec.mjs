@@ -11,13 +11,13 @@ test('ACC-1 ACC-7 AAN-81 BV-01: de organisator legt het weekend vast op Weekendj
   const { nep } = await startDemo(context, { stap: 'overzicht', als: 'Anne', beheer: true });
   try {
     await page.goto('/#/overzicht');
-    const blok = main(page).getByRole('region', { name: 'Weekend vastleggen' });
-    const lijst = blok.getByRole('list', { name: 'Top weekenden' });
-    await lijst.getByRole('listitem').first().getByRole('button', { name: /^Leg .* vast$/ }).click();
+    const blok = main(page);
+    const legVast = blok.getByRole('button', { name: /^Leg .* vast$/ });
+    await legVast.first().click();
     await expect(page.getByText(/^Het weekend is vastgelegd:/)).toBeVisible();
     const eerste = editie2027(nep).vastgelegdWeekend;
     expect(eerste).not.toBe('');
-    await expect(lijst.getByRole('button', { name: / is vastgelegd$/ })).toHaveCount(1);
+    await expect(blok.locator('.wk-vast')).toHaveCount(1);
 
     await blok.getByRole('button', { name: 'Ander weekend kiezen' }).click();
     const dialoog = blok.getByRole('group', { name: 'Ander weekend kiezen' });
@@ -26,7 +26,7 @@ test('ACC-1 ACC-7 AAN-81 BV-01: de organisator legt het weekend vast op Weekendj
     await expect(page.getByText(/^Het weekend is losgemaakt/)).toBeVisible();
     expect(editie2027(nep).vastgelegdWeekend).toBe('');
 
-    await lijst.getByRole('listitem').nth(1).getByRole('button', { name: /^Leg .* vast$/ }).click();
+    await legVast.nth(1).click();
     await expect(page.getByText(/^Het weekend is vastgelegd:/)).toBeVisible();
     const tweede = editie2027(nep).vastgelegdWeekend;
     expect(tweede).not.toBe('');
@@ -42,7 +42,7 @@ test('§7.6.8 BV-01: in stap Weekend staat bij het weekend de melding met een we
       await page.setViewportSize({ width: breedte, height: 800 });
       await page.goto('about:blank');
       await page.goto('/#/overzicht');
-      const blok = main(page).getByRole('region', { name: 'Weekend vastleggen' });
+      const blok = main(page);
       await expect(blok).toContainText('Het weekend wijzigen kan tot en met de stap Meenemen. Zet de stap terug onder Stappen.');
       await expect(blok.getByRole('button', { name: 'Ander weekend kiezen' })).toHaveCount(0);
       const items = page.getByRole('navigation', { name: 'Menu' }).getByRole('link');
@@ -55,7 +55,7 @@ test('§7.6.8 BV-01: in stap Weekend staat bij het weekend de melding met een we
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       await expect(main(page)).not.toContainText('null');
     }
-    await main(page).getByRole('region', { name: 'Weekend vastleggen' }).getByRole('link', { name: 'Stappen' }).click();
+    await main(page).locator('.wk').getByRole('link', { name: 'Stappen' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Stappen');
     await expect(main(page).getByRole('heading', { name: 'Nu: Weekend' })).toBeVisible();
     await expect(main(page).getByRole('button', { name: 'Terug naar Meenemen' })).toBeVisible();

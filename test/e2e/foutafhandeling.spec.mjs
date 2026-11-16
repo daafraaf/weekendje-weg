@@ -176,7 +176,7 @@ for (const breedte of [360, 390, 1280]) {
   });
 
   test(`NAV-12: alle menu-items vallen binnen beeld op ${breedte} pixels`, async ({ page, context }) => {
-    // NAV-12, BV-16 (fase 31): op mobiel alleen iconen, het actieve item met label.
+    // NAV-12, NAV-16, BV-16: op mobiel alleen iconen, ook bij het actieve item.
     const { nep } = await startDemo(context, { stap: 'invullen', als: 'Anne', beheer: true });
     try {
       await page.setViewportSize({ width: breedte, height: 800 });

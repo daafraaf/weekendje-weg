@@ -238,32 +238,37 @@ test('KAL-11 AAN-92: de kalender beweegt bij openen en na 5 seconden stilte opni
   await expect(kal).not.toHaveClass(/swipe-duw/);
 });
 
-// AFW-10: de hint verschuift hooguit 24 px en duurt hooguit 1 s; met minder beweging geen verschuiving.
+// KAL-11, AAN-92: de hint verschuift 48 px en duurt ongeveer 1,1 s; met minder beweging geen verschuiving.
 const meetDuw = (page) => page.evaluate(() => {
   const mcal = document.querySelector('.blad .mcal');
   const anim = mcal.getAnimations().find((a) => a.animationName === 'ww-duw');
-  if (!anim) return { duur: 0, max: Math.abs(new DOMMatrix(getComputedStyle(mcal).transform).m41) };
+  if (!anim) return { duur: 0, max: Math.abs(new DOMMatrix(getComputedStyle(mcal).transform).m41), rechts: 0 };
   anim.pause();
   const duur = anim.effect.getComputedTiming().duration;
   let max = 0;
-  for (let i = 0; i <= 40; i++) {
-    anim.currentTime = (duur * i) / 40;
-    max = Math.max(max, Math.abs(new DOMMatrix(getComputedStyle(mcal).transform).m41));
+  let rechts = 0;
+  for (let i = 0; i <= 80; i++) {
+    anim.currentTime = (duur * i) / 80;
+    const x = new DOMMatrix(getComputedStyle(mcal).transform).m41;
+    max = Math.max(max, -x);
+    rechts = Math.max(rechts, x);
   }
   anim.cancel();
-  return { duur, max };
+  return { duur, max, rechts };
 });
 
-test('AAN-92 AFW-10: de veeghint verschuift hooguit 24 px in hooguit 1 s, met minder beweging niet', async ({ page }) => {
+test('KAL-11 AAN-92: de veeghint verschuift 48 px naar links en 16 px terug in ongeveer 1,1 s', async ({ page }) => {
   await page.clock.install();
   await smal(page);
   await page.clock.runFor(600);
   await expect(page.locator('.kal')).toHaveClass(/swipe-duw/);
-  const { duur, max } = await meetDuw(page);
-  expect(duur).toBeGreaterThan(0);
-  expect(duur).toBeLessThanOrEqual(1000);
-  expect(max).toBeGreaterThan(20);
-  expect(max).toBeLessThanOrEqual(24.5);
+  const { duur, max, rechts } = await meetDuw(page);
+  expect(duur).toBeGreaterThanOrEqual(1000);
+  expect(duur).toBeLessThanOrEqual(1200);
+  expect(max).toBeGreaterThan(46);
+  expect(max).toBeLessThanOrEqual(48.5);
+  expect(rechts).toBeGreaterThan(14);
+  expect(rechts).toBeLessThanOrEqual(16.5);
 });
 
 test('AAN-92: met minder beweging verschuift het maandblad niet', async ({ page }) => {

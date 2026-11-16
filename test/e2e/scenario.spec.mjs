@@ -133,7 +133,7 @@ test('NFR-11 §11 eindtest: zes personen doorlopen een editie van uitnodiging to
   // 5. Accommodatie: weekend vastleggen, twee huizen, samen kiezen met een top 3, één boeken (ACC-1, ACC-2, ACC-11 t/m ACC-13).
   await stapNaar('Accommodatie');
   await naar(anne, 'accommodatie-beheer');
-  await anne.getByRole('list', { name: 'Top weekenden' }).getByRole('listitem').first().getByRole('button', { name: /^Leg .* vast$/ }).click();
+  await anne.getByRole('button', { name: /^Leg .* vast$/ }).first().click(); // OVZ-8: het blok van de voorkeursdatum
   await expect(anne.getByText(/^Het weekend is vastgelegd:/)).toBeVisible();
   for (const [naamHuis, plaats, prijs] of [['Hoeve de Kraanvogel', 'Dwingeloo', '1380'], ['Strandhuis Duinzicht', 'Renesse', '960']]) {
     await anne.getByRole('button', { name: 'Optie toevoegen' }).click();

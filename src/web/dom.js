@@ -10,6 +10,8 @@ export function h(tag, attrs = {}, ...kinderen) {
     else el.setAttribute(k, v === true ? '' : String(v));
   }
   if (tag === 'input' || tag === 'textarea') veldStandaard(el, attrs);
+  // AFW-18: een icoonknop zonder zichtbare tekst krijgt op desktop een tooltip; de naam blijft aria-label.
+  if (tag === 'button' && attrs['aria-label'] && !('title' in attrs) && (attrs.class || '').split(' ').includes('icon-btn')) el.title = attrs['aria-label'];
   el.append(...kinderen.flat().filter((k) => k != null && k !== false));
   return el;
 }
@@ -22,6 +24,30 @@ function veldStandaard(el, attrs) {
   if (ZONDER_STANDAARD.has(type)) return;
   if (!('autocomplete' in attrs)) el.setAttribute('autocomplete', 'off');
   if (type === 'number' && !('inputmode' in attrs)) el.setAttribute('inputmode', 'numeric');
+  // AFW-18: codes, links en e-mail zonder hoofdletter vooraan.
+  const mode = attrs.inputmode || el.getAttribute('inputmode');
+  if (!('autocapitalize' in attrs) && (['email', 'url', 'password'].includes(type) || mode === 'numeric' || mode === 'decimal')) el.setAttribute('autocapitalize', 'off');
+}
+
+// AFW-18: de entertoets zegt wat hij doet. In een formulier of blok krijgt elk tekstveld "next" en het laatste "done".
+// Een veld met een eigen enterkeyhint (zoals de taginvoer) houdt die; een tekstvak houdt zijn gewone entertoets.
+const TYPT = 'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=date]):not([type=time]):not([type=button]):not([type=submit]):not([type=file]):not([readonly]):not([disabled])';
+const AUTO_HINT = new WeakSet();
+export function zetEnterHints(wortel) {
+  const groepen = new Map();
+  for (const veld of wortel.querySelectorAll(TYPT)) {
+    if (veld.hasAttribute('enterkeyhint') && !AUTO_HINT.has(veld)) continue;
+    const groep = veld.closest('form, section, fieldset') || veld.parentElement;
+    if (!groepen.has(groep)) groepen.set(groep, []);
+    groepen.get(groep).push(veld);
+  }
+  for (const velden of groepen.values()) {
+    velden.forEach((veld, i) => {
+      const hint = i === velden.length - 1 ? 'done' : 'next';
+      if (veld.getAttribute('enterkeyhint') !== hint) veld.setAttribute('enterkeyhint', hint);
+      AUTO_HINT.add(veld);
+    });
+  }
 }
 
 // AFW-12: een veld met een zichtbaar label; in een dichte rij een klein label boven het veld (t-small). De aria-label van

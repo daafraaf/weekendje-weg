@@ -48,9 +48,9 @@ const kaartVan = (page, naam) => page.locator('article', { hasText: naam });
 test('ACC-1 ACC-2 ACC-11 ACC-12 ACC-13 ACC-14: samen kiezen met een top 3 via de wachtrij, ranglijst voor de organisator, boeken', async ({ page, browser, nep }) => {
   const { page: beheer, context } = await organisatorPagina(browser, nep);
 
-  // ACC-1: vanuit de top 5.
-  await expect(beheer.getByRole('list', { name: 'Top weekenden' }).getByRole('listitem')).toHaveCount(5);
-  await beheer.getByRole('list', { name: 'Top weekenden' }).getByRole('listitem').first().getByRole('button', { name: /^Leg .* vast$/ }).click();
+  // ACC-1, OVZ-8: met een tik op een van de vier blokken.
+  await expect(beheer.getByRole('button', { name: /^Leg .* vast$/ })).toHaveCount(4);
+  await beheer.getByRole('button', { name: /^Leg .* vast$/ }).first().click();
   await expect(beheer.getByText(/^Het weekend is vastgelegd:/)).toBeVisible();
 
   // ACC-8: een nieuwe editie kiest samen.
@@ -177,14 +177,13 @@ test('ACC-8 ACC-9 ACC-10: verrassing; de deelnemer ziet alleen dat het geregeld 
 
 test('ACC-6 ACC-7 AAN-81: na vastleggen zijn de andere knoppen uit; Ander weekend kiezen vraagt bevestiging en maakt los, de boeking blijft', async ({ browser, nep }) => {
   const { page } = await organisatorPagina(browser, nep);
-  const lijst = page.getByRole('list', { name: 'Top weekenden' });
-  await lijst.getByRole('listitem').first().getByRole('button', { name: /^Leg .* vast$/ }).click();
+  const legVast = page.getByRole('button', { name: /^Leg .* vast$/ });
+  await legVast.first().click();
   await expect(page.getByText(/^Het weekend is vastgelegd:/)).toBeVisible();
-  // Alle vastlegknoppen uit, de keuzelijst ook.
-  for (const k of await lijst.getByRole('button').all()) await expect(k).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Leg dit weekend vast' })).toBeDisabled();
-  await expect(page.locator('#acc-weekend')).toBeDisabled();
-  await expect(lijst.getByRole('button', { name: / is vastgelegd$/ })).toHaveCount(1);
+  // AAN-104: vastgelegd zijn de blokken geen knop meer en is de keuzelijst weg.
+  await expect(legVast).toHaveCount(0);
+  await expect(page.locator('#acc-weekend')).toHaveCount(0);
+  await expect(page.locator('.wk-vast')).toHaveCount(1);
 
   // Een boeking, dan losmaken met bevestiging (K3).
   await voegToe(page, 'Hoeve de Kraanvogel', 'Dwingeloo', '1380');
@@ -202,5 +201,5 @@ test('ACC-6 ACC-7 AAN-81: na vastleggen zijn de andere knoppen uit; Ander weeken
   const e = nep.store.vind('Edities', 'demo-editie-2027');
   expect(e.vastgelegdWeekend).toBe('');
   expect(e.geboektAccommodatieId).not.toBe('');
-  await expect(lijst.getByRole('listitem').first().getByRole('button', { name: /^Leg .* vast$/ })).toBeEnabled();
+  await expect(legVast.first()).toBeEnabled();
 });

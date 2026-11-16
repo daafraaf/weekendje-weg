@@ -1,6 +1,6 @@
 # MEMORY.md — Weekendje weg
 
-Laatst bijgewerkt: 2026-11-16 (fase 41 afwerking UI-library, restpunten)
+Laatst bijgewerkt: 2026-11-16 (fase 42 feedback telefoon en Weekendje prikker)
 
 ## Status
 
@@ -24,6 +24,7 @@ zodra fase 0 `package.json` heeft neergezet.
 Nieuwste bovenaan. Houd hier de laatste drie fasen; oudere regels naar
 `docs/sessielog-archief.md`.
 
+- 2026-11-16 fase 42: feedback telefoon en Weekendje prikker: maandkop met voorkeursmaand op eigen regel en vaste hoogte, veeghint weer 48/16 px in 1,1 s, mobiel menu zonder labels, keuzelijsten even hoog als velden, enterkeyhint, skiplink en tooltips, prikker met Voorkeursdatum en drie keer Ook goed als tikbare blokken met 8 s Ongedaan maken (KAL-11, KAL-13, NAV-12, NAV-16, OVZ-5, OVZ-8, ACC-1, AFW-17, AFW-18, AAN-63, AAN-92, AAN-104); check groen; niet gepusht, niet op een echte iPhone getest; zie `docs/overdracht/fase-42.md`.
 - 2026-11-16 fase 41: afwerking UI-library, restpunten: skelet en fouttoestand met Opnieuw proberen (`maakFout`) op alle schermen, tikdoelen van 44 px en zichtbare labels, `inputmode`/`autocomplete` per veld en focus naar het midden, editie in de URL (AAN-103), grote demo met `--groot`, lange tekst kapt af (AFW-11 t/m AFW-16); check groen; niet gepusht, niet op een echte iPhone getest; zie `docs/overdracht/fase-41.md`.
 - 2026-11-16 fase 40: afwerking UI-library: skelet na 300 ms en minstens 400 ms op zes schermen, stapelende meldingen met offline en syncfout als vaste melding, verwijderen van kamer, rit, niet-geboekte accommodatie, meeneemitem en boodschap met 8 s Ongedaan maken via het uitstel (AAN-102), route op Start als uitklapregel onder de eerstvolgende actie, veeghint 24 px (AFW-7 t/m AFW-10, UIT-1, UIT-3, AAN-85, AAN-92); check groen; niet gepusht, niet op een echte iPhone getest; zie `docs/overdracht/fase-40.md`.
 - 2026-11-16 fase 39: afwerking UI-library, basis: `beweging.css` met `--ui-*` (AAN-101), knoppen drukken in naar 0,97 met sluier, hover alleen met muis, uit op 0,45, bezig houdt de breedte, velden 16 px, `100dvh`, tabtitel per scherm, `veldFout` op alle formulieren, bronregel voor beweging (AFW-1 t/m AFW-6); check groen; niet gepusht, niet op een echte iPhone getest; zie `docs/overdracht/fase-39.md`.

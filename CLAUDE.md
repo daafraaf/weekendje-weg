@@ -141,6 +141,8 @@ Houd dit bestand onder de 200 regels; werkwijzen die zelden nodig zijn gaan naar
 - Editie in de URL (AAN-103): `editieKeuze` roept `zetEditieInUrl` (`web/editie-url.js`) aan; `maakBeheerApi` valt bij een onbekende editie eenmalig terug zonder editie. Een nieuw scherm met een kiezer hoeft niets te doen, maar leest `params.editie`.
 - Grote demo (AFW-16): `maakVolledigeDemo({ groot: true })`, `startDemo(context, { groot: true })`, `npm run demo -- --groot` en `npm run schermen -- --groot`. Lange namen in rijen: `.rij-naam` zonder kinderen kapt na twee regels af en krijgt `title` (observer in `app.js`); `.inhoud` heeft `overflow-wrap: anywhere`. e2e-schermscan op tikdoelen en labels: `scan` in `afwerking-rest-bediening.spec.mjs`.
 
+- Weekend vastleggen (fase 42): de blokken van Weekendje prikker en Accommodaties beheren komen uit `weekendBlokken`/`blokken` in `components/weekendkeuze.js`; e2e tikt met `getByRole('button', { name: /^Leg .* vast$/ })` (volgorde: voorkeursdatum, dan Ook goed) en vindt "Vastgelegd" via `.wk-vast`. enterkeyhint zet `zetEnterHints` (`dom.js`) vanzelf; geef alleen een eigen waarde als Enter iets anders doet.
+
 ## Valkuilen
 
 Leeg bij de start. Elke fout die twee keer gebeurt, komt hier.

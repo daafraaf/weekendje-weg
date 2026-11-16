@@ -218,7 +218,7 @@ export function maakKalender({ periodeVan, periodeTot, voorkeursmaanden = [], wa
   markeer();
   meld();
 
-  // AAN-92, AFW-10: bij het openen schuift het blad 24 px naar links en terug, samen hooguit 1 s (CSS, --ui-dur-5 en --ui-ease-heen); daarna opnieuw na elke 5 seconden zonder aanraking,
+  // AAN-92, KAL-11: bij het openen schuift het blad 48 px naar links, 16 px naar rechts en terug in ongeveer 1,1 s (CSS, --ww-duw-* en --ui-ease-uit); daarna opnieuw na elke 5 seconden zonder aanraking,
   // toets of scroll, zolang de maand in beeld is. Het stopt bij de eerste wissel van maand; die zet de vlag.
   // Met minder beweging beweegt er niets en staat er een tekst tot de eerste wissel.
   let stilTimer = 0;

@@ -32,8 +32,11 @@
   --ui-sluier-hover: color-mix(in srgb, var(--text-primary) var(--ui-laag-hover), transparent);
   --ui-sluier-druk: color-mix(in srgb, var(--text-primary) var(--ui-laag-druk), transparent);
 
-  /* Eigen aan Weekendje weg: hoe ver de schuifhint op de kalender duwt (KAL-11, AFW-10). Duur en easing: --ui-dur-5 en --ui-ease-heen. */
-  --ww-duw-afstand: -24px;
+  /* Eigen aan Weekendje weg: de schuifhint op de kalender (KAL-11, AFW-10): 48 px naar links, 16 px naar rechts en terug
+     in ongeveer 1,1 s, met --ui-ease-uit. Het ene opvallende moment van Invullen; met minder beweging staat er een tekst. */
+  --ww-duw-heen: -48px;
+  --ww-duw-terug: 16px;
+  --ww-duw-duur: 1.1s;
   /* Het skelet ademt in 1,6 s naar dekking 0,5 en terug (docs/ui/beweging.md §5, AFW-7). */
   --ww-adem-duur: 1.6s;
 }

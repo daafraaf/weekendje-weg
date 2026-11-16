@@ -137,7 +137,7 @@ test('ARC-2 AAN-29: na Afgerond is alles alleen-lezen en Nieuwe editie neemt de 
   const nep = await startOrganisator(context, page, { stap: 'afgerond', antwoorden: true, afrekening: true });
   try {
     await page.goto('/#/accommodatie-beheer');
-    await expect(page.getByRole('button', { name: /^Leg .* vast$/ }).first()).toBeDisabled();
+    await expect(page.getByRole('button', { name: /^Leg .* vast$/ })).toHaveCount(0); // OVZ-8: alleen lezen, geen tikbare blokken
     await page.goto('/#/start');
     await page.getByRole('region', { name: 'Eerstvolgende actie' }).getByRole('link', { name: 'Nieuwe editie' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nieuwe editie');

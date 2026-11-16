@@ -59,7 +59,7 @@ test('OND-2 BV-27: bevestiging bij Ander weekend kiezen en het bericht bij Meene
   const { nep } = await startDemo(context, { stap: 'accommodatie', als: 'Anne', beheer: true, onderdelen: 'standaard' });
   try {
     await page.goto('/#/overzicht');
-    const blok = main(page).getByRole('region', { name: 'Weekend vastleggen' });
+    const blok = main(page); // OVZ-8: op Weekendje prikker geen apart blok Weekend vastleggen meer
     await blok.getByRole('button', { name: 'Ander weekend kiezen' }).click();
     const dialoog = blok.getByRole('group', { name: 'Ander weekend kiezen' });
     await expect(dialoog).toContainText('wilt loslaten?');

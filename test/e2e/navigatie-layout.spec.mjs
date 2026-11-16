@@ -39,9 +39,9 @@ for (const [rol, als, beheer, namen] of [['deelnemer', 'Bas', false, NAMEN_DEELN
           expect(nav.sw, `${breedte} ${route}: het menu scrolt niet`).toBeLessThanOrEqual(nav.cw);
           expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
           await expect(page.getByRole('main')).not.toContainText('null');
-          // NAV-12: op mobiel heeft alleen het actieve item een zichtbaar label.
+          // NAV-12, NAV-16: op mobiel heeft geen item een zichtbaar label, ook het actieve niet.
           const zichtbaar = await items.evaluateAll((els) => els.filter((e) => e.querySelector('span').getBoundingClientRect().width > 0).map((e) => e.getAttribute('aria-label')));
-          if (breedte < 768) expect(zichtbaar).toEqual([{ start: 'Start', voortgang: 'Voortgang', overzicht: 'Weekendje prikker', meenemen: 'Meenemen', posten: 'Afrekening' }[route]]);
+          if (breedte < 768) expect(zichtbaar).toEqual([]);
           else expect(zichtbaar).toEqual(namen);
         }
       }

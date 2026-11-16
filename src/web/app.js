@@ -1,5 +1,5 @@
 // App-schil: binnenkomen met link en pincode (fase 3), beheerlogin en opzetwizard (fase 4), daarna router, stappenbalk, menu, offline-melding en service worker.
-import { h, icoon } from './dom.js';
+import { h, icoon, zetEnterHints } from './dom.js';
 import { OFFLINE_TEKST, maakApi, bijBezig } from './api.js';
 import { maakBinnenkomen } from './screens/pincode.js';
 import { maakBeheerlogin } from './screens/beheerlogin.js';
@@ -316,7 +316,10 @@ const melding = h('div', { class: 'glass toast offline-melding', role: 'alert', 
 const kopregel = h('header', { class: 'kopregel' }); // NAV-2: het profielmenu staat op elk scherm op dezelfde plek
 // NAV-14, BV-19: op desktop staat de editienaam in de kopregel naast de profielknop (de compacte balk met de titel is daar weg).
 const kopTitel = h('p', { class: 't-h2 kop-titel' });
-const schil = h('div', { class: 'schil', hidden: true }, menu, kopregel, balkPlek, inhoud);
+// AFW-18: op desktop de eerste tabstop; de hash blijft van de router, dus focus zonder de URL te wijzigen.
+const naarInhoud = h('a', { class: 'naar-inhoud', href: '#inhoud', onclick: (e) => { e.preventDefault(); inhoud.setAttribute('tabindex', '-1'); inhoud.focus(); } }, 'Naar de inhoud');
+inhoud.addEventListener('blur', () => inhoud.removeAttribute('tabindex'));
+const schil = h('div', { class: 'schil', hidden: true }, naarInhoud, menu, kopregel, balkPlek, inhoud);
 let binnen = null;
 let schilGestart = false;
 let laatsteSessie = '';
@@ -351,10 +354,11 @@ function knopBezig(knop) {
   if (!knop.hasAttribute('aria-label') && naam) { knop.setAttribute('aria-label', naam); knop.dataset.bezigNaam = '1'; }
   knopInhoud = [...knop.childNodes];
   // AFW-2: de knop houdt zijn breedte; past "Opslaan…" niet, dan blijft alleen de spinner zichtbaar (CSSOM, geen style-attribuut).
-  const breedte = knop.getBoundingClientRect().width;
+  const { width: breedte, height: hoogte } = knop.getBoundingClientRect();
   knop.replaceChildren(h('span', { class: 'knop-bezig' }, 'Opslaan…'));
   if (breedte) {
     knop.style.width = `${breedte}px`;
+    knop.style.minHeight = `${hoogte}px`; // OVZ-8: een blok als knop houdt ook zijn hoogte
     if (knop.scrollWidth > breedte + 1) knop.classList.add('bezig-smal');
   }
 }
@@ -364,6 +368,7 @@ function knopRust(knop) {
   if (knopInhoud) knop.replaceChildren(...knopInhoud);
   knopInhoud = null;
   knop.style.width = '';
+  knop.style.minHeight = '';
   knop.classList.remove('bezig-smal');
   if (knop.dataset.bezigNaam) { knop.removeAttribute('aria-label'); delete knop.dataset.bezigNaam; }
 }
@@ -396,6 +401,7 @@ document.addEventListener('submit', houdTegen, true);
 let titelPlan = 0;
 function zetTitels() {
   titelPlan = 0;
+  zetEnterHints(document.body); // AFW-18
   for (const el of document.querySelectorAll('.inhoud .rij-naam')) {
     if (el.hasAttribute('title') || el.children.length) continue;
     const tekst = (el.textContent || '').trim();

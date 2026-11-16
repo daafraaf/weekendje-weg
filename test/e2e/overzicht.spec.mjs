@@ -69,10 +69,11 @@ test('OVZ-3 OVZ-4 OVZ-5 EDI-7: de organisator zet de stap naar Weekendje prikker
   await expect(page.getByText('3 van 4 hebben ingevuld.')).toBeVisible();
   const voorkeur = page.locator('.ovz-voorkeur');
   await expect(voorkeur).toContainText('11 tot 13 juni 2027');
-  const top = page.getByRole('listitem').filter({ hasText: '–' });
-  await expect(top).toHaveCount(5);
-  await expect(top.first()).toContainText('11 – 13 juni');
-  await expect(top.nth(1)).toContainText('gelijke stand');
+  // OVZ-5: daaronder drie keer Ook goed; de voorkeursdatum staat er niet nog eens.
+  const ookGoed = page.getByRole('list', { name: 'Ook goed' }).getByRole('listitem');
+  await expect(ookGoed).toHaveCount(3);
+  await expect(ookGoed.first()).toContainText('gelijke stand');
+  await expect(ookGoed.filter({ hasText: '11 – 13 juni' })).toHaveCount(0);
   await expect(page.getByRole('img', { name: /^11 – 13 juni: 3 ja, 0 misschien, 0 nee, 1 niet ingevuld/ })).toBeVisible();
   await expect(page.getByRole('img', { name: /^14 – 16 mei: 2 ja, 1 misschien, 0 nee/ })).toBeVisible();
   await expect(page.locator('.heat')).toHaveCount(53);

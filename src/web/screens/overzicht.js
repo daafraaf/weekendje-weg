@@ -1,4 +1,4 @@
-// Overlapoverzicht (OVZ-3 t/m OVZ-5): voorkeursdatum, top 5, heatmap, bandbreedte en wensen, zonder namen.
+// Overlapoverzicht (OVZ-3 t/m OVZ-5, OVZ-8): voorkeursdatum met drie keer Ook goed, heatmap, bandbreedte en wensen, zonder namen.
 // Ontwerp: docs/design/Overlap.dc.html en D-Overlap.dc.html. Alle tekst gaat via textContent (NFR-5);
 // breedtes van balken gaan via el.style (CSSOM), niet via een style-attribuut (CSP, NFR-4).
 import vakantieBestand from '../../../data/vakanties.json' with { type: 'json' };
@@ -13,7 +13,7 @@ import { BUDGET_VERBLIJF, BUDGET_WEEKEND, REISTIJD } from '../../shared/antwoord
 import { editieKeuze, foutMelding } from './voortgang.js';
 import { maakKomtIn } from '../components/komtin.js';
 import { STAPNAMEN } from '../../shared/stappen.js';
-import { maakWeekendKeuze } from '../components/weekendkeuze.js';
+import { maakWeekendKeuze, weekendBlokken } from '../components/weekendkeuze.js';
 
 const STER = 'm12 4 2.4 4.9 5.3.8-3.9 3.8.9 5.3L12 16.3l-4.7 2.5.9-5.3-3.9-3.8 5.3-.8z';
 const SLOT = ['M5 10.5h14v10H5z', 'M8 10.5V8a4 4 0 0 1 8 0v2.5'];
@@ -172,25 +172,18 @@ export function maakOverzicht({ sessie, params = {}, bijVerlopen, fetchFn }) {
     const feest = feestdagTabel(jaarVan(g.editie.periodeVan || '2000-01-01'), jaarVan(g.editie.periodeTot || '2000-01-01') + 1);
     const kenmerk = (v) => weekendKenmerken(v, feest, vakantieBestand);
     const sub = g.ingevuld === g.aantal ? `Alle ${g.aantal} hebben ingevuld.` : `${g.ingevuld} van ${g.aantal} hebben ingevuld.`;
-    const beste = g.top[0];
-    const voorkeur = beste ? h('section', { class: 'glass card ovz-blok ovz-voorkeur', 'aria-labelledby': 'ovz-voorkeur' },
-      h('p', { class: 't-cap prefmerk', id: 'ovz-voorkeur' }, icoon(STER, 14), 'Voorkeursdatum'),
-      h('p', { class: 't-title' }, weekendLang(beste.vrijdag)),
-      tellers(beste),
-      h('p', { class: 't-small t-sec' }, `${beste.nee === 0 ? 'Niemand heeft nee gezegd.' : `${beste.nee} keer nee.`}${beste.voorkeursmaand ? ' Ligt in een voorkeursmaand.' : ''}`)) : null;
-    const top = g.top.length ? h('section', { class: 'solid list', 'aria-labelledby': 'ovz-top' },
-      h('p', { class: 't-cap lijst-kop', id: 'ovz-top' }, `Top ${g.top.length}`),
-      h('ol', { class: 'top-lijst' }, g.top.map((t) => h('li', { class: 'row top-rij' },
-        h('span', { class: 't-h3 t-num top-plek', 'aria-hidden': 'true' }, String(t.plek)),
-        h('span', { class: 'rij-tekst' }, h('span', { class: 'rij-naam' }, weekendKort(t.vrijdag)), tellers(t), kenmerkTags(kenmerk(t.vrijdag), t.voorkeursmaand, t.gelijk)))))) : null;
+    // OVZ-5, OVZ-8: de voorkeursdatum en drie keer Ook goed; voor de organisator tikbaar (weekendkeuze.js).
+    const extra = (t) => kenmerkTags(kenmerk(t.vrijdag), t.voorkeursmaand, t.gelijk);
+    const blokken = weekend && weekendData && weekendData.editie
+      ? weekend.blokken(weekendData, { top: g.top, extra })
+      : h('div', { class: 'wk' }, weekendBlokken({ top: g.top, extra }));
     const toast = bericht ? h('p', { class: 'form-toast t-small', role: 'status' }, bericht) : null;
     bericht = '';
     zet(
       kop(sub),
       editieKeuze(g.edities, editieId, (id) => { editieId = id; if (weekend) weekend.reset(); laad(); }, 'ovz-editie'),
       melding.el, toast,
-      voorkeur, top,
-      weekend && weekendData && weekendData.editie ? weekend.blok(weekendData) : null,
+      blokken,
       heatmap(g, kenmerk), bandbreedte(g), wensen(g),
       g.detail ? h('a', { class: 'btn btn-ghost', href: `#/detail?editie=${encodeURIComponent(editieId)}` }, 'Per persoon bekijken') : null,
       h('p', { class: 'priv' }, icoon(SLOT, 16), h('span', {}, 'Je ziet aantallen, geen namen.')));
