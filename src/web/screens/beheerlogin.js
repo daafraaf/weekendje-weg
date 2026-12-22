@@ -52,12 +52,26 @@ export function maakBeheerlogin({ link, bijIngelogd, bijAnder, fetchFn }) {
   zetModus('laden');
 
   // De voorkant weet niet of dit de eerste keer is; een lege poging vraagt het aan het script (telt niet als foute poging).
-  api.anroep('inloggenBeheer', { token: link.token, wachtwoord: '' }, { schrijft: true })
-    .then(() => zetModus('inloggen'), (f) => {
-      zetModus(f.data && f.data.wachtwoordInstellen ? 'instellen' : 'inloggen');
-      if (f.code === 'geblokkeerd') blokkeer(f);
-      else if (f.code === 'offline' || f.code === 'api_versie') toonMelding(f.message);
-    });
+  // Mislukt de peiling door de verbinding, dan blijft de toestand onbekend en peilt het scherm opnieuw zodra het
+  // toestel weer online is of bij de volgende druk op de knop.
+  let gepeild = false;
+  function peil() {
+    return api.anroep('inloggenBeheer', { token: link.token, wachtwoord: '' }, { schrijft: true })
+      .then(() => { gepeild = true; toonMelding(''); zetModus('inloggen'); }, (f) => {
+        if (f.code === 'offline') { if (modus === 'laden') zetModus('inloggen'); toonMelding(f.message); return; }
+        gepeild = true;
+        toonMelding('');
+        zetModus(f.data && f.data.wachtwoordInstellen ? 'instellen' : 'inloggen');
+        if (f.code === 'geblokkeerd') blokkeer(f);
+        else if (f.code === 'api_versie') toonMelding(f.message);
+      });
+  }
+  peil();
+  const bijOnline = () => {
+    if (!intro.isConnected) { removeEventListener('online', bijOnline); return; }
+    if (!gepeild) peil();
+  };
+  addEventListener('online', bijOnline);
 
   pw1.addEventListener('input', telling);
 
@@ -82,6 +96,11 @@ export function maakBeheerlogin({ link, bijIngelogd, bijAnder, fetchFn }) {
     e.preventDefault();
     if (knop.disabled) return;
     toonMelding('');
+    if (!gepeild) {
+      knop.disabled = true;
+      await peil();
+      if (!gepeild || modus === 'instellen') { if (!pw1.disabled) knop.disabled = false; return; }
+    }
     try {
       let r;
       if (modus === 'instellen') {
@@ -102,7 +121,9 @@ export function maakBeheerlogin({ link, bijIngelogd, bijAnder, fetchFn }) {
       pw1.value = '';
       pw2.value = '';
       telling();
-      if (f.code === 'geblokkeerd') blokkeer(f); else toonMelding(f.message || 'Er ging iets mis. Probeer het later opnieuw.');
+      if (f.code === 'geblokkeerd') blokkeer(f);
+      else if (f.data && f.data.wachtwoordInstellen) { zetModus('instellen'); toonMelding('Er is nog geen wachtwoord voor deze beheerlink. Kies er eerst een.'); pw1.focus(); }
+      else toonMelding(f.message || 'Er ging iets mis. Probeer het later opnieuw.');
     }
   });
 

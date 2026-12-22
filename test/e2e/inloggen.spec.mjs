@@ -124,6 +124,30 @@ test('TOE-11 TOE-5: een geplakte beheerlink leidt naar de beheerlogin zonder pin
   await expect(page.getByLabel('Cijfer 1')).toHaveCount(0);
 });
 
+test('TOE-5 NFR-12: zonder verbinding bij openen peilt de beheerlogin opnieuw zodra het toestel online is', async ({ page, context, nep }) => {
+  const token = nep.beheerlink('lid0000000000004');
+  await page.goto('/');
+  await context.setOffline(true);
+  await page.getByLabel('Plak je persoonlijke link').fill(`#b=${nep.demo.scriptId}&beheer=${token}`);
+  await expect(page.locator('form .melding-fout')).toBeVisible();
+  await expect(page.locator('form .melding-fout')).toContainText('Geen verbinding');
+  await context.setOffline(false);
+  await expect(page.getByLabel('Nieuw wachtwoord')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Opslaan en beheren' })).toBeEnabled();
+});
+
+test('TOE-5: mislukt de eerste peiling, dan vraagt Inloggen het opnieuw en toont het wachtwoord kiezen', async ({ page, nep }) => {
+  const token = nep.beheerlink('lid0000000000004');
+  let eerste = true;
+  await page.route('https://script.google.com/**', (route) => { if (eerste) { eerste = false; return route.abort(); } return route.fallback(); });
+  await page.goto(`/#b=${nep.demo.scriptId}&beheer=${token}`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Beheren');
+  await expect(page.getByRole('button', { name: 'Inloggen' })).toBeEnabled();
+  await page.getByLabel('Wachtwoord', { exact: true }).fill('chris-eigen-wachtwoord');
+  await page.getByRole('button', { name: 'Inloggen' }).click();
+  await expect(page.getByLabel('Nieuw wachtwoord')).toBeVisible();
+});
+
 test('TOE-10 NFR-2: een scriptId buiten het patroon wordt geweigerd en verkeer gaat alleen naar script.google.com', async ({ page, nep }) => {
   await page.goto('/');
   const veld = page.getByLabel('Plak je persoonlijke link');
